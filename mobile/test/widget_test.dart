@@ -14,7 +14,7 @@ import 'package:mobile/providers/weather_provider.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('AgroSmart loads and renders splash and language choices', (WidgetTester tester) async {
+  testWidgets('Agrisora loads and renders splash and language choices', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
 
     await tester.pumpWidget(
@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Title and Language buttons render
-    expect(find.text('Agro Smart'), findsOneWidget);
+    expect(find.text('Agrisora'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('मराठी'), findsOneWidget);
     expect(find.text('हिन्दी'), findsOneWidget);

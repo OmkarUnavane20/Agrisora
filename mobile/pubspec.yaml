@@ -1,5 +1,5 @@
 name: mobile
-description: "Smart Agriculture Assistant Mobile Application in Flutter"
+description: "AGRISORA - An Intelligent Agriculture Assistant"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -37,6 +37,7 @@ flutter:
   generate: true
   assets:
   - assets/
+  - assets/crops/
 
 flutter_launcher_icons:
   android: true

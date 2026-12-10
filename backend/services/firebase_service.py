@@ -279,7 +279,7 @@ def create_farmer_profile(
 def create_admin_user(
     email: str,
     password: str,
-    name: str = "AgroSmart Administrator",
+    name: str = "Agrisora Administrator",
 ) -> Tuple[bool, str, Optional[Dict[str, Any]]]:
     """
     Server-side administrative account creation.

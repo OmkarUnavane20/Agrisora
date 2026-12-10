@@ -322,7 +322,7 @@ def evaluate_model(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Fine-tune AgroSmart Plant Disease CNN")
+    parser = argparse.ArgumentParser(description="Fine-tune Agrisora Plant Disease CNN")
     parser.add_argument(
         "--data-dirs",
         nargs="+",

@@ -7,7 +7,7 @@ plus synthetic quality-gate failure images) through the full Flask API pipeline:
   Batched 4-view TTA -> Plant Logit Masking & Softmax -> Top-3 & Uncertainty Check -> Knowledge Base.
 
 Usage:
-    cd C:\\smart_agri\\backend
+    cd C:\\Agrisora\\backend
     python test_disease_pipeline.py
 """
 
@@ -32,7 +32,7 @@ def run_pipeline_checks():
     with app.test_client() as client:
         create_farmer_profile(
             uid="pipeline_tester",
-            email="tester@agrosmart.app",
+            email="tester@agrisora.app",
             name="Pipeline Tester",
             mobile="9876543210",
         )

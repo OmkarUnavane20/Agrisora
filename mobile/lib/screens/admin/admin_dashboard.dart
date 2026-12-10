@@ -209,7 +209,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              admin?.name ?? 'AgroSmart Admin',
+                              admin?.name ?? 'Agrisora Admin',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -218,7 +218,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              admin?.email ?? 'admin@agrosmart.app',
+                              admin?.email ?? 'admin@agrisora.app',
                               style: TextStyle(fontSize: 12, color: colors.secondaryText),
                             ),
                           ],

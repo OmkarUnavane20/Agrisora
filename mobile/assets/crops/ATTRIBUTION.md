@@ -1,0 +1,25 @@
+# Crop thumbnail attribution
+
+Source: Wikimedia Commons. Source pages and license details for each crop thumbnail:
+- `apple.jpg`: [Young immature Malus domestica Champion apple fruitlets in May, by baby-bear.org.jpg](https://commons.wikimedia.org/wiki/File%3AYoung_immature_Malus_domestica_Champion_apple_fruitlets_in_May%2C_by_baby-bear.org.jpg) by Natalka Ukraine; CC BY 4.0 (https://creativecommons.org/licenses/by/4.0).
+- `banana.jpg`: [Starr-130221-1620-Musa acuminata-fruit Cavendish Williams-Waihee-Maui (24838204119).jpg](https://commons.wikimedia.org/wiki/File%3AStarr-130221-1620-Musa_acuminata-fruit_Cavendish_Williams-Waihee-Maui_%2824838204119%29.jpg) by Forest and Kim Starr; CC BY 3.0 us (https://creativecommons.org/licenses/by/3.0/us/deed.en).
+- `blackgram.jpg`: [Black Gram Plant.jpg](https://commons.wikimedia.org/wiki/File%3ABlack_Gram_Plant.jpg) by Komal Sambhudas; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `chickpea.jpg`: [Chickpeas Plant.jpg](https://commons.wikimedia.org/wiki/File%3AChickpeas_Plant.jpg) by Nundhaa; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `coconut.jpg`: [Coconut Fruit.jpg](https://commons.wikimedia.org/wiki/File%3ACoconut_Fruit.jpg) by Iwai-Dialax; CC BY 4.0 (https://creativecommons.org/licenses/by/4.0).
+- `coffee.jpg`: [Coffee-cherries-green-coffee-tarrazu-costa-rica.jpg](https://commons.wikimedia.org/wiki/File%3ACoffee-cherries-green-coffee-tarrazu-costa-rica.jpg) by Tarrazu at en.wikipedia; Public domain ().
+- `cotton.jpg`: [COTTON BOLL AND BLOOM close up (49168276928).jpg](https://commons.wikimedia.org/wiki/File%3ACOTTON_BOLL_AND_BLOOM_close_up_%2849168276928%29.jpg) by Alabama Extension; CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en).
+- `grapes.jpg`: [A bunch of grapes.jpg](https://commons.wikimedia.org/wiki/File%3AA_bunch_of_grapes.jpg) by Vijay Kumar Soren; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `jute.jpg`: [Jute Field Bangladesh (7749587518).jpg](https://commons.wikimedia.org/wiki/File%3AJute_Field_Bangladesh_%287749587518%29.jpg) by Malcolm Manners from Lakeland FL, USA; CC BY 2.0 (https://creativecommons.org/licenses/by/2.0).
+- `kidneybeans.jpg`: [Kidney beans 2.jpg](https://commons.wikimedia.org/wiki/File%3AKidney_beans_2.jpg) by Tiia Monto; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `lentil.jpg`: [Lentil plants.jpg](https://commons.wikimedia.org/wiki/File%3ALentil_plants.jpg) by ChriKo; CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0).
+- `maize.jpg`: [Boiled maize (Indian corn) from Korean grocer.jpg](https://commons.wikimedia.org/wiki/File%3ABoiled_maize_%28Indian_corn%29_from_Korean_grocer.jpg) by The original uploader was ChildofMidnight at English Wikipedia.; CC BY 3.0 (https://creativecommons.org/licenses/by/3.0).
+- `mango.jpg`: [Mango Mangifera indica fruit by Raju Kasambe DSCN2626 06.jpg](https://commons.wikimedia.org/wiki/File%3AMango_Mangifera_indica_fruit_by_Raju_Kasambe_DSCN2626_06.jpg) by Dr. Raju Kasambe; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `mothbeans.jpg`: [Elephant Hawk Moth.jpg](https://commons.wikimedia.org/wiki/File%3AElephant_Hawk_Moth.jpg) by Seifer25; CC BY 4.0 (https://creativecommons.org/licenses/by/4.0).
+- `mungbean.jpg`: [Mung Bean plant.jpg](https://commons.wikimedia.org/wiki/File%3AMung_Bean_plant.jpg) by Nizil Shah; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `muskmelon.jpg`: [Muskmelon Fruit-2.jpg](https://commons.wikimedia.org/wiki/File%3AMuskmelon_Fruit-2.jpg) by Salil Kumar Mukherjee; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `orange.jpg`: [Orange fruit (Citrus × sinensis).jpg](https://commons.wikimedia.org/wiki/File%3AOrange_fruit_%28Citrus_%C3%97_sinensis%29.jpg) by Kuttykrishnan Photos; CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en).
+- `papaya.jpg`: [Carica papaya - papaya - var-tropical dwarf papaya - desc-fruit.jpg](https://commons.wikimedia.org/wiki/File%3ACarica_papaya_-_papaya_-_var-tropical_dwarf_papaya_-_desc-fruit.jpg) by Phyzome is Tim McCormack; CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/).
+- `pigeonpeas.jpg`: [Tuur plant (Pigeon pea) leaves.jpg](https://commons.wikimedia.org/wiki/File%3ATuur_plant_%28Pigeon_pea%29_leaves.jpg) by Ganesh Dhamodkar; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `pomegranate.jpg`: [Open Pomegranate fruit.JPG](https://commons.wikimedia.org/wiki/File%3AOpen_Pomegranate_fruit.JPG) by Nhlord; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `rice.jpg`: [Paddy crop near Malkapuram, Eluru.jpg](https://commons.wikimedia.org/wiki/File%3APaddy_crop_near_Malkapuram%2C_Eluru.jpg) by iMahesh; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
+- `watermelon.jpg`: [Fresh Watermelons Stacked.jpg](https://commons.wikimedia.org/wiki/File%3AFresh_Watermelons_Stacked.jpg) by PAULIX04; CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).

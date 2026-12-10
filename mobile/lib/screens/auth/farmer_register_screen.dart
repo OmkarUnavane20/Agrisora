@@ -71,7 +71,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
       Navigator.of(context).popUntil((route) => route.isFirst);
       NotificationHelper.show(
         context,
-        'Registration successful! Welcome to AgroSmart.',
+        'Registration successful! Welcome to Agrisora.',
         isError: false,
       );
     } else {
@@ -86,11 +86,17 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Farmer Registration', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        foregroundColor: colors.primaryText,
-        elevation: 0,
-      ),
+  title: const Text(
+    'Farmer Registration',
+    style: TextStyle(
+      fontWeight: FontWeight.bold,
+      color: Colors.black,
+    ),
+  ),
+  backgroundColor: Colors.transparent,
+  foregroundColor: Colors.black,
+  elevation: 0,
+),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -99,6 +105,57 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 115,
+                        height: 115,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: colors.softGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colors.secondary.withValues(alpha: 0.35),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Container(
+                            width: 105,
+                            height: 105,
+                            color: colors.surface,
+                            alignment: Alignment.center,
+                            child: Image.asset(
+                              'assets/app_logo.png',
+                              width: 89,
+                              height: 89,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Agrisora',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: colors.primaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
                 Text(
                   'Create Your Farmer Account',
                   style: TextStyle(

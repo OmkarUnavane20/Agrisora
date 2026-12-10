@@ -10,7 +10,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appTitle => 'स्मार्ट कृषि सहायक';
+  String get appTitle => 'AGRISORA';
 
   @override
   String get english => 'English (अंग्रेज़ी)';
@@ -347,27 +347,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get testConnection => 'कनेक्शन की जांच करें';
 
   @override
-  String get connectionSuccess => 'स्मार्ट कृषि सर्वर से सफलतापूर्वक जुड़ गया!';
+  String get connectionSuccess => 'Connected to Agrisora server successfully.';
 
   @override
   String get connectionFailed =>
       'सर्वर से कनेक्ट नहीं हो सका। IP और पोर्ट की जांच करें।';
 
   @override
-  String get aboutApp => 'स्मार्ट कृषि सहायक के बारे में';
+  String get aboutApp => 'About Agrisora';
 
   @override
   String get aboutDescription =>
-      'स्मार्ट कृषि सहायक भारतीय किसानों के लिए मशीन लर्निंग फसल सिफारिश, पत्ती रोग पहचान, एगमार्कनेट मंडी भाव रुझान, सिंचाई सलाह और बहुभाषी AI कृषि मित्र प्रदान करने वाला संपूर्ण ऐप है।';
+      'Agrisora भारतीय किसानों के लिए मशीन लर्निंग फसल सिफारिश, पत्ती रोग पहचान, एगमार्कनेट मंडी भाव रुझान, सिंचाई सलाह और बहुभाषी AI कृषि मित्र प्रदान करने वाला संपूर्ण ऐप है।';
 
   @override
   String get welcomeBack => 'वापस स्वागत है!';
 
   @override
-  String get loginSubtitle => 'AgroSmart जारी रखने के लिए लॉगिन करें';
+  String get loginSubtitle => 'Agrisora जारी रखने के लिए लॉगिन करें';
 
   @override
-  String get createAccount => 'अपना AgroSmart खाता बनाएँ';
+  String get createAccount => 'अपना Agrisora खाता बनाएँ';
 
   @override
   String get fullNameLabel => 'पूरा नाम';

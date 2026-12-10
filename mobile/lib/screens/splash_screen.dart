@@ -86,7 +86,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Agro Smart',
+                'Agrisora',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 30,
@@ -96,7 +96,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'स्मार्ट कृषी सहाय्यक',
+                'An Intelligent Agriculture Assistant',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,

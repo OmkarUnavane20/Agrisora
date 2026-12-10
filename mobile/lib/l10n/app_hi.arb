@@ -1,6 +1,6 @@
 {
   "@@locale": "hi",
-  "appTitle": "स्मार्ट कृषि सहायक",
+  "appTitle": "AGRISORA",
   "english": "English (अंग्रेज़ी)",
   "marathi": "मराठी",
   "hindi": "हिन्दी",
@@ -108,13 +108,13 @@
   "serverUrl": "बैकएंड सर्वर URL",
   "serverHint": "उदा. http://10.0.2.2:5000 (एम्युलेटर) या http://192.168.1.X:5000 (फ़ोन)",
   "testConnection": "कनेक्शन की जांच करें",
-  "connectionSuccess": "स्मार्ट कृषि सर्वर से सफलतापूर्वक जुड़ गया!",
+  "connectionSuccess": "Connected to Agrisora server successfully.",
   "connectionFailed": "सर्वर से कनेक्ट नहीं हो सका। IP और पोर्ट की जांच करें।",
-  "aboutApp": "स्मार्ट कृषि सहायक के बारे में",
-  "aboutDescription": "स्मार्ट कृषि सहायक भारतीय किसानों के लिए मशीन लर्निंग फसल सिफारिश, पत्ती रोग पहचान, एगमार्कनेट मंडी भाव रुझान, सिंचाई सलाह और बहुभाषी AI कृषि मित्र प्रदान करने वाला संपूर्ण ऐप है।"
+  "aboutApp": "About Agrisora",
+  "aboutDescription": "Agrisora भारतीय किसानों के लिए मशीन लर्निंग फसल सिफारिश, पत्ती रोग पहचान, एगमार्कनेट मंडी भाव रुझान, सिंचाई सलाह और बहुभाषी AI कृषि मित्र प्रदान करने वाला संपूर्ण ऐप है।"
   ,"welcomeBack": "वापस स्वागत है!",
-  "loginSubtitle": "AgroSmart जारी रखने के लिए लॉगिन करें",
-  "createAccount": "अपना AgroSmart खाता बनाएँ",
+  "loginSubtitle": "Agrisora जारी रखने के लिए लॉगिन करें",
+  "createAccount": "अपना Agrisora खाता बनाएँ",
   "fullNameLabel": "पूरा नाम",
   "emailLabel": "ईमेल पता",
   "mobileLabel": "मोबाइल नंबर (वैकल्पिक)",

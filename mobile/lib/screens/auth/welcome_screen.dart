@@ -114,22 +114,44 @@ class WelcomeScreen extends StatelessWidget {
               // Brand Hero Header
               Center(
                 child: Container(
-                  width: 90,
-                  height: 90,
+                  width: 115,
+                  height: 115,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.14),
+                    color: colors.softGreen,
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colors.secondary.withValues(alpha: 0.35),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  child: Icon(
-                    Icons.eco_rounded,
-                    size: 54,
-                    color: colors.primary,
+                  child: ClipOval(
+                    child: Container(
+                      width: 105,
+                      height: 105,
+                      color: colors.surface,
+                      alignment: Alignment.center,
+                      child: Image.asset(
+                        'assets/app_logo.png',
+                        width: 89,
+                        height: 89,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'AgroSmart',
+                'Agrisora',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 32,

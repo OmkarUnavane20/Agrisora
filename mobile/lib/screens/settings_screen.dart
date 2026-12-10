@@ -65,7 +65,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     Text(
-                      'Choose how AgroSmart looks on your device',
+                      'Choose how Agrisora looks on your device',
                       style: TextStyle(fontSize: 12.5, color: colors.secondaryText),
                     ),
                     const SizedBox(height: 12),

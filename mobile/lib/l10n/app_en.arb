@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Agro Smart",
+  "appTitle": "Agrisora",
   "english": "English",
   "marathi": "मराठी (Marathi)",
   "hindi": "हिन्दी (Hindi)",
@@ -108,13 +108,13 @@
   "serverUrl": "Backend Server Base URL",
   "serverHint": "e.g., http://10.0.2.2:5000 (emulator) or http://192.168.1.X:5000 (phone)",
   "testConnection": "Test Server Connection",
-  "connectionSuccess": "Successfully connected to Smart Agriculture Backend!",
+  "connectionSuccess": "Successfully connected to Agrisora Backend!",
   "connectionFailed": "Could not connect to backend server. Verify IP and port.",
-  "aboutApp": "About Smart Agriculture Assistant",
-  "aboutDescription": "Smart Agriculture Assistant is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance."
+  "aboutApp": "About Agrisora",
+  "aboutDescription": "Agrisora is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance."
   ,"welcomeBack": "Welcome Back!",
-  "loginSubtitle": "Login to continue to AgroSmart",
-  "createAccount": "Create your AgroSmart account",
+  "loginSubtitle": "Login to continue to Agrisora",
+  "createAccount": "Create your Agrisora account",
   "fullNameLabel": "Full name",
   "emailLabel": "Email address",
   "mobileLabel": "Mobile number (optional)",

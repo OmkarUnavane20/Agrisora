@@ -56,11 +56,17 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Farmer Sign In', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        foregroundColor: colors.primaryText,
-        elevation: 0,
-      ),
+  title: const Text(
+    'Farmer Sign In',
+    style: TextStyle(
+      fontWeight: FontWeight.bold,
+      color: Colors.black,
+    ),
+  ),
+  backgroundColor: Colors.transparent,
+  foregroundColor: Colors.black,
+  elevation: 0,
+),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -70,18 +76,53 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
-                  child: Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.14),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.agriculture,
-                      size: 42,
-                      color: colors.primary,
-                    ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 115,
+                        height: 115,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: colors.softGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colors.secondary.withValues(alpha: 0.35),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Container(
+                            width: 105,
+                            height: 105,
+                            color: colors.surface,
+                            alignment: Alignment.center,
+                            child: Image.asset(
+                              'assets/app_logo.png',
+                              width: 89,
+                              height: 89,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Agrisora',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: colors.primaryText,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),

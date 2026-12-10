@@ -1,4 +1,4 @@
-# Smart Agriculture Assistant Using AI/ML (Flutter + Flask)
+# AGRISORA: An Intelligent Agriculture Assistant
 
 A complete, farmer-friendly decision support mobile application and backend designed to empower Indian farmers with Machine Learning, Computer Vision, and Generative AI.
 
@@ -42,7 +42,7 @@ A complete, farmer-friendly decision support mobile application and backend desi
 ## 📁 Project Structure
 
 ```
-smart_agri/
+Agrisora/
 ├── backend/
 │   ├── app.py                     # Main Flask application entry point & health check
 │   ├── config.py                  # Environment config and path definitions
@@ -145,11 +145,11 @@ smart_agri/
 
 ### 2. Backend Setup & Run
 
-Open a terminal in `C:\smart_agri\backend`:
+Open a terminal in `C:\Agrisora\backend`:
 
 ```powershell
 # 1. Navigate to backend
-cd C:\smart_agri\backend
+cd C:\Agrisora\backend
 
 # 2. (Optional) Create and activate a virtual environment
 python -m venv venv
@@ -201,11 +201,11 @@ python test_server_live.py
 
 ### 3. Flutter Mobile App Setup & Run
 
-Open a separate terminal in `C:\smart_agri\mobile`:
+Open a separate terminal in `C:\Agrisora\mobile`:
 
 ```powershell
 # 1. Navigate to mobile folder
-cd C:\smart_agri\mobile
+cd C:\Agrisora\mobile
 
 # 2. Fetch dependencies
 flutter pub get

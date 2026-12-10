@@ -41,7 +41,7 @@ class SmartAgriApp extends StatelessWidget {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     return MaterialApp(
-      title: 'Agro Smart',
+      title: 'Agrisora',
       scaffoldMessengerKey: NotificationHelper.messengerKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,

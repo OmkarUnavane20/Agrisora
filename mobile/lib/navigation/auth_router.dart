@@ -25,7 +25,7 @@ class AuthRouter extends StatelessWidget {
                 CircularProgressIndicator(color: Colors.white),
                 SizedBox(height: 16),
                 Text(
-                  'AgroSmart',
+                  'Agrisora',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 24,

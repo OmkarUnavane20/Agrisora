@@ -41,7 +41,7 @@ class AccountDisabledScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Your AgroSmart account has been disabled or suspended by the administrator. Please contact your local agricultural center or system administrator for assistance.',
+                  'Your Agrisora account has been disabled or suspended by the administrator. Please contact your local agricultural center or system administrator for assistance.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 15,

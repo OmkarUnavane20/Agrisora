@@ -10,7 +10,7 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
-  String get appTitle => 'स्मार्ट शेती सहाय्यक';
+  String get appTitle => 'AGRISORA';
 
   @override
   String get english => 'English (इंग्रजी)';
@@ -347,28 +347,27 @@ class AppLocalizationsMr extends AppLocalizations {
   String get testConnection => 'कनेक्शन तपासा';
 
   @override
-  String get connectionSuccess =>
-      'स्मार्ट कृषी सर्व्हरशी यशस्वीरित्या जोडले गेले!';
+  String get connectionSuccess => 'Connected to Agrisora server successfully.';
 
   @override
   String get connectionFailed =>
       'सर्व्हरशी संपर्क होऊ शकला नाही. IP आणि पोर्ट तपासा.';
 
   @override
-  String get aboutApp => 'स्मार्ट कृषी सहाय्यक बद्दल';
+  String get aboutApp => 'About Agrisora';
 
   @override
   String get aboutDescription =>
-      'स्मार्ट कृषी सहाय्यक हे भारतीय शेतकरी बांधवांसाठी मशीन लर्निंग पीक शिफारस, पाने रोग निदान, अगमार्कनेट बाजारभाव अंदाज, सिंचन सहाय्य आणि बहुभाषिक कृषी मित्र देणारे संपूर्ण व्यासपीठ आहे.';
+      'Agrisora हे भारतीय शेतकरी बांधवांसाठी मशीन लर्निंग पीक शिफारस, पाने रोग निदान, अगमार्कनेट बाजारभाव अंदाज, सिंचन सहाय्य आणि बहुभाषिक कृषी मित्र देणारे संपूर्ण व्यासपीठ आहे.';
 
   @override
   String get welcomeBack => 'पुन्हा स्वागत!';
 
   @override
-  String get loginSubtitle => 'AgroSmart चालू ठेवण्यासाठी लॉगिन करा';
+  String get loginSubtitle => 'Agrisora चालू ठेवण्यासाठी लॉगिन करा';
 
   @override
-  String get createAccount => 'तुमचे AgroSmart खाते तयार करा';
+  String get createAccount => 'तुमचे Agrisora खाते तयार करा';
 
   @override
   String get fullNameLabel => 'पूर्ण नाव';

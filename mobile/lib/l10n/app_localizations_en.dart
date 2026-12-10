@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Agro Smart';
+  String get appTitle => 'Agrisora';
 
   @override
   String get english => 'English';
@@ -348,28 +348,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testConnection => 'Test Server Connection';
 
   @override
-  String get connectionSuccess =>
-      'Successfully connected to Smart Agriculture Backend!';
+  String get connectionSuccess => 'Successfully connected to Agrisora Backend!';
 
   @override
   String get connectionFailed =>
       'Could not connect to backend server. Verify IP and port.';
 
   @override
-  String get aboutApp => 'About Smart Agriculture Assistant';
+  String get aboutApp => 'About Agrisora';
 
   @override
   String get aboutDescription =>
-      'Smart Agriculture Assistant is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance.';
+      'Agrisora is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance.';
 
   @override
   String get welcomeBack => 'Welcome Back!';
 
   @override
-  String get loginSubtitle => 'Login to continue to AgroSmart';
+  String get loginSubtitle => 'Login to continue to Agrisora';
 
   @override
-  String get createAccount => 'Create your AgroSmart account';
+  String get createAccount => 'Create your Agrisora account';
 
   @override
   String get fullNameLabel => 'Full name';

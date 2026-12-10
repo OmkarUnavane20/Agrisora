@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Agro Smart'**
+  /// **'Agrisora'**
   String get appTitle;
 
   /// No description provided for @english.
@@ -751,7 +751,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectionSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Successfully connected to Smart Agriculture Backend!'**
+  /// **'Successfully connected to Agrisora Backend!'**
   String get connectionSuccess;
 
   /// No description provided for @connectionFailed.
@@ -763,13 +763,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutApp.
   ///
   /// In en, this message translates to:
-  /// **'About Smart Agriculture Assistant'**
+  /// **'About Agrisora'**
   String get aboutApp;
 
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'Smart Agriculture Assistant is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance.'**
+  /// **'Agrisora is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance.'**
   String get aboutDescription;
 
   /// No description provided for @welcomeBack.
@@ -781,13 +781,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Login to continue to AgroSmart'**
+  /// **'Login to continue to Agrisora'**
   String get loginSubtitle;
 
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:
-  /// **'Create your AgroSmart account'**
+  /// **'Create your Agrisora account'**
   String get createAccount;
 
   /// No description provided for @fullNameLabel.

@@ -131,7 +131,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   autocorrect: false,
                   decoration: InputDecoration(
                     labelText: 'Administrator Email',
-                    hintText: 'admin@agrosmart.app',
+                    hintText: 'admin@agrisora.app',
                     prefixIcon: Icon(Icons.security, color: colors.primary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),

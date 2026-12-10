@@ -1,7 +1,7 @@
 @echo off
-title Smart Agriculture Assistant - Backend Server
+title Agrisora - Backend Server
 echo ========================================================
-echo   Starting Smart Agriculture Assistant Backend Server
+echo   Starting Agrisora Backend Server
 echo ========================================================
 echo.
 cd /d "%~dp0backend"

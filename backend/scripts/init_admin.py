@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-AgroSmart Admin Initialization Script
+Agrisora Admin Initialization Script
 -------------------------------------
-Securely initializes the single administrator account for AgroSmart.
+Securely initializes the single administrator account for Agrisora.
 1. Creates or updates the administrator in Firebase Authentication.
 2. Sets privileged Firebase Custom Claims: {"admin": True, "role": "admin"}.
 3. Writes the administrator profile into Cloud Firestore at users/{uid}.
@@ -11,7 +11,7 @@ Securely initializes the single administrator account for AgroSmart.
 Usage:
     python scripts/init_admin.py
     # Or non-interactive via flags:
-    python scripts/init_admin.py --email admin@agrosmart.app --password MySecurePassword123 --name "AgroSmart Admin"
+    python scripts/init_admin.py --email admin@agrisora.app --password MySecurePassword123 --name "Agrisora Admin"
     # Or via environment variables:
     ADMIN_EMAIL=... ADMIN_PASSWORD=... python scripts/init_admin.py
 """
@@ -30,14 +30,14 @@ from services.firebase_service import create_admin_user, get_user_profile, init_
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Initialize AgroSmart Administrator Account")
+    parser = argparse.ArgumentParser(description="Initialize Agrisora Administrator Account")
     parser.add_argument("--email", default=os.getenv("ADMIN_EMAIL", ""), help="Admin email address")
     parser.add_argument("--password", default=os.getenv("ADMIN_PASSWORD", ""), help="Admin password (min 8 chars)")
-    parser.add_argument("--name", default="AgroSmart Admin", help="Admin display name")
+    parser.add_argument("--name", default="Agrisora Admin", help="Admin display name")
     args = parser.parse_args()
 
     print("==================================================================")
-    print("            AgroSmart - Admin Account Provisioning                ")
+    print("            Agrisora - Admin Account Provisioning                ")
     print("==================================================================")
 
     init_firebase()
@@ -48,9 +48,9 @@ def main():
 
     email = args.email.strip()
     if not email:
-        email = input("Enter Administrator Email [admin@agrosmart.app]: ").strip()
+        email = input("Enter Administrator Email [admin@agrisora.app]: ").strip()
         if not email:
-            email = "admin@agrosmart.app"
+            email = "admin@agrisora.app"
 
     password = args.password
     if not password:
@@ -65,7 +65,7 @@ def main():
                 continue
             break
 
-    name = args.name.strip() or "AgroSmart Admin"
+    name = args.name.strip() or "Agrisora Admin"
 
     print(f"\nProvisioning Administrator Account:")
     print(f" -> Email: {email}")
@@ -80,7 +80,7 @@ def main():
         print(f" -> Custom Claims   : {{'admin': True, 'role': 'admin'}}")
         print(f" -> Firestore Record: users/{result_uid}")
         print(f" -> Status          : active")
-        print("\nYou can now sign in using this account on the AgroSmart Admin Portal.")
+        print("\nYou can now sign in using this account on the Agrisora Admin Portal.")
         print("==================================================================")
         sys.exit(0)
     else:

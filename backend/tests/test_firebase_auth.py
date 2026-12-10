@@ -109,7 +109,7 @@ def test_farmer_cannot_access_admin_portal(auth_client):
 
 def test_admin_verification_and_farmer_management(auth_client):
     """Admin can verify credentials, list registered farmers, and toggle farmer status."""
-    create_admin_user(email="admin@agrosmart.app", password="SecretPassword123", name="Super Admin")
+    create_admin_user(email="admin@agrisora.app", password="SecretPassword123", name="Super Admin")
     admin_headers = {"Authorization": "Bearer mock_token_admin_admin"}
 
     # 1. Admin Verification

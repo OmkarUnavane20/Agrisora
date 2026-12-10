@@ -1,5 +1,5 @@
 """
-End-to-end live testing script for Smart Agriculture Assistant.
+End-to-end live testing script for Agrisora.
 """
 import sys
 from pathlib import Path
@@ -15,7 +15,7 @@ def run_live_sanity_checks():
     client = app.test_client()
     client.environ_base["HTTP_AUTHORIZATION"] = "Bearer mock_token_live_test"
     print("=" * 60)
-    print("SMART AGRICULTURE ASSISTANT - BACKEND ENDPOINTS VERIFICATION")
+    print("AGRISORA - BACKEND ENDPOINTS VERIFICATION")
     print("=" * 60)
     
     # 1. Health

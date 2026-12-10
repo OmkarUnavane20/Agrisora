@@ -66,7 +66,7 @@ def create_app(config_override=None):
         return jsonify({
             "success": True,
             "status": "healthy",
-            "app_name": "Smart Agriculture Assistant API",
+            "app_name": "Agrisora API",
             "version": "1.0.0",
             "modules": {
                 "crop_recommendation": crop_m is not None,
@@ -104,5 +104,5 @@ def create_app(config_override=None):
 app = create_app()
 
 if __name__ == "__main__":
-    print(f"Starting Smart Agriculture Assistant Backend on 0.0.0.0:{Config.PORT}...")
+    print(f"Starting Agrisora Backend on 0.0.0.0:{Config.PORT}...")
     app.run(host="0.0.0.0", port=Config.PORT, debug=Config.DEBUG)

@@ -126,9 +126,13 @@ class _CropScreenState extends State<CropScreen> {
                       children: [
                         Icon(Icons.science, color: colors.primary),
                         const SizedBox(width: 8),
-                        Text(
-                          l10n.soilNutrients,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        Expanded(
+                          child: Text(
+                            l10n.soilNutrients,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ],
                     ),
@@ -180,25 +184,54 @@ class _CropScreenState extends State<CropScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final title = Row(
                           children: [
                             const Icon(Icons.wb_sunny, color: Colors.amber),
                             const SizedBox(width: 8),
-                            Text(
-                              l10n.environmentalFactors,
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            Expanded(
+                              child: Text(
+                                l10n.environmentalFactors,
+                                maxLines: constraints.maxWidth < 420 ? 2 : 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ],
-                        ),
-                        TextButton.icon(
+                        );
+                        final weatherButton = TextButton.icon(
                           onPressed: _autoFillFromWeather,
                           icon: const Icon(Icons.cloud_download, size: 18),
-                          label: Text(l10n.autoFillWeather, style: const TextStyle(fontSize: 12)),
-                        ),
-                      ],
+                          label: Text(
+                            l10n.autoFillWeather,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        );
+
+                        if (constraints.maxWidth < 420) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              title,
+                              Align(alignment: Alignment.centerRight, child: weatherButton),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(child: title),
+                            const SizedBox(width: 8),
+                            weatherButton,
+                          ],
+                        );
+                      },
                     ),
                     const Divider(height: 16),
                     _buildSlider(
@@ -298,7 +331,14 @@ class _CropScreenState extends State<CropScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ),
               Text(
                 "${value.toStringAsFixed(1)} $unit",
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: colors.primary),
@@ -318,9 +358,39 @@ class _CropScreenState extends State<CropScreen> {
     );
   }
 
+  static const Map<String, String> _cropImageAssets = {
+    'apple': 'assets/crops/apple.jpg',
+    'banana': 'assets/crops/banana.jpg',
+    'blackgram': 'assets/crops/blackgram.jpg',
+    'chickpea': 'assets/crops/chickpea.jpg',
+    'coconut': 'assets/crops/coconut.jpg',
+    'coffee': 'assets/crops/coffee.jpg',
+    'cotton': 'assets/crops/cotton.jpg',
+    'grapes': 'assets/crops/grapes.jpg',
+    'jute': 'assets/crops/jute.jpg',
+    'kidneybeans': 'assets/crops/kidneybeans.jpg',
+    'lentil': 'assets/crops/lentil.jpg',
+    'maize': 'assets/crops/maize.jpg',
+    'mango': 'assets/crops/mango.jpg',
+    'mothbeans': 'assets/crops/mothbeans.jpg',
+    'mungbean': 'assets/crops/mungbean.jpg',
+    'muskmelon': 'assets/crops/muskmelon.jpg',
+    'orange': 'assets/crops/orange.jpg',
+    'papaya': 'assets/crops/papaya.jpg',
+    'pigeonpeas': 'assets/crops/pigeonpeas.jpg',
+    'pomegranate': 'assets/crops/pomegranate.jpg',
+    'rice': 'assets/crops/rice.jpg',
+    'watermelon': 'assets/crops/watermelon.jpg',
+  };
+
   Widget _buildCropResultCard(dynamic crop, AppLocalizations l10n) {
     final colors = AppTheme.colors(context);
     final name = crop['crop_name'] ?? crop['key'];
+    final cropKey = (crop['key'] ?? crop['crop_name'] ?? '')
+        .toString()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final imagePath = _cropImageAssets[cropKey];
     final confidence = crop['confidence'] ?? 0.0;
 
     return Card(
@@ -330,12 +400,28 @@ class _CropScreenState extends State<CropScreen> {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Container(
-          padding: const EdgeInsets.all(10),
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: colors.primary.withValues(alpha: 0.14),
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.eco, color: colors.primary, size: 28),
+          child: imagePath == null
+              ? Icon(Icons.eco, color: colors.primary, size: 28)
+              : ClipOval(
+                  child: Image.asset(
+                    imagePath,
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      Icons.eco,
+                      color: colors.primary,
+                      size: 28,
+                    ),
+                  ),
+                ),
         ),
         title: Text(
           name,
