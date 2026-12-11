@@ -8,6 +8,7 @@ class UserModel {
   final String? village;
   final String? district;
   final String state;
+  final String? photoUrl;
   final String? createdAt;
 
   const UserModel({
@@ -20,6 +21,7 @@ class UserModel {
     this.village,
     this.district,
     this.state = 'Maharashtra',
+    this.photoUrl,
     this.createdAt,
   });
 
@@ -39,6 +41,7 @@ class UserModel {
       village: map['village'] as String?,
       district: map['district'] as String?,
       state: map['state'] as String? ?? 'Maharashtra',
+      photoUrl: map['photo_url'] as String? ?? map['photoUrl'] as String?,
       createdAt: map['createdAt']?.toString() ?? map['created_at']?.toString(),
     );
   }
@@ -54,6 +57,7 @@ class UserModel {
       if (village != null) 'village': village,
       if (district != null) 'district': district,
       'state': state,
+      if (photoUrl != null) 'photo_url': photoUrl,
       if (createdAt != null) 'createdAt': createdAt,
     };
   }
@@ -68,6 +72,7 @@ class UserModel {
     String? village,
     String? district,
     String? state,
+    String? photoUrl,
     String? createdAt,
   }) {
     return UserModel(
@@ -80,6 +85,7 @@ class UserModel {
       village: village ?? this.village,
       district: district ?? this.district,
       state: state ?? this.state,
+      photoUrl: photoUrl ?? this.photoUrl,
       createdAt: createdAt ?? this.createdAt,
     );
   }

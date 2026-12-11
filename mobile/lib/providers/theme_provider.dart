@@ -5,6 +5,8 @@ import '../core/constants.dart';
 class ThemeProvider with ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _isInitialized = false;
+  bool _hasExplicitChange = false;
+  Future<void>? _loadFuture;
 
   ThemeMode get themeMode => _themeMode;
   bool get isInitialized => _isInitialized;
@@ -24,21 +26,28 @@ class ThemeProvider with ChangeNotifier {
     loadSavedTheme();
   }
 
-  Future<void> loadSavedTheme() async {
+  Future<void> loadSavedTheme() {
+    return _loadFuture ??= _loadSavedThemeInternal();
+  }
+
+  Future<void> _loadSavedThemeInternal() async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(AppConstants.keyThemeMode);
-    if (saved == 'light') {
-      _themeMode = ThemeMode.light;
-    } else if (saved == 'dark') {
-      _themeMode = ThemeMode.dark;
-    } else {
-      _themeMode = ThemeMode.system;
+    if (!_hasExplicitChange) {
+      final saved = prefs.getString(AppConstants.keyThemeMode);
+      if (saved == 'light') {
+        _themeMode = ThemeMode.light;
+      } else if (saved == 'dark') {
+        _themeMode = ThemeMode.dark;
+      } else {
+        _themeMode = ThemeMode.system;
+      }
     }
     _isInitialized = true;
     notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
+    _hasExplicitChange = true;
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();

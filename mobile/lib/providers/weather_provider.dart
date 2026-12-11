@@ -6,18 +6,23 @@ class WeatherProvider with ChangeNotifier {
   Map<String, dynamic>? _weatherData;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _locationNotice;
   double _currentLat = 19.9975;
   double _currentLon = 73.7898;
 
   Map<String, dynamic>? get weatherData => _weatherData;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  String? get locationNotice => _locationNotice;
   double get currentLat => _currentLat;
   double get currentLon => _currentLon;
 
   Future<void> fetchWeather({String lang = 'en', bool requestGps = false}) async {
     _isLoading = true;
     _errorMessage = null;
+    if (requestGps) {
+      _locationNotice = null;
+    }
     notifyListeners();
 
     if (requestGps) {
@@ -47,14 +52,23 @@ class WeatherProvider with ChangeNotifier {
   Future<void> _detectLocation() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) return;
+      if (!serviceEnabled) {
+        _locationNotice = 'Location services (GPS) are turned off. Showing default regional weather.';
+        return;
+      }
 
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) return;
+        if (permission == LocationPermission.denied) {
+          _locationNotice = 'Location permission denied. Showing default regional weather.';
+          return;
+        }
       }
-      if (permission == LocationPermission.deniedForever) return;
+      if (permission == LocationPermission.deniedForever) {
+        _locationNotice = 'Location permission permanently denied in device settings. Showing default weather.';
+        return;
+      }
 
       Position pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -64,8 +78,9 @@ class WeatherProvider with ChangeNotifier {
       );
       _currentLat = pos.latitude;
       _currentLon = pos.longitude;
+      _locationNotice = null;
     } catch (_) {
-      // Keep default lat/lon
+      _locationNotice = 'Could not acquire GPS fix in time. Showing regional weather.';
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../core/api_client.dart';
@@ -115,7 +116,15 @@ class AuthService {
       }
 
       // Verify token with Flask backend and retrieve Firestore profile
-      final response = await ApiClient.get('/api/auth/profile');
+      final Map<String, dynamic> response;
+      try {
+        response = await ApiClient.get('/api/auth/profile');
+      } on ApiException catch (e) {
+        if (e.statusCode == 401 || e.statusCode == 403) {
+          await logout();
+        }
+        rethrow;
+      }
       final userData = response['data']?['user'] as Map<String, dynamic>?;
       if (userData == null) {
         throw ApiException('Account profile could not be retrieved from the server.');
@@ -257,6 +266,38 @@ class AuthService {
     } catch (e) {
       return await _firebase.getUserProfile(user.uid);
     }
+  }
+
+  /// Updates authenticated user's editable profile fields
+  Future<UserModel> updateProfile({
+    required String name,
+    required String mobile,
+    String? village,
+    String? district,
+    String? state,
+  }) async {
+    final response = await ApiClient.patch('/api/auth/profile', {
+      'name': name.trim(),
+      'mobile': mobile.trim(),
+      'village': village?.trim() ?? '',
+      'district': district?.trim() ?? '',
+      'state': (state == null || state.trim().isEmpty) ? 'Maharashtra' : state.trim(),
+    });
+    final userData = response['data']?['user'] as Map<String, dynamic>?;
+    if (userData == null) {
+      throw ApiException('Updated profile could not be parsed.');
+    }
+    return UserModel.fromMap(userData, fallbackUid: _firebase.currentUser?.uid ?? '');
+  }
+
+  /// Uploads and updates the authenticated user's profile photo
+  Future<UserModel> uploadProfilePhoto(File imageFile) async {
+    final response = await ApiClient.postMultipart('/api/auth/profile/photo', 'image', imageFile);
+    final userData = response['data']?['user'] as Map<String, dynamic>?;
+    if (userData == null) {
+      throw ApiException('Updated profile could not be parsed.');
+    }
+    return UserModel.fromMap(userData, fallbackUid: _firebase.currentUser?.uid ?? '');
   }
 
   /// Logout from Firebase & clear secure storage

@@ -4,7 +4,7 @@ import uuid
 from pathlib import Path
 
 import joblib
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
 from werkzeug.utils import secure_filename
 
 from database import DiseaseHistory, db
@@ -184,6 +184,13 @@ def detect_disease():
         return jsonify({"success": False, "data": None, "error": MESSAGES["invalid_extension"][lang]}), 400
 
     raw_bytes = file.read()
+    if not raw_bytes:
+        return jsonify({
+            "success": False,
+            "data": None,
+            "error_code": "invalid_image",
+            "error": MESSAGES["invalid_image"][lang],
+        }), 400
     engine = get_disease_engine()
 
     # Decode RGB + fix EXIF rotation (Requirement D)
@@ -197,15 +204,7 @@ def detect_disease():
             "error": MESSAGES["invalid_image"][lang],
         }), 400
 
-    # Save uploaded RGB copy for history
-    unique_filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
-    saved_path = UPLOAD_DIR / unique_filename
-    try:
-        pil_img.save(str(saved_path))
-    except Exception as save_err:
-        logger.warning(f"Could not save upload copy: {save_err}")
-
-    # Run Quality Gate + Leaf Auto-Crop + PyTorch TTA Inference
+    # Run Quality Gate + Leaf Auto-Crop + PyTorch TTA Inference BEFORE saving file to disk
     try:
         result = engine.predict(pil_img, plant=selected_plant)
     except QualityGateError as qg:
@@ -224,6 +223,14 @@ def detect_disease():
             "data": None,
             "error": "Disease detection model is temporarily unavailable. Please try again.",
         }), 503
+
+    # Save validated RGB copy for history only after quality gate & inference succeed
+    unique_filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
+    saved_path = UPLOAD_DIR / unique_filename
+    try:
+        pil_img.save(str(saved_path))
+    except Exception as save_err:
+        logger.warning(f"Could not save upload copy: {save_err}")
 
     kb = load_knowledge()
     predicted_class = result["predicted_class"]
@@ -261,8 +268,10 @@ def detect_disease():
     ]
 
     # Persist to DiseaseHistory
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
     try:
         history_item = DiseaseHistory(
+            user_id=user_id,
             device_id=device_id,
             image_filename=unique_filename,
             predicted_class=predicted_class,
@@ -316,3 +325,45 @@ def list_disease_classes():
             "is_healthy": info.get("is_healthy", False),
         })
     return jsonify({"success": True, "data": result, "error": None})
+
+
+@disease_bp.route("/history", methods=["GET"])
+def get_disease_history():
+    """Returns recent plant disease detections scoped to the authenticated user."""
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    lang = request.args.get("lang", "en")
+    if lang not in ["en", "mr", "hi"]:
+        lang = "en"
+
+    try:
+        limit = max(1, min(int(request.args.get("limit", 25)), 100))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "data": None, "error": "Invalid limit parameter."}), 400
+
+    records = (
+        DiseaseHistory.query.filter_by(user_id=user_id)
+        .order_by(DiseaseHistory.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    kb = load_knowledge()
+    items = []
+    for rec in records:
+        d = rec.to_dict()
+        kb_info = kb.get(to_kb_class_name(rec.predicted_class), {})
+        d["crop"] = kb_info.get("crop", {}).get(lang) or kb_info.get("crop", {}).get("en") or rec.predicted_class.split("___")[0]
+        d["disease_name"] = (
+            kb_info.get("disease_name", {}).get(lang)
+            or kb_info.get("disease_name", {}).get("en")
+            or rec.disease_name_localized
+            or rec.disease_name_en
+        )
+        d["symptoms"] = kb_info.get("symptoms", {}).get(lang, "")
+        d["prevention"] = kb_info.get("prevention", {}).get(lang, [])
+        d["management"] = kb_info.get("management", {}).get(lang, [])
+        items.append(d)
+
+    return jsonify({"success": True, "data": items, "error": None})

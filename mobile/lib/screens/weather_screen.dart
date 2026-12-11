@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 import '../providers/weather_provider.dart';
 import '../widgets/error_view.dart';
@@ -14,6 +14,7 @@ class WeatherScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final wp = Provider.of<WeatherProvider>(context);
     final lang = Provider.of<LocaleProvider>(context).languageCode;
+    final colors = AppTheme.colors(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -31,19 +32,21 @@ class WeatherScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: wp.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : wp.errorMessage != null
+      body: wp.isLoading && wp.weatherData == null
+          ? Center(child: CircularProgressIndicator(color: colors.primary))
+          : wp.errorMessage != null && wp.weatherData == null
               ? ErrorView(
                   message: wp.errorMessage!,
                   onRetry: () => wp.fetchWeather(lang: lang),
                   retryLabel: l10n.retry,
                 )
-              : _buildWeatherBody(context, wp.weatherData ?? {}, l10n),
+              : _buildWeatherBody(context, wp, l10n),
     );
   }
 
-  Widget _buildWeatherBody(BuildContext context, Map<String, dynamic> data, AppLocalizations l10n) {
+  Widget _buildWeatherBody(BuildContext context, WeatherProvider wp, AppLocalizations l10n) {
+    final colors = AppTheme.colors(context);
+    final data = wp.weatherData ?? {};
     final city = data['city'] ?? 'Local Field';
     final temp = data['temp'] ?? 28.5;
     final feelsLike = data['feels_like'] ?? 30.0;
@@ -69,6 +72,45 @@ class WeatherScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (wp.locationNotice != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: colors.warningBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.warningBorder),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.location_off_outlined, color: colors.warningText, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        wp.locationNotice!,
+                        style: TextStyle(fontSize: 12.5, color: colors.warningText),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (wp.errorMessage != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: colors.errorBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.errorBorder),
+                ),
+                child: Text(
+                  'Refresh failed: ${wp.errorMessage}',
+                  style: TextStyle(fontSize: 12.5, color: colors.errorText),
+                ),
+              ),
+            ],
+
             // Current Weather Card
             Card(
               elevation: 3,
@@ -91,7 +133,7 @@ class WeatherScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            city,
+                            city.toString(),
                             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -107,7 +149,7 @@ class WeatherScreen extends StatelessWidget {
                       style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     Text(
-                      condition,
+                      condition.toString(),
                       style: const TextStyle(fontSize: 18, color: Colors.white70, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 6),
@@ -116,7 +158,6 @@ class WeatherScreen extends StatelessWidget {
                       style: const TextStyle(fontSize: 13, color: Colors.white60),
                     ),
                     const Divider(color: Colors.white24, height: 24),
-                    // Grid stats
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
@@ -138,17 +179,13 @@ class WeatherScreen extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: rainExpected
-                    ? (AppTheme.isDark(context)
-                        ? const Color(0xFF1A2E3B)
-                        : Colors.blue.shade50)
-                    : AppTheme.colors(context).softGreen,
+                    ? (AppTheme.isDark(context) ? const Color(0xFF1A2E3B) : Colors.blue.shade50)
+                    : colors.softGreen,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: rainExpected
-                      ? (AppTheme.isDark(context)
-                          ? const Color(0xFF39617D)
-                          : Colors.blue.shade300)
-                      : AppTheme.colors(context).primary.withValues(alpha: 0.45),
+                      ? (AppTheme.isDark(context) ? const Color(0xFF39617D) : Colors.blue.shade300)
+                      : colors.primary.withValues(alpha: 0.45),
                 ),
               ),
               child: Row(
@@ -156,10 +193,8 @@ class WeatherScreen extends StatelessWidget {
                   Icon(
                     rainExpected ? Icons.thunderstorm : Icons.check_circle_outline,
                     color: rainExpected
-                        ? (AppTheme.isDark(context)
-                            ? const Color(0xFF64B5F6)
-                            : Colors.blue.shade800)
-                        : AppTheme.colors(context).primary,
+                        ? (AppTheme.isDark(context) ? const Color(0xFF64B5F6) : Colors.blue.shade800)
+                        : colors.primary,
                     size: 28,
                   ),
                   const SizedBox(width: 12),
@@ -173,18 +208,13 @@ class WeatherScreen extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                             color: rainExpected
-                                ? (AppTheme.isDark(context)
-                                    ? const Color(0xFF90CAF9)
-                                    : Colors.blue.shade900)
-                                : AppTheme.colors(context).primaryText,
+                                ? (AppTheme.isDark(context) ? const Color(0xFF90CAF9) : Colors.blue.shade900)
+                                : colors.primaryText,
                           ),
                         ),
                         Text(
-                          "Rain probability: $rainProb% • ~$rainAmount mm",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.colors(context).secondaryText,
-                          ),
+                          "${l10n.rainProbabilityLabel}: $rainProb% • ~$rainAmount mm",
+                          style: TextStyle(fontSize: 12, color: colors.secondaryText),
                         ),
                       ],
                     ),
@@ -195,19 +225,17 @@ class WeatherScreen extends StatelessWidget {
 
             const SizedBox(height: 18),
 
-            // 5-Day Forecast Header
             Text(
               l10n.fiveDayForecast,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.colors(context).primaryText,
+                color: colors.primaryText,
               ),
             ),
             const SizedBox(height: 8),
 
-            // Forecast List
-            ...forecast.map((f) => _buildForecastRow(context, f)),
+            ...forecast.map((f) => _buildForecastRow(context, f, l10n)),
 
             const SizedBox(height: 24),
           ],
@@ -237,14 +265,14 @@ class WeatherScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildForecastRow(BuildContext context, dynamic f) {
+  Widget _buildForecastRow(BuildContext context, dynamic f, AppLocalizations l10n) {
     final colors = AppTheme.colors(context);
     final day = f['day_name'] ?? '';
     final date = f['date'] ?? '';
     final condition = f['condition'] ?? 'Clear';
     final maxT = f['temp_max'] ?? 30.0;
     final minT = f['temp_min'] ?? 20.0;
-    final rain = f['rain_mm'] ?? 0.0;
+    final rain = (f['rain_mm'] as num?)?.toDouble() ?? 0.0;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -262,7 +290,7 @@ class WeatherScreen extends StatelessWidget {
             color: colors.primaryText,
           ),
         ),
-        subtitle: Text(condition, style: TextStyle(color: colors.secondaryText, fontSize: 12)),
+        subtitle: Text(condition.toString(), style: TextStyle(color: colors.secondaryText, fontSize: 12)),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -284,7 +312,7 @@ class WeatherScreen extends StatelessWidget {
                 ),
               )
             else
-              Text("☀️ No Rain", style: TextStyle(color: colors.secondaryText, fontSize: 11)),
+              Text("☀️ ${l10n.noRainShort}", style: TextStyle(color: colors.secondaryText, fontSize: 11)),
           ],
         ),
       ),

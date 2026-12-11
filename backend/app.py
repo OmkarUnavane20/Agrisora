@@ -1,4 +1,4 @@
-from flask import Flask, app, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from config import Config, UPLOAD_DIR
 from database import db, init_db
@@ -12,6 +12,9 @@ from routes.irrigation import irrigation_bp
 from routes.weather import weather_bp
 from routes.chatbot import chatbot_bp
 from routes.auth import auth_bp, authenticate_request
+from routes.expenses import expenses_bp
+from routes.marketplace import marketplace_bp
+from routes.notifications import notifications_bp
 
 def create_app(config_override=None):
     app = Flask(__name__)
@@ -34,6 +37,9 @@ def create_app(config_override=None):
     app.register_blueprint(weather_bp)
     app.register_blueprint(chatbot_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(expenses_bp)
+    app.register_blueprint(marketplace_bp)
+    app.register_blueprint(notifications_bp)
 
     @app.before_request
     def require_api_authentication():

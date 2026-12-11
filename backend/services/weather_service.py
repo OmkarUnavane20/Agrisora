@@ -145,13 +145,15 @@ def fetch_weather_from_api(lat, lon, lang="en"):
                         "humidities": [],
                         "conditions": [],
                         "rain_mm": 0.0,
+                        "rain_probs": [],
                         "dt": entry.get("dt")
                     }
                 daily_buckets[date_str]["temps"].append(entry["main"]["temp"])
                 daily_buckets[date_str]["humidities"].append(entry["main"]["humidity"])
                 daily_buckets[date_str]["conditions"].append(entry["weather"][0]["main"])
                 daily_buckets[date_str]["rain_mm"] += entry.get("rain", {}).get("3h", 0.0)
-                
+                daily_buckets[date_str]["rain_probs"].append(int(entry.get("pop", 0) * 100))
+
             for d_str, b_data in list(daily_buckets.items())[:5]:
                 d_obj = datetime.strptime(d_str, "%Y-%m-%d")
                 forecast.append({
@@ -162,7 +164,7 @@ def fetch_weather_from_api(lat, lon, lang="en"):
                     "humidity": int(sum(b_data["humidities"]) / len(b_data["humidities"])),
                     "condition": b_data["conditions"][len(b_data["conditions"])//2],
                     "rain_mm": round(b_data["rain_mm"], 1),
-                    "rain_prob": rain_prob_24h
+                    "rain_prob": max(b_data["rain_probs"]) if b_data["rain_probs"] else 0
                 })
 
         weather_data = {

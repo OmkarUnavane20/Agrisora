@@ -951,6 +951,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not provided'**
   String get notProvided;
+
+  /// No description provided for @appTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'App Theme'**
+  String get appTheme;
+
+  /// No description provided for @appThemeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how AgroSmart looks on your device'**
+  String get appThemeSubtitle;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @savedCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Crops'**
+  String get savedCrops;
+
+  /// No description provided for @wateringTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering Tasks'**
+  String get wateringTasks;
+
+  /// No description provided for @expensesProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses & Profit'**
+  String get expensesProfit;
+
+  /// No description provided for @farmerMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Marketplace'**
+  String get farmerMarketplace;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @weatherUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather unavailable'**
+  String get weatherUnavailable;
+
+  /// No description provided for @recommendTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommend'**
+  String get recommendTab;
+
+  /// No description provided for @myCropsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My Crops'**
+  String get myCropsTab;
+
+  /// No description provided for @addCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Crop'**
+  String get addCrop;
+
+  /// No description provided for @saveCropToFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Crop to Farm'**
+  String get saveCropToFarm;
+
+  /// No description provided for @updateCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Crop'**
+  String get updateCrop;
+
+  /// No description provided for @cropNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Name *'**
+  String get cropNameLabel;
+
+  /// No description provided for @seasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Season'**
+  String get seasonLabel;
+
+  /// No description provided for @areaAcresLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Area (Acres) *'**
+  String get areaAcresLabel;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @soilTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Type'**
+  String get soilTypeLabel;
+
+  /// No description provided for @plantingDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Planting Date'**
+  String get plantingDateLabel;
+
+  /// No description provided for @careNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Care Notes'**
+  String get careNotesLabel;
+
+  /// No description provided for @noCropsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No crops saved yet.'**
+  String get noCropsSaved;
+
+  /// No description provided for @noCropsSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a recommended crop or tap \"Add Crop\" to track your active and planned crops.'**
+  String get noCropsSavedHint;
+
+  /// No description provided for @scanLeafTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Leaf'**
+  String get scanLeafTab;
+
+  /// No description provided for @historyTab.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTab;
+
+  /// No description provided for @noLeafSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No leaf image selected'**
+  String get noLeafSelected;
+
+  /// No description provided for @photoTipText.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Tip: Capture one close-up leaf in bright natural light, hold steady in focus, and keep hands or shadows off the leaf.'**
+  String get photoTipText;
+
+  /// No description provided for @topPossibilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Top 3 Possibilities'**
+  String get topPossibilities;
+
+  /// No description provided for @mostLikelyPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Most Likely'**
+  String get mostLikelyPrefix;
+
+  /// No description provided for @noScansRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No leaf scans recorded yet.'**
+  String get noScansRecorded;
+
+  /// No description provided for @noScansRecordedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze a leaf photo in the Scan Leaf tab to save detections automatically.'**
+  String get noScansRecordedHint;
+
+  /// No description provided for @advisoryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisory'**
+  String get advisoryTab;
+
+  /// No description provided for @schedulesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedules'**
+  String get schedulesTab;
+
+  /// No description provided for @addSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Schedule'**
+  String get addSchedule;
+
+  /// No description provided for @setWateringSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Watering Schedule'**
+  String get setWateringSchedule;
+
+  /// No description provided for @updateWateringSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Watering Schedule'**
+  String get updateWateringSchedule;
+
+  /// No description provided for @scheduleThisIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule This Irrigation'**
+  String get scheduleThisIrrigation;
+
+  /// No description provided for @noSchedulesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No watering schedules set yet.'**
+  String get noSchedulesYet;
+
+  /// No description provided for @noSchedulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Add Schedule\" to set crop watering dates, times, intervals, and care notes.'**
+  String get noSchedulesHint;
+
+  /// No description provided for @allRegionalMandis.
+  ///
+  /// In en, this message translates to:
+  /// **'All Major Regional Mandis'**
+  String get allRegionalMandis;
+
+  /// No description provided for @actualBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTUAL'**
+  String get actualBadge;
+
+  /// No description provided for @predictedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PREDICTED'**
+  String get predictedBadge;
+
+  /// No description provided for @actualMandiPriceLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Mandi Price'**
+  String get actualMandiPriceLegend;
+
+  /// No description provided for @predictedForecastLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'ML Predicted (+7d / +30d)'**
+  String get predictedForecastLegend;
+
+  /// No description provided for @rainProbabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain probability'**
+  String get rainProbabilityLabel;
+
+  /// No description provided for @noRainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No Rain'**
+  String get noRainShort;
+
+  /// No description provided for @expensesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get expensesTab;
+
+  /// No description provided for @profitLossTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit & Loss'**
+  String get profitLossTab;
+
+  /// No description provided for @addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Expense'**
+  String get addExpense;
+
+  /// No description provided for @editExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Farm Expense'**
+  String get editExpense;
+
+  /// No description provided for @totalFarmExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Farm Expenses'**
+  String get totalFarmExpenses;
+
+  /// No description provided for @noExpensesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No farm expenses recorded yet.'**
+  String get noExpensesYet;
+
+  /// No description provided for @noExpensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Add Expense\" to track seeds, fertilizers, labor, and irrigation costs in INR.'**
+  String get noExpensesHint;
+
+  /// No description provided for @profitEstimatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yield & Profit Estimator (INR)'**
+  String get profitEstimatorTitle;
+
+  /// No description provided for @profitEstimatorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Combines your saved farm expenses with expected harvest yield and selling price.'**
+  String get profitEstimatorSubtitle;
+
+  /// No description provided for @calculateProfitLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate Profit & Loss'**
+  String get calculateProfitLoss;
+
+  /// No description provided for @estimatedNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Net Profit'**
+  String get estimatedNetProfit;
+
+  /// No description provided for @estimatedNetLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Net Loss'**
+  String get estimatedNetLoss;
+
+  /// No description provided for @grossRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Revenue'**
+  String get grossRevenue;
+
+  /// No description provided for @savedFarmExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Farm Expenses'**
+  String get savedFarmExpenses;
+
+  /// No description provided for @additionalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Cost'**
+  String get additionalCost;
+
+  /// No description provided for @totalExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expenses'**
+  String get totalExpenses;
+
+  /// No description provided for @roiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Return on Investment (ROI)'**
+  String get roiLabel;
+
+  /// No description provided for @breakEvenPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Break-Even Price / Unit'**
+  String get breakEvenPrice;
+
+  /// No description provided for @sellProduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Produce'**
+  String get sellProduce;
+
+  /// No description provided for @searchMarketplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search crops, farmers, or locations...'**
+  String get searchMarketplaceHint;
+
+  /// No description provided for @listProduceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List Produce for Sale'**
+  String get listProduceTitle;
+
+  /// No description provided for @editListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Listing'**
+  String get editListingTitle;
+
+  /// No description provided for @sellerInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller Information'**
+  String get sellerInformation;
+
+  /// No description provided for @contactSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Seller'**
+  String get contactSeller;
+
+  /// No description provided for @noListingsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No marketplace listings match your search.'**
+  String get noListingsMatch;
+
+  /// No description provided for @noMyListingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not listed any produce yet.'**
+  String get noMyListingsYet;
+
+  /// No description provided for @marketplaceEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Sell Produce\" to publish crops directly for buyers and businesses.'**
+  String get marketplaceEmptyHint;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @allFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFilter;
+
+  /// No description provided for @unreadFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get unreadFilter;
+
+  /// No description provided for @noUnreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread notifications.'**
+  String get noUnreadNotifications;
+
+  /// No description provided for @allCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You are all caught up!'**
+  String get allCaughtUp;
+
+  /// No description provided for @markAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get markAsRead;
+
+  /// No description provided for @markAsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get markAsUnread;
+
+  /// No description provided for @deleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLabel;
+
+  /// No description provided for @editLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editLabel;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// No description provided for @notificationsAndReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & Reminders'**
+  String get notificationsAndReminders;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @takeProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Profile Photo'**
+  String get takeProfilePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseFromGallery;
 }
 
 class _AppLocalizationsDelegate

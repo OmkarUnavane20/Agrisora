@@ -454,4 +454,278 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notProvided => 'Not provided';
+
+  @override
+  String get appTheme => 'App Theme';
+
+  @override
+  String get appThemeSubtitle => 'Choose how AgroSmart looks on your device';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get savedCrops => 'Saved Crops';
+
+  @override
+  String get wateringTasks => 'Watering Tasks';
+
+  @override
+  String get expensesProfit => 'Expenses & Profit';
+
+  @override
+  String get farmerMarketplace => 'Farmer Marketplace';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get weatherUnavailable => 'Weather unavailable';
+
+  @override
+  String get recommendTab => 'Recommend';
+
+  @override
+  String get myCropsTab => 'My Crops';
+
+  @override
+  String get addCrop => 'Add Crop';
+
+  @override
+  String get saveCropToFarm => 'Save Crop to Farm';
+
+  @override
+  String get updateCrop => 'Update Crop';
+
+  @override
+  String get cropNameLabel => 'Crop Name *';
+
+  @override
+  String get seasonLabel => 'Season';
+
+  @override
+  String get areaAcresLabel => 'Area (Acres) *';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get soilTypeLabel => 'Soil Type';
+
+  @override
+  String get plantingDateLabel => 'Planting Date';
+
+  @override
+  String get careNotesLabel => 'Care Notes';
+
+  @override
+  String get noCropsSaved => 'No crops saved yet.';
+
+  @override
+  String get noCropsSavedHint =>
+      'Save a recommended crop or tap \"Add Crop\" to track your active and planned crops.';
+
+  @override
+  String get scanLeafTab => 'Scan Leaf';
+
+  @override
+  String get historyTab => 'History';
+
+  @override
+  String get noLeafSelected => 'No leaf image selected';
+
+  @override
+  String get photoTipText =>
+      'Photo Tip: Capture one close-up leaf in bright natural light, hold steady in focus, and keep hands or shadows off the leaf.';
+
+  @override
+  String get topPossibilities => 'Top 3 Possibilities';
+
+  @override
+  String get mostLikelyPrefix => 'Most Likely';
+
+  @override
+  String get noScansRecorded => 'No leaf scans recorded yet.';
+
+  @override
+  String get noScansRecordedHint =>
+      'Analyze a leaf photo in the Scan Leaf tab to save detections automatically.';
+
+  @override
+  String get advisoryTab => 'Advisory';
+
+  @override
+  String get schedulesTab => 'Schedules';
+
+  @override
+  String get addSchedule => 'Add Schedule';
+
+  @override
+  String get setWateringSchedule => 'Set Watering Schedule';
+
+  @override
+  String get updateWateringSchedule => 'Update Watering Schedule';
+
+  @override
+  String get scheduleThisIrrigation => 'Schedule This Irrigation';
+
+  @override
+  String get noSchedulesYet => 'No watering schedules set yet.';
+
+  @override
+  String get noSchedulesHint =>
+      'Tap \"Add Schedule\" to set crop watering dates, times, intervals, and care notes.';
+
+  @override
+  String get allRegionalMandis => 'All Major Regional Mandis';
+
+  @override
+  String get actualBadge => 'ACTUAL';
+
+  @override
+  String get predictedBadge => 'PREDICTED';
+
+  @override
+  String get actualMandiPriceLegend => 'Actual Mandi Price';
+
+  @override
+  String get predictedForecastLegend => 'ML Predicted (+7d / +30d)';
+
+  @override
+  String get rainProbabilityLabel => 'Rain probability';
+
+  @override
+  String get noRainShort => 'No Rain';
+
+  @override
+  String get expensesTab => 'Expenses';
+
+  @override
+  String get profitLossTab => 'Profit & Loss';
+
+  @override
+  String get addExpense => 'Add Expense';
+
+  @override
+  String get editExpense => 'Edit Farm Expense';
+
+  @override
+  String get totalFarmExpenses => 'Total Farm Expenses';
+
+  @override
+  String get noExpensesYet => 'No farm expenses recorded yet.';
+
+  @override
+  String get noExpensesHint =>
+      'Tap \"Add Expense\" to track seeds, fertilizers, labor, and irrigation costs in INR.';
+
+  @override
+  String get profitEstimatorTitle => 'Yield & Profit Estimator (INR)';
+
+  @override
+  String get profitEstimatorSubtitle =>
+      'Combines your saved farm expenses with expected harvest yield and selling price.';
+
+  @override
+  String get calculateProfitLoss => 'Calculate Profit & Loss';
+
+  @override
+  String get estimatedNetProfit => 'Estimated Net Profit';
+
+  @override
+  String get estimatedNetLoss => 'Estimated Net Loss';
+
+  @override
+  String get grossRevenue => 'Gross Revenue';
+
+  @override
+  String get savedFarmExpenses => 'Saved Farm Expenses';
+
+  @override
+  String get additionalCost => 'Additional Cost';
+
+  @override
+  String get totalExpenses => 'Total Expenses';
+
+  @override
+  String get roiLabel => 'Return on Investment (ROI)';
+
+  @override
+  String get breakEvenPrice => 'Break-Even Price / Unit';
+
+  @override
+  String get sellProduce => 'Sell Produce';
+
+  @override
+  String get searchMarketplaceHint => 'Search crops, farmers, or locations...';
+
+  @override
+  String get listProduceTitle => 'List Produce for Sale';
+
+  @override
+  String get editListingTitle => 'Edit Listing';
+
+  @override
+  String get sellerInformation => 'Seller Information';
+
+  @override
+  String get contactSeller => 'Contact Seller';
+
+  @override
+  String get noListingsMatch => 'No marketplace listings match your search.';
+
+  @override
+  String get noMyListingsYet => 'You have not listed any produce yet.';
+
+  @override
+  String get marketplaceEmptyHint =>
+      'Tap \"Sell Produce\" to publish crops directly for buyers and businesses.';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get allFilter => 'All';
+
+  @override
+  String get unreadFilter => 'Unread';
+
+  @override
+  String get noUnreadNotifications => 'No unread notifications.';
+
+  @override
+  String get allCaughtUp => 'You are all caught up!';
+
+  @override
+  String get markAsRead => 'Mark as read';
+
+  @override
+  String get markAsUnread => 'Mark as unread';
+
+  @override
+  String get deleteLabel => 'Delete';
+
+  @override
+  String get editLabel => 'Edit';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get notificationsAndReminders => 'Notifications & Reminders';
+
+  @override
+  String get locationLabel => 'Location';
+
+  @override
+  String get takeProfilePhoto => 'Take Profile Photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from Gallery';
 }

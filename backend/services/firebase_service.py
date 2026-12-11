@@ -390,23 +390,61 @@ def list_all_farmers(limit: int = 100) -> List[Dict[str, Any]]:
     """
     Admin-only: Lists registered farmers from Cloud Firestore.
     """
+    safe_limit = max(1, min(int(limit or 100), 500))
     if is_mock_mode():
         if not _mock_users_store:
             _load_mock_store()
-        return [u for u in _mock_users_store.values() if u.get("role") == "farmer"]
+        farmers = [u for u in _mock_users_store.values() if u.get("role") == "farmer"]
+        return farmers[:safe_limit]
 
     farmers = []
     try:
         db = get_firestore_client()
         if db is None:
             return []
-        users_ref = db.collection("users").where("role", "==", "farmer").limit(limit)
+        users_ref = db.collection("users").where("role", "==", "farmer").limit(safe_limit)
         docs = users_ref.stream()
         for doc in docs:
             farmers.append(_serialize_user_doc(doc.to_dict() or {}))
-    except Exception as e:
+    except Exception:
         logger.exception("Failed to list farmers from Firestore")
     return farmers
+
+
+def update_user_profile(uid: str, updates: Dict[str, Any]) -> Tuple[bool, Optional[str], Optional[Dict[str, Any]]]:
+    """
+    Updates safe profile fields (name, mobile, village, district, state, photo_url)
+    for an existing user in Firestore or local mock store.
+    Never modifies role, status, uid, or email.
+    """
+    allowed_fields = {"name", "mobile", "village", "district", "state", "photo_url"}
+    sanitized = {k: v for k, v in updates.items() if k in allowed_fields}
+    if not sanitized:
+        return False, "No valid profile fields provided.", None
+
+    if is_mock_mode():
+        if not _mock_users_store:
+            _load_mock_store()
+        if uid not in _mock_users_store:
+            return False, "User profile not found.", None
+        _mock_users_store[uid].update(sanitized)
+        _save_mock_store()
+        return True, None, dict(_mock_users_store[uid])
+
+    try:
+        db = get_firestore_client()
+        if db is None:
+            return False, "Firestore is not connected.", None
+        user_ref = db.collection("users").document(uid)
+        doc = user_ref.get()
+        if not doc.exists:
+            return False, "User profile not found.", None
+        user_ref.update(sanitized)
+        updated = get_user_profile(uid)
+        return True, None, updated
+    except Exception as e:
+        logger.exception("Failed to update user profile")
+        return False, str(e), None
 
 
 def get_admin_metrics() -> Dict[str, int]:

@@ -43,6 +43,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     if (success) {
       // Pop to root so AuthRouter loads AdminDashboard
       Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (auth.isAccountDisabled) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       final error = auth.errorMessage ?? 'Invalid administrator credentials.';
       NotificationHelper.show(context, error, isError: true);
@@ -128,6 +130,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
                   autocorrect: false,
                   decoration: InputDecoration(
                     labelText: 'Administrator Email',
@@ -149,6 +152,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _isLoading ? null : _handleAdminLogin(),
                   decoration: InputDecoration(
                     labelText: 'Password',
                     prefixIcon: Icon(Icons.lock_outline, color: colors.primary),

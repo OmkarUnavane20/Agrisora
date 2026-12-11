@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -44,6 +45,8 @@ class ApiClient {
     try {
       final response = await http.get(uri, headers: await _headers()).timeout(timeoutDuration);
       return _processResponse(response);
+    } on TimeoutException {
+      throw ApiException('Request timed out. Please check your connection and try again.');
     } on SocketException {
       throw ApiException('Cannot reach the server. Please verify your internet or backend IP address in Settings.');
     } on http.ClientException {
@@ -74,6 +77,8 @@ class ApiClient {
         body: jsonEncode(fullBody),
       ).timeout(timeoutDuration);
       return _processResponse(response);
+    } on TimeoutException {
+      throw ApiException('Server took too long to respond. Please retry.');
     } on SocketException {
       throw ApiException('Server unreachable. Please check backend connection.');
     } catch (e) {
@@ -96,6 +101,31 @@ class ApiClient {
         body: jsonEncode(body),
       ).timeout(timeoutDuration);
       return _processResponse(response);
+    } on TimeoutException {
+      throw ApiException('Request timed out. Please retry.');
+    } on SocketException {
+      throw ApiException('Server unreachable. Please check backend connection.');
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException('Request error: $e');
+    }
+  }
+
+  static Future<Map<String, dynamic>> delete(String endpoint, {Map<String, String>? queryParams}) async {
+    final baseUrl = await getBaseUrl();
+    var uri = Uri.parse('$baseUrl$endpoint');
+    if (queryParams != null && queryParams.isNotEmpty) {
+      uri = uri.replace(queryParameters: queryParams);
+    }
+
+    try {
+      final response = await http.delete(
+        uri,
+        headers: await _headers(),
+      ).timeout(timeoutDuration);
+      return _processResponse(response);
+    } on TimeoutException {
+      throw ApiException('Request timed out. Please retry.');
     } on SocketException {
       throw ApiException('Server unreachable. Please check backend connection.');
     } catch (e) {
@@ -110,6 +140,17 @@ class ApiClient {
     File file, {
     Map<String, String>? fields,
   }) async {
+    if (!await file.exists()) {
+      throw ApiException('Selected image file could not be found.');
+    }
+    final sizeBytes = await file.length();
+    if (sizeBytes <= 0) {
+      throw ApiException('Selected image file is empty.');
+    }
+    if (sizeBytes > 5 * 1024 * 1024) {
+      throw ApiException('Image exceeds the 5 MB upload limit. Please select a smaller photo.');
+    }
+
     final baseUrl = await getBaseUrl();
     final uri = Uri.parse('$baseUrl$endpoint');
 
@@ -128,6 +169,8 @@ class ApiClient {
       final streamedResponse = await request.send().timeout(const Duration(seconds: 40));
       final response = await http.Response.fromStream(streamedResponse);
       return _processResponse(response);
+    } on TimeoutException {
+      throw ApiException('Upload timed out. Please check your connection and try again.');
     } on SocketException {
       throw ApiException('Server unreachable while uploading image.');
     } catch (e) {

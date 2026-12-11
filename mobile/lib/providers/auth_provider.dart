@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';
@@ -88,9 +89,7 @@ class AuthProvider extends ChangeNotifier {
   /// Farmer Sign In
   Future<bool> loginFarmer({required String email, required String password}) async {
     _isManualAuthFlow = true;
-    _status = AuthStatus.authenticating;
     _errorMessage = null;
-    notifyListeners();
 
     try {
       final user = await _authService.loginFarmer(email: email, password: password);
@@ -123,9 +122,7 @@ class AuthProvider extends ChangeNotifier {
     String? state,
   }) async {
     _isManualAuthFlow = true;
-    _status = AuthStatus.authenticating;
     _errorMessage = null;
-    notifyListeners();
 
     try {
       final user = await _authService.registerFarmer(
@@ -154,9 +151,7 @@ class AuthProvider extends ChangeNotifier {
   /// Administrator Sign In
   Future<bool> loginAdmin({required String email, required String password}) async {
     _isManualAuthFlow = true;
-    _status = AuthStatus.authenticating;
     _errorMessage = null;
-    notifyListeners();
 
     try {
       final admin = await _authService.loginAdmin(email: email, password: password);
@@ -176,6 +171,34 @@ class AuthProvider extends ChangeNotifier {
     } finally {
       _isManualAuthFlow = false;
     }
+  }
+
+  /// Update Farmer/User Profile
+  Future<UserModel> updateProfile({
+    required String name,
+    required String mobile,
+    String? village,
+    String? district,
+    String? state,
+  }) async {
+    final updated = await _authService.updateProfile(
+      name: name,
+      mobile: mobile,
+      village: village,
+      district: district,
+      state: state,
+    );
+    _currentUser = updated;
+    notifyListeners();
+    return updated;
+  }
+
+  /// Upload Profile Photo
+  Future<UserModel> uploadProfilePhoto(File imageFile) async {
+    final updated = await _authService.uploadProfilePhoto(imageFile);
+    _currentUser = updated;
+    notifyListeners();
+    return updated;
   }
 
   /// Password Reset

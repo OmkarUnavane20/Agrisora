@@ -11,6 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR))
 
 from app import create_app
+from config import UPLOAD_DIR
 from database import User, db
 from services.firebase_service import _mock_users_store, create_farmer_profile
 
@@ -117,6 +118,9 @@ def test_disease_detection_with_leaf(client):
     assert len(data["data"]["top_predictions"]) == 3
     assert "symptoms" in data["data"]
     assert "disclaimer" in data["data"]
+    img_id = data["data"].get("image_id")
+    if img_id and (UPLOAD_DIR / img_id).exists():
+        (UPLOAD_DIR / img_id).unlink()
 
 def test_disease_detection_quality_gates(client):
     # 1. Pure black image -> too_dark

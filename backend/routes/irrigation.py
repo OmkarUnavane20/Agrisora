@@ -1,4 +1,7 @@
-from flask import Blueprint, request, jsonify
+import math
+import re
+from flask import Blueprint, g, request, jsonify
+from database import db, WateringSchedule
 from services.weather_service import fetch_weather_from_api
 
 irrigation_bp = Blueprint("irrigation", __name__, url_prefix="/api/irrigation")
@@ -56,11 +59,16 @@ def suggest_irrigation():
     except (TypeError, ValueError):
         return jsonify({"success": False, "data": None, "error": "Invalid soil moisture value."}), 400
         
-    if not (0 <= soil_moisture <= 100):
+    if not (0 <= soil_moisture <= 100) or not math.isfinite(soil_moisture):
         return jsonify({"success": False, "data": None, "error": "Soil moisture must be between 0% and 100%."}), 400
-        
-    lat = float(data.get("lat", 19.9975))
-    lon = float(data.get("lon", 73.7898))
+
+    try:
+        lat = float(data.get("lat", 19.9975) if data.get("lat") is not None else 19.9975)
+        lon = float(data.get("lon", 73.7898) if data.get("lon") is not None else 73.7898)
+        if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+            raise ValueError("Out of bounds")
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "data": None, "error": "Invalid latitude or longitude."}), 400
     
     # Threshold lookup
     thresholds = CROP_THRESHOLDS.get(crop_input, {"min": 40, "max": 65, "name": {"en": crop_input.capitalize(), "mr": crop_input, "hi": crop_input}})
@@ -174,3 +182,130 @@ def list_irrigation_crops():
             "max_threshold": val["max"]
         })
     return jsonify({"success": True, "data": result, "error": None})
+
+
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+@irrigation_bp.route("/schedules", methods=["GET"])
+def list_watering_schedules():
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+    items = (
+        WateringSchedule.query.filter_by(user_id=user_id)
+        .order_by(WateringSchedule.is_completed.asc(), WateringSchedule.scheduled_date.asc(), WateringSchedule.scheduled_time.asc())
+        .all()
+    )
+    return jsonify({"success": True, "data": [s.to_dict() for s in items], "error": None})
+
+
+@irrigation_bp.route("/schedules", methods=["POST"])
+def create_watering_schedule():
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    data = request.get_json(silent=True) or {}
+    crop_name = str(data.get("crop_name") or "").strip()
+    scheduled_date = str(data.get("scheduled_date") or "").strip()
+    scheduled_time = str(data.get("scheduled_time") or "").strip()
+    notes = str(data.get("notes") or "").strip()[:500]
+
+    if not crop_name or len(crop_name) > 120:
+        return jsonify({"success": False, "data": None, "error": "Crop name is required (max 120 chars)."}), 400
+    if not _DATE_RE.fullmatch(scheduled_date):
+        return jsonify({"success": False, "data": None, "error": "Scheduled date must be YYYY-MM-DD."}), 400
+    if not _TIME_RE.fullmatch(scheduled_time):
+        return jsonify({"success": False, "data": None, "error": "Scheduled time must be HH:MM (24-hour)."}), 400
+
+    try:
+        frequency_days = int(data.get("frequency_days", 3))
+        duration_minutes = int(data.get("duration_minutes", 30))
+        if not (1 <= frequency_days <= 90):
+            return jsonify({"success": False, "data": None, "error": "Frequency must be between 1 and 90 days."}), 400
+        if not (1 <= duration_minutes <= 1440):
+            return jsonify({"success": False, "data": None, "error": "Duration must be between 1 and 1440 minutes."}), 400
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "data": None, "error": "Invalid frequency or duration."}), 400
+
+    schedule = WateringSchedule(
+        user_id=user_id,
+        crop_name=crop_name,
+        scheduled_date=scheduled_date,
+        scheduled_time=scheduled_time,
+        frequency_days=frequency_days,
+        duration_minutes=duration_minutes,
+        notes=notes,
+        is_completed=bool(data.get("is_completed", False)),
+    )
+    db.session.add(schedule)
+    db.session.commit()
+    return jsonify({"success": True, "data": schedule.to_dict(), "error": None}), 201
+
+
+@irrigation_bp.route("/schedules/<int:schedule_id>", methods=["PATCH"])
+def update_watering_schedule(schedule_id: int):
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    schedule = WateringSchedule.query.filter_by(id=schedule_id, user_id=user_id).first()
+    if not schedule:
+        return jsonify({"success": False, "data": None, "error": "Watering schedule not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    if "crop_name" in data:
+        val = str(data.get("crop_name") or "").strip()
+        if not val or len(val) > 120:
+            return jsonify({"success": False, "data": None, "error": "Invalid crop name."}), 400
+        schedule.crop_name = val
+    if "scheduled_date" in data:
+        val = str(data.get("scheduled_date") or "").strip()
+        if not _DATE_RE.fullmatch(val):
+            return jsonify({"success": False, "data": None, "error": "Scheduled date must be YYYY-MM-DD."}), 400
+        schedule.scheduled_date = val
+    if "scheduled_time" in data:
+        val = str(data.get("scheduled_time") or "").strip()
+        if not _TIME_RE.fullmatch(val):
+            return jsonify({"success": False, "data": None, "error": "Scheduled time must be HH:MM (24-hour)."}), 400
+        schedule.scheduled_time = val
+    if "frequency_days" in data:
+        try:
+            freq = int(data["frequency_days"])
+            if not (1 <= freq <= 90):
+                return jsonify({"success": False, "data": None, "error": "Frequency must be 1-90 days."}), 400
+            schedule.frequency_days = freq
+        except (TypeError, ValueError):
+            return jsonify({"success": False, "data": None, "error": "Invalid frequency_days."}), 400
+    if "duration_minutes" in data:
+        try:
+            dur = int(data["duration_minutes"])
+            if not (1 <= dur <= 1440):
+                return jsonify({"success": False, "data": None, "error": "Duration must be 1-1440 minutes."}), 400
+            schedule.duration_minutes = dur
+        except (TypeError, ValueError):
+            return jsonify({"success": False, "data": None, "error": "Invalid duration_minutes."}), 400
+    if "notes" in data:
+        schedule.notes = str(data.get("notes") or "").strip()[:500]
+    if "is_completed" in data:
+        schedule.is_completed = bool(data["is_completed"])
+
+    db.session.commit()
+    return jsonify({"success": True, "data": schedule.to_dict(), "error": None})
+
+
+@irrigation_bp.route("/schedules/<int:schedule_id>", methods=["DELETE"])
+def delete_watering_schedule(schedule_id: int):
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    schedule = WateringSchedule.query.filter_by(id=schedule_id, user_id=user_id).first()
+    if not schedule:
+        return jsonify({"success": False, "data": None, "error": "Watering schedule not found."}), 404
+
+    db.session.delete(schedule)
+    db.session.commit()
+    return jsonify({"success": True, "data": {"deleted_id": schedule_id}, "error": None})

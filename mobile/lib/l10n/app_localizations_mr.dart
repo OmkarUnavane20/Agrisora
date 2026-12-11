@@ -451,4 +451,280 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get notProvided => 'दिलेली नाही';
+
+  @override
+  String get appTheme => 'अॅप थीम';
+
+  @override
+  String get appThemeSubtitle =>
+      'तुमच्या डिव्हाइसवर AgroSmart कसे दिसावे ते निवडा';
+
+  @override
+  String get themeLight => 'लाइट';
+
+  @override
+  String get themeDark => 'डार्क';
+
+  @override
+  String get themeSystem => 'सिस्टम';
+
+  @override
+  String get savedCrops => 'जतन केलेली पिके';
+
+  @override
+  String get wateringTasks => 'पाणी देण्याची कामे';
+
+  @override
+  String get expensesProfit => 'खर्च व नफा';
+
+  @override
+  String get farmerMarketplace => 'शेतकरी बाजारपेठ';
+
+  @override
+  String get notifications => 'सूचना';
+
+  @override
+  String get weatherUnavailable => 'हवामान उपलब्ध नाही';
+
+  @override
+  String get recommendTab => 'शिफारस';
+
+  @override
+  String get myCropsTab => 'माझी पिके';
+
+  @override
+  String get addCrop => 'पीक जोडा';
+
+  @override
+  String get saveCropToFarm => 'शेतात पीक जतन करा';
+
+  @override
+  String get updateCrop => 'पीक अपडेट करा';
+
+  @override
+  String get cropNameLabel => 'पिकाचे नाव *';
+
+  @override
+  String get seasonLabel => 'हंगाम';
+
+  @override
+  String get areaAcresLabel => 'क्षेत्र (एकर) *';
+
+  @override
+  String get statusLabel => 'स्थिती';
+
+  @override
+  String get soilTypeLabel => 'मातीचा प्रकार';
+
+  @override
+  String get plantingDateLabel => 'लागवडीची तारीख';
+
+  @override
+  String get careNotesLabel => 'निगा टिपा';
+
+  @override
+  String get noCropsSaved => 'अजून कोणतेही पीक जतन केलेले नाही.';
+
+  @override
+  String get noCropsSavedHint =>
+      'शिफारस केलेले पीक जतन करा किंवा तुमची पिके ट्रॅक करण्यासाठी \"पीक जोडा\" वर टॅप करा.';
+
+  @override
+  String get scanLeafTab => 'पान स्कॅन करा';
+
+  @override
+  String get historyTab => 'इतिहास';
+
+  @override
+  String get noLeafSelected => 'पानाचा फोटो निवडलेला नाही';
+
+  @override
+  String get photoTipText =>
+      'फोटो टीप: स्वच्छ नैसर्गिक प्रकाशात एका पानाचा जवळून फोटो घ्या, कॅमेरा स्थिर ठेवा आणि पानावर सावली पडू देऊ नका.';
+
+  @override
+  String get topPossibilities => 'प्रमुख ३ शक्यता';
+
+  @override
+  String get mostLikelyPrefix => 'सर्वाधिक संभाव्य';
+
+  @override
+  String get noScansRecorded => 'अजून कोणतीही तपासणी नोंदवलेली नाही.';
+
+  @override
+  String get noScansRecordedHint =>
+      'इतिहास जतन करण्यासाठी पानाचा फोटो स्कॅन करा.';
+
+  @override
+  String get advisoryTab => 'सल्ला';
+
+  @override
+  String get schedulesTab => 'वेळापत्रक';
+
+  @override
+  String get addSchedule => 'वेळापत्रक जोडा';
+
+  @override
+  String get setWateringSchedule => 'पाण्याचे वेळापत्रक सेट करा';
+
+  @override
+  String get updateWateringSchedule => 'वेळापत्रक अपडेट करा';
+
+  @override
+  String get scheduleThisIrrigation => 'या सिंचनाचे वेळापत्रक ठरवा';
+
+  @override
+  String get noSchedulesYet => 'अजून कोणतेही पाण्याचे वेळापत्रक नाही.';
+
+  @override
+  String get noSchedulesHint =>
+      'पिकांना पाणी देण्याच्या तारखा, वेळ आणि निगा टिपा जोडण्यासाठी \"वेळापत्रक जोडा\" वर टॅप करा.';
+
+  @override
+  String get allRegionalMandis => 'सर्व प्रमुख प्रादेशिक मंडई';
+
+  @override
+  String get actualBadge => 'प्रत्यक्ष';
+
+  @override
+  String get predictedBadge => 'अंदाजित';
+
+  @override
+  String get actualMandiPriceLegend => 'प्रत्यक्ष मंडी दर';
+
+  @override
+  String get predictedForecastLegend => 'ML अंदाज (+७ / +३० दिवस)';
+
+  @override
+  String get rainProbabilityLabel => 'पावसाची शक्यता';
+
+  @override
+  String get noRainShort => 'पाऊस नाही';
+
+  @override
+  String get expensesTab => 'खर्च';
+
+  @override
+  String get profitLossTab => 'नफा व तोटा';
+
+  @override
+  String get addExpense => 'खर्च जोडा';
+
+  @override
+  String get editExpense => 'शेती खर्च संपादित करा';
+
+  @override
+  String get totalFarmExpenses => 'एकूण शेती खर्च';
+
+  @override
+  String get noExpensesYet => 'अजून कोणताही शेती खर्च नोंदवलेला नाही.';
+
+  @override
+  String get noExpensesHint =>
+      'बियाणे, खते, मजुरी आणि सिंचनाचा खर्च रुपयांमध्ये नोंदवण्यासाठी \"खर्च जोडा\" वर टॅप करा.';
+
+  @override
+  String get profitEstimatorTitle => 'उत्पन्न व नफा अंदाज (₹)';
+
+  @override
+  String get profitEstimatorSubtitle =>
+      'जतन केलेला शेती खर्च आणि अपेक्षित उत्पादन व विक्री दरावर आधारित गणना.';
+
+  @override
+  String get calculateProfitLoss => 'नफा व तोटा मोजा';
+
+  @override
+  String get estimatedNetProfit => 'अंदाजित निव्वळ नफा';
+
+  @override
+  String get estimatedNetLoss => 'अंदाजित निव्वळ तोटा';
+
+  @override
+  String get grossRevenue => 'एकूण उत्पन्न';
+
+  @override
+  String get savedFarmExpenses => 'नोंदवलेला शेती खर्च';
+
+  @override
+  String get additionalCost => 'अतिरिक्त खर्च';
+
+  @override
+  String get totalExpenses => 'एकूण खर्च';
+
+  @override
+  String get roiLabel => 'गुंतवणुकीवर परतावा (ROI)';
+
+  @override
+  String get breakEvenPrice => 'ना नफा ना तोटा दर / एकक';
+
+  @override
+  String get sellProduce => 'शेतमाल विका';
+
+  @override
+  String get searchMarketplaceHint => 'पिके, शेतकरी किंवा ठिकाण शोधा...';
+
+  @override
+  String get listProduceTitle => 'विक्रीसाठी शेतमाल नोंदवा';
+
+  @override
+  String get editListingTitle => 'नोंद संपादित करा';
+
+  @override
+  String get sellerInformation => 'विक्रेत्याची माहिती';
+
+  @override
+  String get contactSeller => 'विक्रेत्याशी संपर्क साधा';
+
+  @override
+  String get noListingsMatch => 'तुमच्या शोधाशी जुळणारा शेतमाल आढळला नाही.';
+
+  @override
+  String get noMyListingsYet =>
+      'तुम्ही अजून कोणताही शेतमाल विक्रीसाठी ठेवलेला नाही.';
+
+  @override
+  String get marketplaceEmptyHint =>
+      'खरेदीदार आणि व्यापाऱ्यांसाठी शेतमाल प्रकाशित करण्यासाठी \"शेतमाल विका\" वर टॅप करा.';
+
+  @override
+  String get markAllRead => 'सर्व वाचले म्हणून चिन्हांकित करा';
+
+  @override
+  String get allFilter => 'सर्व';
+
+  @override
+  String get unreadFilter => 'न वाचलेले';
+
+  @override
+  String get noUnreadNotifications => 'कोणतीही न वाचलेली सूचना नाही.';
+
+  @override
+  String get allCaughtUp => 'सर्व सूचना वाचल्या आहेत!';
+
+  @override
+  String get markAsRead => 'वाचले म्हणून चिन्हांकित करा';
+
+  @override
+  String get markAsUnread => 'न वाचलेले चिन्हांकित करा';
+
+  @override
+  String get deleteLabel => 'हटवा';
+
+  @override
+  String get editLabel => 'संपादित करा';
+
+  @override
+  String get editProfile => 'प्रोफाइल संपादित करा';
+
+  @override
+  String get notificationsAndReminders => 'सूचना व स्मरणपत्रे';
+
+  @override
+  String get locationLabel => 'ठिकाण';
+
+  @override
+  String get takeProfilePhoto => 'प्रोफाइल फोटो काढा';
+
+  @override
+  String get chooseFromGallery => 'गॅलरीतून निवडा';
 }

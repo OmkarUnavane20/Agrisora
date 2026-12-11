@@ -1,16 +1,22 @@
+import io
 import logging
 import re
+import uuid
 from functools import wraps
 from typing import Any, Dict, Optional
 
 from flask import Blueprint, current_app, g, jsonify, request
+from PIL import Image, ImageOps
+from werkzeug.utils import secure_filename
 
+from config import UPLOAD_DIR
 from services.firebase_service import (
     create_farmer_profile,
     get_admin_metrics,
     get_user_profile,
     list_all_farmers,
     update_farmer_status,
+    update_user_profile,
     verify_id_token,
 )
 
@@ -212,6 +218,103 @@ def get_current_profile():
     return _success(data={"user": profile})
 
 
+@auth_bp.patch("/auth/profile")
+@require_auth
+def update_current_profile():
+    """
+    PATCH /api/auth/profile
+    Allows an authenticated user to update their own safe profile fields
+    (name, mobile, village, district, state). Role, status, and uid cannot be changed.
+    """
+    profile = getattr(g, "current_user_profile", None)
+    if not profile or profile.get("role") == "pending":
+        return _error("Profile not found. Please complete registration.", 404)
+
+    uid = profile.get("uid")
+    data = request.get_json(silent=True) or {}
+    updates: Dict[str, Any] = {}
+
+    if "name" in data or "full_name" in data:
+        name = str(data.get("name") if "name" in data else data.get("full_name") or "").strip()
+        if len(name) < 2 or len(name) > 120:
+            return _error("Enter a valid full name between 2 and 120 characters.", 400)
+        updates["name"] = name
+
+    if "mobile" in data or "mobile_number" in data:
+        mobile = str(data.get("mobile") if "mobile" in data else data.get("mobile_number") or "").strip()
+        mobile = re.sub(r"[\s\-]", "", mobile)
+        if mobile and not MOBILE_PATTERN.fullmatch(mobile):
+            return _error("Enter a valid mobile number with 10 to 15 digits.", 400)
+        updates["mobile"] = mobile
+
+    if "village" in data:
+        updates["village"] = str(data.get("village") or "").strip()[:120]
+
+    if "district" in data:
+        updates["district"] = str(data.get("district") or "").strip()[:120]
+
+    if "state" in data:
+        state = str(data.get("state") or "").strip()[:120]
+        updates["state"] = state or "Maharashtra"
+
+    if not updates:
+        return _error("No valid profile fields provided to update.", 400)
+
+    ok, err, updated = update_user_profile(uid, updates)
+    if not ok:
+        return _error(err or "Failed to update profile.", 400)
+
+    return _success(data={"user": updated}, message="Profile updated successfully.")
+
+
+@auth_bp.post("/auth/profile/photo")
+@require_auth
+def upload_profile_photo():
+    """
+    POST /api/auth/profile/photo
+    Uploads and validates a JPG/PNG profile avatar image and saves photo_url on the user profile.
+    """
+    profile = getattr(g, "current_user_profile", None)
+    if not profile or profile.get("role") == "pending":
+        return _error("Profile not found. Please complete registration.", 404)
+
+    if "image" not in request.files:
+        return _error("No image file provided.", 400)
+    file = request.files["image"]
+    if not file.filename:
+        return _error("No image file provided.", 400)
+
+    ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
+    if ext not in {"jpg", "jpeg", "png"}:
+        return _error("Only JPG and PNG image formats are supported.", 400)
+
+    raw_bytes = file.read()
+    if not raw_bytes:
+        return _error("Uploaded image file is empty.", 400)
+
+    try:
+        pil_img = Image.open(io.BytesIO(raw_bytes))
+        pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
+        pil_img.thumbnail((512, 512))
+    except Exception:
+        return _error("Invalid image file. Please select a valid JPG or PNG photo.", 400)
+
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    safe_name = secure_filename(file.filename) or f"avatar.{ext}"
+    filename = f"avatar_{profile['uid']}_{uuid.uuid4().hex[:12]}_{safe_name}"
+    if not filename.lower().endswith((".jpg", ".jpeg", ".png")):
+        filename = f"{filename}.jpg"
+    target = UPLOAD_DIR / filename
+    pil_img.save(str(target), format="JPEG" if ext in {"jpg", "jpeg"} else "PNG", quality=88)
+
+    photo_url = f"/uploads/{filename}"
+    ok, err, updated = update_user_profile(profile["uid"], {"photo_url": photo_url})
+    if not ok:
+        return _error(err or "Failed to save profile photo.", 400)
+
+    return _success(data={"user": updated, "photo_url": photo_url}, message="Profile photo updated.")
+
+
 @auth_bp.get("/auth/admin/verify")
 @require_admin
 def verify_admin_status():
@@ -268,7 +371,11 @@ def get_all_farmers():
     GET /api/admin/farmers
     Admin-only: Lists all registered farmers.
     """
-    limit = int(request.args.get("limit", 100))
+    raw_limit = request.args.get("limit", "100")
+    try:
+        limit = max(1, min(int(raw_limit), 500))
+    except (TypeError, ValueError):
+        return _error("Query parameter 'limit' must be an integer.", 400)
     farmers = list_all_farmers(limit=limit)
     return _success(data={"farmers": farmers, "count": len(farmers)})
 

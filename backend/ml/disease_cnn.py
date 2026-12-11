@@ -23,15 +23,37 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import cv2
+import joblib
 import numpy as np
 from PIL import Image, ImageOps
-
-import torch
-import torch.nn as nn
 
 from config import Config
 
 logger = logging.getLogger(__name__)
+
+_torch = None
+_nn = None
+_torch_load_attempted = False
+
+
+def _ensure_torch():
+    global _torch, _nn, _torch_load_attempted
+    if _torch is not None:
+        return _torch, _nn
+    if _torch_load_attempted:
+        return None, None
+    _torch_load_attempted = True
+    try:
+        import torch as _t
+        import torch.nn as _n
+
+        _torch = _t
+        _nn = _n
+    except (ImportError, OSError) as err:
+        logger.warning(f"PyTorch unavailable ({err}); will use OpenCV/Scikit-Learn fallback classifier.")
+        _torch = None
+        _nn = None
+    return _torch, _nn
 
 # Verified against gopalkumr/Plant-disease-detection app.py & inference.py:
 # Original CNN was trained with torchvision.transforms.functional.to_tensor -> [0.0, 1.0] RGB.
@@ -68,58 +90,64 @@ PLANT_DISPLAY_NAMES: Dict[str, Dict[str, str]] = {
 }
 
 
-class DiseaseCNN(nn.Module):
-    """Exact 39-class CNN architecture from gopalkumr/Plant-disease-detection/CNN.py."""
+def build_disease_cnn(num_classes: int = 39):
+    """Builds the 39-class CNN architecture from gopalkumr/Plant-disease-detection/CNN.py."""
+    _, nn = _ensure_torch()
+    if nn is None:
+        raise RuntimeError("PyTorch is unavailable.")
 
-    def __init__(self, num_classes: int = 39):
-        super().__init__()
-        self.conv_layers = nn.Sequential(
-            # Block 1: 224 -> 112
-            nn.Conv2d(in_channels=3, out_channels=32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(32),
-            nn.Conv2d(in_channels=32, out_channels=32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(32),
-            nn.MaxPool2d(2),
-            # Block 2: 112 -> 56
-            nn.Conv2d(in_channels=32, out_channels=64, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(64),
-            nn.Conv2d(in_channels=64, out_channels=64, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(64),
-            nn.MaxPool2d(2),
-            # Block 3: 56 -> 28
-            nn.Conv2d(in_channels=64, out_channels=128, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(128),
-            nn.Conv2d(in_channels=128, out_channels=128, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(128),
-            nn.MaxPool2d(2),
-            # Block 4: 28 -> 14 (14 * 14 * 256 = 50176)
-            nn.Conv2d(in_channels=128, out_channels=256, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(256),
-            nn.Conv2d(in_channels=256, out_channels=256, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.BatchNorm2d(256),
-            nn.MaxPool2d(2),
-        )
-        self.dense_layers = nn.Sequential(
-            nn.Dropout(0.4),
-            nn.Linear(50176, 1024),
-            nn.ReLU(),
-            nn.Dropout(0.4),
-            nn.Linear(1024, num_classes),
-        )
+    class DiseaseCNN(nn.Module):
+        def __init__(self, n_classes: int = 39):
+            super().__init__()
+            self.conv_layers = nn.Sequential(
+                # Block 1: 224 -> 112
+                nn.Conv2d(in_channels=3, out_channels=32, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(32),
+                nn.Conv2d(in_channels=32, out_channels=32, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(32),
+                nn.MaxPool2d(2),
+                # Block 2: 112 -> 56
+                nn.Conv2d(in_channels=32, out_channels=64, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(64),
+                nn.Conv2d(in_channels=64, out_channels=64, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(64),
+                nn.MaxPool2d(2),
+                # Block 3: 56 -> 28
+                nn.Conv2d(in_channels=64, out_channels=128, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(128),
+                nn.Conv2d(in_channels=128, out_channels=128, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(128),
+                nn.MaxPool2d(2),
+                # Block 4: 28 -> 14 (14 * 14 * 256 = 50176)
+                nn.Conv2d(in_channels=128, out_channels=256, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(256),
+                nn.Conv2d(in_channels=256, out_channels=256, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.BatchNorm2d(256),
+                nn.MaxPool2d(2),
+            )
+            self.dense_layers = nn.Sequential(
+                nn.Dropout(0.4),
+                nn.Linear(50176, 1024),
+                nn.ReLU(),
+                nn.Dropout(0.4),
+                nn.Linear(1024, n_classes),
+            )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        out = self.conv_layers(x)
-        # Use reshape instead of view so batched TTA / transposed tensors never raise stride errors
-        out = out.reshape(-1, 50176)
-        return self.dense_layers(out)
+        def forward(self, x):
+            out = self.conv_layers(x)
+            # Use reshape instead of view so batched TTA / transposed tensors never raise stride errors
+            out = out.reshape(-1, 50176)
+            return self.dense_layers(out)
+
+    return DiseaseCNN(num_classes)
 
 
 class QualityGateError(Exception):
@@ -135,11 +163,13 @@ class PlantDiseaseEngine:
     """Singleton inference engine wrapping model loading, quality checks, leaf cropping, TTA, and filtering."""
 
     def __init__(self):
-        self.model: Optional[nn.Module] = None
+        self.model: Optional[Any] = None
+        self.sklearn_model: Optional[Any] = None
         self.classes: List[str] = []
         self.normalize_mode: str = Config.DISEASE_NORMALIZE_MODE
         self.model_source: str = "uninitialized"
         self._load_attempted = False
+        self._sklearn_load_attempted = False
 
     def load_classes(self) -> List[str]:
         if self.classes:
@@ -162,6 +192,10 @@ class PlantDiseaseEngine:
         if self._load_attempted:
             return False
         self._load_attempted = True
+
+        torch, _ = _ensure_torch()
+        if torch is None:
+            return False
 
         num_classes = len(self.classes) or 39
         finetuned_path = Path(Config.DISEASE_FINETUNED_MODEL_PATH)
@@ -196,7 +230,7 @@ class PlantDiseaseEngine:
 
         try:
             checkpoint = torch.load(str(chosen_path), map_location=torch.device("cpu"))
-            model = DiseaseCNN(num_classes=num_classes)
+            model = build_disease_cnn(num_classes=num_classes)
             if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
                 model.load_state_dict(checkpoint["state_dict"])
                 self.normalize_mode = checkpoint.get("normalize_mode", Config.DISEASE_NORMALIZE_MODE)
@@ -216,6 +250,25 @@ class PlantDiseaseEngine:
         except Exception as e:
             logger.exception(f"Failed loading PyTorch model from {chosen_path}: {e}")
             self.model = None
+            return False
+
+    def ensure_sklearn_loaded(self) -> bool:
+        self.load_classes()
+        if self.sklearn_model is not None:
+            return True
+        if self._sklearn_load_attempted:
+            return False
+        self._sklearn_load_attempted = True
+        pkl_path = Path(Config.DISEASE_BASE_MODEL_PATH).parent / "disease_classifier.pkl"
+        if not pkl_path.is_file():
+            return False
+        try:
+            self.sklearn_model = joblib.load(pkl_path)
+            self.model_source = "sklearn_fallback"
+            return True
+        except Exception as e:
+            logger.warning(f"Failed loading sklearn fallback classifier: {e}")
+            self.sklearn_model = None
             return False
 
     def list_plants(self, lang: str = "en") -> List[Dict[str, str]]:
@@ -348,11 +401,14 @@ class PlantDiseaseEngine:
             arr = (arr - IMAGENET_MEAN) / IMAGENET_STD
         return arr
 
-    def _tta_logits(self, pil_img: Image.Image) -> torch.Tensor:
+    def _tta_logits(self, pil_img: Image.Image):
         """
         Requirement E: Test-Time Augmentation averaging logits over
         original, horizontal flip, +10 deg, and -10 deg rotations.
         """
+        torch, _ = _ensure_torch()
+        if torch is None or self.model is None:
+            raise RuntimeError("PyTorch runtime unavailable.")
         views = [
             pil_img,
             pil_img.transpose(Image.FLIP_LEFT_RIGHT),
@@ -364,6 +420,43 @@ class PlantDiseaseEngine:
         with torch.no_grad():
             logits = self.model(batch_tensor)
         return logits.mean(dim=0)
+
+    def _sklearn_probs(self, pil_img: Image.Image) -> np.ndarray:
+        """OpenCV HSV + grayscale feature fallback aligned with train_disease_model.py."""
+        rgb = np.array(pil_img)
+        bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+        img_resized = cv2.resize(bgr, (224, 224))
+        hsv = cv2.cvtColor(img_resized, cv2.COLOR_BGR2HSV)
+
+        hist_h = cv2.calcHist([hsv], [0], None, [16], [0, 180])
+        hist_s = cv2.calcHist([hsv], [1], None, [16], [0, 256])
+        hist_v = cv2.calcHist([hsv], [2], None, [16], [0, 256])
+        cv2.normalize(hist_h, hist_h)
+        cv2.normalize(hist_s, hist_s)
+        cv2.normalize(hist_v, hist_v)
+
+        gray = cv2.cvtColor(img_resized, cv2.COLOR_BGR2GRAY)
+        feats = np.concatenate([
+            hist_h.flatten(),
+            hist_s.flatten(),
+            hist_v.flatten(),
+            [float(np.mean(gray)) / 255.0, float(np.std(gray)) / 255.0],
+        ]).reshape(1, -1)
+
+        probs = self.sklearn_model.predict_proba(feats)[0]
+        clf_classes = list(self.sklearn_model.classes_)
+        # Map classifier probabilities onto self.classes order
+        mapped = np.zeros(len(self.classes), dtype=np.float64)
+        for idx, cls_name in enumerate(self.classes):
+            kb_key = to_kb_class_name(cls_name)
+            if cls_name in clf_classes:
+                mapped[idx] = float(probs[clf_classes.index(cls_name)])
+            elif kb_key in clf_classes:
+                mapped[idx] = float(probs[clf_classes.index(kb_key)])
+        total = mapped.sum()
+        if total > 0:
+            mapped /= total
+        return mapped
 
     def _resolve_plant_indices(self, plant: Optional[str]) -> List[int]:
         if not plant or plant.strip().lower() in {"", "auto", "all", "not_sure"}:
@@ -381,23 +474,28 @@ class PlantDiseaseEngine:
 
     def predict(self, pil_img: Image.Image, plant: Optional[str] = None) -> Dict[str, Any]:
         """
-        Runs full quality gate, leaf crop, PyTorch TTA inference, plant masking,
-        Top-3 extraction, and confidence/margin uncertainty evaluation.
+        Runs full quality gate, leaf crop, PyTorch TTA inference (or OpenCV+Scikit-Learn fallback),
+        plant masking, Top-3 extraction, and confidence/margin uncertainty evaluation.
         """
         cropped_pil, quality_metrics = self.check_quality_and_crop(pil_img)
 
-        if not self.ensure_loaded() or self.model is None:
-            raise RuntimeError("PyTorch disease detection model is unavailable.")
-
-        mean_logits = self._tta_logits(cropped_pil)
-        global_probs = torch.softmax(mean_logits, dim=0)
+        use_torch = self.ensure_loaded() and self.model is not None
+        if use_torch:
+            torch, _ = _ensure_torch()
+            mean_logits = self._tta_logits(cropped_pil)
+            global_probs_arr = torch.softmax(mean_logits, dim=0).cpu().numpy()
+        elif self.ensure_sklearn_loaded() and self.sklearn_model is not None:
+            mean_logits = None
+            global_probs_arr = self._sklearn_probs(cropped_pil)
+        else:
+            raise RuntimeError("Plant disease detection model is unavailable.")
 
         # Requirement C: Soft background check (never hard-reject on background class alone
         # if vegetal tissue mask already detected healthy/diseased foliage)
         bg_prob = 0.0
         if "Background_without_leaves" in self.classes:
             bg_idx = self.classes.index("Background_without_leaves")
-            bg_prob = float(global_probs[bg_idx].item())
+            bg_prob = float(global_probs_arr[bg_idx])
             if (
                 bg_prob >= Config.DISEASE_BG_SOFT_THRESHOLD
                 and quality_metrics["leaf_ratio"] < 0.25
@@ -407,7 +505,7 @@ class PlantDiseaseEngine:
                     {**quality_metrics, "background_prob": round(bg_prob, 3)},
                 )
 
-        # Requirement A: Plant-restricted logit filtering & softmax
+        # Requirement A: Plant-restricted logit filtering & softmax / renormalization
         plant_indices = self._resolve_plant_indices(plant)
         exclude_bg = [
             i for i, c in enumerate(self.classes) if c != "Background_without_leaves"
@@ -416,23 +514,23 @@ class PlantDiseaseEngine:
         single_class_forced = False
         if plant_indices:
             candidate_indices = plant_indices
-            filtered_logits = mean_logits[candidate_indices]
-            filtered_probs = torch.softmax(filtered_logits, dim=0)
-            scored = [
-                (self.classes[idx], float(prob.item()), float(global_probs[idx].item()))
-                for idx, prob in zip(candidate_indices, filtered_probs)
-            ]
-            # Edge case: If the selected plant has only 1 class in the dataset (e.g., Soybean___healthy),
-            # softmax over 1 logit is always 100%, so fall back to global certainty check
             if len(candidate_indices) == 1:
                 single_class_forced = True
         else:
             candidate_indices = exclude_bg
-            filtered_probs = torch.softmax(mean_logits[candidate_indices], dim=0)
-            scored = [
-                (self.classes[idx], float(prob.item()), float(global_probs[idx].item()))
-                for idx, prob in zip(candidate_indices, filtered_probs)
-            ]
+
+        if use_torch and mean_logits is not None:
+            torch, _ = _ensure_torch()
+            filtered_probs = torch.softmax(mean_logits[candidate_indices], dim=0).cpu().numpy()
+        else:
+            sub = global_probs_arr[candidate_indices]
+            s = float(sub.sum())
+            filtered_probs = (sub / s) if s > 0 else np.full(len(candidate_indices), 1.0 / max(1, len(candidate_indices)))
+
+        scored = [
+            (self.classes[idx], float(prob), float(global_probs_arr[idx]))
+            for idx, prob in zip(candidate_indices, filtered_probs)
+        ]
 
         scored.sort(key=lambda item: item[1], reverse=True)
         top_class, top_prob, top_global_prob = scored[0]
@@ -440,7 +538,7 @@ class PlantDiseaseEngine:
         # If a plant only had 1 class and global model didn't support it, use global probabilities
         if single_class_forced and top_global_prob < 0.35:
             global_scored = [
-                (self.classes[idx], float(global_probs[idx].item()), float(global_probs[idx].item()))
+                (self.classes[idx], float(global_probs_arr[idx]), float(global_probs_arr[idx]))
                 for idx in exclude_bg
             ]
             global_scored.sort(key=lambda item: item[1], reverse=True)

@@ -41,6 +41,22 @@ DISCLAIMER = {
 _model = None
 _metadata = None
 _price_load_attempted = False
+_csv_cache = None
+_csv_cache_mtime = None
+
+
+def _load_mandi_df():
+    global _csv_cache, _csv_cache_mtime
+    if not CSV_PATH.exists():
+        return None
+    mtime = CSV_PATH.stat().st_mtime
+    if _csv_cache is None or _csv_cache_mtime != mtime:
+        df = pd.read_csv(CSV_PATH)
+        df["date"] = pd.to_datetime(df["date"])
+        _csv_cache = df
+        _csv_cache_mtime = mtime
+    return _csv_cache
+
 
 def get_price_resources():
     global _model, _metadata, _price_load_attempted
@@ -59,13 +75,34 @@ def get_price_resources():
 @price_bp.route("/commodities", methods=["GET"])
 def get_commodities():
     lang = request.args.get("lang", "en")
+    state_filter = request.args.get("state", "").strip()
     _, meta = get_price_resources()
-    
-    if meta is None and CSV_PATH.exists():
-        df = pd.read_csv(CSV_PATH)
-        commodities = sorted(df["commodity"].unique().tolist())
+    df = _load_mandi_df()
+
+    commodity_markets = {}
+    market_details = {}
+    state_markets = {}
+    if df is not None:
+        view_df = df
+        if state_filter:
+            st_df = df[df["state"].str.lower() == state_filter.lower()]
+            if not st_df.empty:
+                view_df = st_df
+
+        commodities = sorted(view_df["commodity"].unique().tolist())
         states = sorted(df["state"].unique().tolist())
-        markets = sorted(df["market"].unique().tolist())
+        markets = sorted(view_df["market"].unique().tolist())
+        for comm, grp in view_df.groupby("commodity"):
+            commodity_markets[str(comm)] = sorted(grp["market"].unique().tolist())
+        for st, grp in df.groupby("state"):
+            state_markets[str(st)] = sorted(grp["market"].unique().tolist())
+        for _, row in df.drop_duplicates(subset=["market"]).iterrows():
+            mkt = str(row["market"])
+            market_details[mkt] = {
+                "market": mkt,
+                "district": str(row.get("district") or ""),
+                "state": str(row.get("state") or ""),
+            }
     elif meta:
         commodities = meta["commodities"]
         states = meta["states"]
@@ -73,7 +110,7 @@ def get_commodities():
     else:
         commodities = list(COMMODITY_TRANSLATIONS.keys())
         states = ["Maharashtra", "Madhya Pradesh", "Punjab", "Uttar Pradesh", "Gujarat", "Karnataka"]
-        markets = ["Lasalgaon", "Pimpalgaon", "Pune Mandi", "Nagpur Mandi", "Indore Mandi"]
+        markets = ["Lasalgaon", "Pimpalgaon", "Pune Mandi", "Nagpur Mandi", "Rahuri", "Rahata", "Indore Mandi"]
 
     comm_list = []
     for c in commodities:
@@ -85,13 +122,16 @@ def get_commodities():
             "name_mr": t["mr"],
             "name_hi": t["hi"]
         })
-        
+
     return jsonify({
         "success": True,
         "data": {
             "commodities": comm_list,
             "states": states,
-            "markets": markets
+            "markets": markets,
+            "commodity_markets": commodity_markets,
+            "state_markets": state_markets,
+            "market_details": market_details,
         },
         "error": None
     })
@@ -104,36 +144,44 @@ def predict_price():
     lang = request.args.get("lang", "en")
     if lang not in ["en", "mr", "hi"]:
         lang = "en"
-        
-    if not CSV_PATH.exists():
+
+    df = _load_mandi_df()
+    if df is None:
         return jsonify({"success": False, "data": None, "error": "Mandi price data is not loaded."}), 500
-        
-    df = pd.read_csv(CSV_PATH)
-    df["date"] = pd.to_datetime(df["date"])
-    
-    # Filter by commodity
+
+    # Filter by commodity and normalize to canonical dataset casing for label encoding
     subset = df[df["commodity"].str.lower() == commodity.lower()]
     if subset.empty:
-        # Default to first available commodity
-        commodity = df["commodity"].iloc[0]
+        commodity = str(df["commodity"].iloc[0])
         subset = df[df["commodity"] == commodity]
-        
-    # Match market if provided
+    else:
+        commodity = str(subset["commodity"].iloc[0])
+
+    market_matched = True
     if market:
         mkt_sub = subset[subset["market"].str.lower() == market.lower()]
         if not mkt_sub.empty:
             subset = mkt_sub
-            
-    # Match state if provided
+        else:
+            market_matched = False
+
+    # Sort chronologically and ensure a single coherent market series for history & lags
     if state:
         st_sub = subset[subset["state"].str.lower() == state.lower()]
         if not st_sub.empty:
             subset = st_sub
-            
-    # Sort chronologically
+
+    if not market:
+        mh_sub = subset[subset["state"].str.lower() == "maharashtra"]
+        pick_df = mh_sub if not mh_sub.empty else subset
+        market_used = str(pick_df.sort_values(by="date")["market"].iloc[-1])
+        subset = subset[subset["market"] == market_used]
+    else:
+        subset = subset.sort_values(by="date")
+        market_used = str(subset["market"].iloc[-1])
+
     subset = subset.sort_values(by="date")
-    market_used = subset["market"].iloc[-1]
-    state_used = subset["state"].iloc[-1]
+    state_used = str(subset["state"].iloc[-1])
     
     # Last 20 days history for chart
     recent_history = []
@@ -216,6 +264,8 @@ def predict_price():
             "commodity_raw": commodity,
             "market": market_used,
             "state": state_used,
+            "market_matched": market_matched,
+            "last_actual_date": current_date.strftime("%Y-%m-%d"),
             "current_price": current_modal,
             "forecast_7_days": pred_7,
             "forecast_30_days": pred_30,

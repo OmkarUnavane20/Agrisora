@@ -1,10 +1,16 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import '../core/api_client.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../models/user_model.dart';
 import '../providers/auth_provider.dart';
-import '../services/auth_service.dart';
+import '../providers/server_provider.dart';
+import '../utils/notification_helper.dart';
+import 'notifications_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,136 +20,363 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late Future<UserModel?> _userFuture;
+  final ImagePicker _picker = ImagePicker();
+  bool _isRefreshing = false;
+  bool _isUploadingPhoto = false;
+  int _unreadNotifications = 0;
 
   @override
   void initState() {
     super.initState();
-    _userFuture = AuthService().getCurrentUser();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshProfile();
+    });
+  }
+
+  Future<void> _refreshProfile() async {
+    setState(() => _isRefreshing = true);
+    try {
+      await Provider.of<AuthProvider>(context, listen: false).checkCurrentUser();
+      final notifRes = await ApiClient.get('/api/notifications').catchError((_) => <String, dynamic>{});
+      if (!mounted) return;
+      final notifData = notifRes['data'] as Map<String, dynamic>?;
+      setState(() {
+        _unreadNotifications = (notifData?['unread_count'] as num?)?.toInt() ?? 0;
+      });
+    } finally {
+      if (mounted) setState(() => _isRefreshing = false);
+    }
+  }
+
+  Future<void> _pickAndUploadPhoto() async {
+    final l10n = AppLocalizations.of(context)!;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: Text(l10n.takeProfilePhoto),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.chooseFromGallery),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 720,
+        maxHeight: 720,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+
+      setState(() => _isUploadingPhoto = true);
+      await Provider.of<AuthProvider>(context, listen: false)
+          .uploadProfilePhoto(File(picked.path));
+      if (!mounted) return;
+      NotificationHelper.show(context, 'Profile photo updated.');
+    } catch (e) {
+      if (!mounted) return;
+      NotificationHelper.show(context, e.toString(), isError: true);
+    } finally {
+      if (mounted) setState(() => _isUploadingPhoto = false);
+    }
+  }
+
+  Future<void> _showEditProfileDialog(UserModel user) async {
+    final updated = await showDialog<bool>(
+      context: context,
+      builder: (_) => _EditProfileDialog(user: user),
+    );
+
+    if (updated == true && mounted) {
+      NotificationHelper.show(context, 'Profile updated successfully.');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final auth = Provider.of<AuthProvider>(context);
+    final baseUrl = Provider.of<ServerProvider>(context).baseUrl;
+    final user = auth.currentUser;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profileTitle),
+        actions: [
+          if (user != null)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.editProfile,
+              onPressed: () => _showEditProfileDialog(user),
+            ),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: _refreshProfile,
+          ),
+        ],
       ),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
-              child: FutureBuilder<UserModel?>(
-                future: _userFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator(color: colors.primary));
-                  }
-                  final user = snapshot.data;
-                  if (snapshot.hasError || user == null) {
-                    return _message(Icons.person_off_outlined, l10n.profileUnavailable);
-                  }
-
-                  return LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 520),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Card(
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-                                  child: Column(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 42,
-                                        backgroundColor: colors.primary.withValues(alpha: 0.14),
-                                        child: Icon(Icons.person, size: 48, color: colors.primary),
+              child: _isRefreshing && user == null
+                  ? Center(child: CircularProgressIndicator(color: colors.primary))
+                  : user == null
+                      ? _message(Icons.person_off_outlined, l10n.profileUnavailable)
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(20),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 520),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Card(
+                                    elevation: 2,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 24,
+                                        horizontal: 20,
                                       ),
-                                      const SizedBox(height: 14),
-                                      Text(
-                                        user.name,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                          color: colors.primaryText,
-                                        ),
+                                      child: Column(
+                                        children: [
+                                          Stack(
+                                            alignment: Alignment.bottomRight,
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 46,
+                                                backgroundColor:
+                                                    colors.primary.withValues(alpha: 0.14),
+                                                backgroundImage: (user.photoUrl != null &&
+                                                        user.photoUrl!.isNotEmpty)
+                                                    ? NetworkImage(
+                                                        user.photoUrl!.startsWith('http')
+                                                            ? user.photoUrl!
+                                                            : '$baseUrl${user.photoUrl}',
+                                                      )
+                                                    : null,
+                                                child: _isUploadingPhoto
+                                                    ? CircularProgressIndicator(
+                                                        color: colors.primary,
+                                                        strokeWidth: 2,
+                                                      )
+                                                    : (user.photoUrl == null ||
+                                                            user.photoUrl!.isEmpty)
+                                                        ? Icon(
+                                                            Icons.person,
+                                                            size: 48,
+                                                            color: colors.primary,
+                                                          )
+                                                        : null,
+                                              ),
+                                              Material(
+                                                color: colors.primary,
+                                                shape: const CircleBorder(),
+                                                child: InkWell(
+                                                  customBorder: const CircleBorder(),
+                                                  onTap: _isUploadingPhoto
+                                                      ? null
+                                                      : _pickAndUploadPhoto,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.all(6),
+                                                    child: Icon(
+                                                      Icons.camera_alt,
+                                                      size: 16,
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onPrimary,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 14),
+                                          Text(
+                                            user.name,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.bold,
+                                              color: colors.primaryText,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            user.email,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: colors.secondaryText,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 10),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: colors.softGreen,
+                                              borderRadius: BorderRadius.circular(20),
+                                              border: Border.all(
+                                                color: colors.primary.withValues(alpha: 0.6),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              user.role.toUpperCase(),
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: colors.primary,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        user.email,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(color: colors.secondaryText, fontSize: 14),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Card(
+                                    elevation: 2,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(18),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                l10n.accountInformation,
+                                                style: const TextStyle(
+                                                  fontSize: 17,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              TextButton.icon(
+                                                onPressed: () => _showEditProfileDialog(user),
+                                                icon: const Icon(Icons.edit, size: 16),
+                                                label: Text(l10n.editLabel),
+                                              ),
+                                            ],
+                                          ),
+                                          _detail(Icons.badge_outlined, l10n.fullNameLabel, user.name),
+                                          _detail(Icons.email_outlined, l10n.emailLabel, user.email),
+                                          _detail(
+                                            Icons.phone_outlined,
+                                            l10n.mobileLabel,
+                                            (user.mobile != null && user.mobile!.isNotEmpty)
+                                                ? user.mobile!
+                                                : l10n.notProvided,
+                                          ),
+                                          _detail(
+                                            Icons.location_on_outlined,
+                                            l10n.locationLabel,
+                                            [user.village, user.district, user.state]
+                                                .where((s) => s != null && s.isNotEmpty)
+                                                .join(', '),
+                                          ),
+                                          _detail(
+                                            Icons.verified_user_outlined,
+                                            l10n.statusLabel,
+                                            user.status.toUpperCase(),
+                                          ),
+                                          _detail(Icons.fingerprint, l10n.accountId, user.uid),
+                                        ],
                                       ),
-                                      const SizedBox(height: 10),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: colors.softGreen,
-                                          borderRadius: BorderRadius.circular(20),
-                                          border: Border.all(color: colors.primary.withValues(alpha: 0.6)),
-                                        ),
-                                        child: Text(
-                                          user.role.toUpperCase(),
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Card(
+                                    child: Column(
+                                      children: [
+                                        ListTile(
+                                          leading: Icon(
+                                            Icons.notifications_outlined,
                                             color: colors.primary,
-                                            letterSpacing: 0.5,
+                                          ),
+                                          title: Text(l10n.notificationsAndReminders),
+                                          trailing: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (_unreadNotifications > 0)
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 2,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: colors.primary,
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                  child: Text(
+                                                    '$_unreadNotifications',
+                                                    style: TextStyle(
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onPrimary,
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                              const SizedBox(width: 4),
+                                              const Icon(Icons.chevron_right),
+                                            ],
+                                          ),
+                                          onTap: () async {
+                                            await Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) => const NotificationsScreen(),
+                                              ),
+                                            );
+                                            _refreshProfile();
+                                          },
+                                        ),
+                                        const Divider(height: 1),
+                                        ListTile(
+                                          leading: Icon(Icons.settings_outlined, color: colors.primary),
+                                          title: Text(l10n.settingsTitle),
+                                          trailing: const Icon(Icons.chevron_right),
+                                          onTap: () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => const SettingsScreen(),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
-                              const SizedBox(height: 16),
-                              Card(
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(18),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.accountInformation,
-                                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      _detail(Icons.badge_outlined, l10n.fullNameLabel, user.name),
-                                      _detail(Icons.email_outlined, l10n.emailLabel, user.email),
-                                      if (user.mobile != null && user.mobile!.isNotEmpty)
-                                        _detail(Icons.phone_outlined, l10n.mobileLabel, user.mobile!),
-                                      if (user.village?.isNotEmpty == true || user.district?.isNotEmpty == true)
-                                        _detail(
-                                          Icons.location_on_outlined,
-                                          'Location',
-                                          [user.village, user.district, user.state]
-                                              .where((s) => s != null && s.isNotEmpty)
-                                              .join(', '),
-                                        ),
-                                      _detail(Icons.verified_user_outlined, 'Status', user.status.toUpperCase()),
-                                      _detail(Icons.fingerprint, l10n.accountId, user.uid),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
             ),
             SafeArea(
               top: false,
@@ -244,6 +477,141 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  final UserModel user;
+
+  const _EditProfileDialog({required this.user});
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _mobileCtrl;
+  late final TextEditingController _villageCtrl;
+  late final TextEditingController _districtCtrl;
+  late final TextEditingController _stateCtrl;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.user.name);
+    _mobileCtrl = TextEditingController(text: widget.user.mobile ?? '');
+    _villageCtrl = TextEditingController(text: widget.user.village ?? '');
+    _districtCtrl = TextEditingController(text: widget.user.district ?? '');
+    _stateCtrl = TextEditingController(text: widget.user.state);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _mobileCtrl.dispose();
+    _villageCtrl.dispose();
+    _districtCtrl.dispose();
+    _stateCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    try {
+      await Provider.of<AuthProvider>(context, listen: false).updateProfile(
+        name: _nameCtrl.text.trim(),
+        mobile: _mobileCtrl.text.replaceAll(RegExp(r'[\s\-]'), '').trim(),
+        village: _villageCtrl.text.trim(),
+        district: _districtCtrl.text.trim(),
+        state: _stateCtrl.text.trim(),
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _saving = false);
+        NotificationHelper.show(context, e.toString(), isError: true);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.editProfile),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nameCtrl,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Full Name *'),
+                validator: (v) {
+                  if (v == null || v.trim().length < 2) {
+                    return 'Name must be at least 2 characters.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _mobileCtrl,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Mobile Number *'),
+                validator: (v) {
+                  final cleaned = (v ?? '').replaceAll(RegExp(r'[\s\-]'), '').trim();
+                  if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
+                    return 'Enter a valid 10 to 15 digit mobile number.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _villageCtrl,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Village / Taluka'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _districtCtrl,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'District'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _stateCtrl,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'State'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: _saving ? null : _submit,
+          child: _saving
+              ? const SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l10n.save),
+        ),
+      ],
     );
   }
 }

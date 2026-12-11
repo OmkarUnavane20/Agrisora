@@ -23,15 +23,27 @@ class ServerProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateBaseUrl(String newUrl) async {
+  static bool isValidServerUrl(String url) {
+    final trimmed = url.trim();
+    final uri = Uri.tryParse(trimmed);
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+  }
+
+  Future<bool> updateBaseUrl(String newUrl) async {
     var trimmed = newUrl.trim();
     if (trimmed.endsWith('/')) {
       trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
+    if (!isValidServerUrl(trimmed)) {
+      return false;
     }
     _baseUrl = trimmed;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(AppConstants.keyBaseUrl, _baseUrl);
     notifyListeners();
+    return true;
   }
 
   Future<bool> testConnection() async {

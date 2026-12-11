@@ -44,6 +44,8 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
     if (success) {
       // Pop back to root so AuthRouter handles role-based routing to HomeScreen (Farmer Dashboard)
       Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (auth.isAccountDisabled) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       final error = auth.errorMessage ?? 'Invalid email address or password.';
       NotificationHelper.show(context, error, isError: true);
@@ -147,6 +149,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
                   autocorrect: false,
                   decoration: InputDecoration(
                     labelText: 'Email Address',
@@ -174,6 +177,8 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _isLoading ? null : _handleLogin(),
                   decoration: InputDecoration(
                     labelText: 'Password',
                     prefixIcon: Icon(Icons.lock_outline, color: colors.primary),

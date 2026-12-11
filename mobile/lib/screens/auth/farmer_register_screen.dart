@@ -175,6 +175,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 TextFormField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: 'Full Name *',
                     hintText: 'e.g. Ramesh Patil',
@@ -193,6 +194,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
                   autocorrect: false,
                   decoration: InputDecoration(
                     labelText: 'Email Address *',
@@ -214,6 +216,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 TextFormField(
                   controller: _mobileController,
                   keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: 'Mobile Number *',
                     hintText: '10-digit mobile number',
@@ -223,8 +226,8 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) return 'Enter your mobile number.';
                     final cleaned = val.replaceAll(RegExp(r'[\s\-]'), '');
-                    if (!RegExp(r'^\+?[0-9]{10,14}$').hasMatch(cleaned)) {
-                      return 'Enter a valid 10-digit mobile number.';
+                    if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
+                      return 'Enter a valid 10 to 15 digit mobile number.';
                     }
                     return null;
                   },
@@ -276,9 +279,10 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: 'Password *',
-                    hintText: 'Minimum 8 characters',
+                    hintText: 'Min 8 chars, letter & number',
                     prefixIcon: Icon(Icons.lock_outline, color: colors.primary),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -291,7 +295,9 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   ),
                   validator: (val) {
                     if (val == null || val.isEmpty) return 'Enter a password.';
-                    if (val.length < 8) return 'Password must be at least 8 characters.';
+                    if (!RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,}$').hasMatch(val)) {
+                      return 'Use at least 8 characters with a letter and a number.';
+                    }
                     return null;
                   },
                 ),
@@ -301,6 +307,8 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirm,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _isLoading ? null : _handleRegister(),
                   decoration: InputDecoration(
                     labelText: 'Confirm Password *',
                     prefixIcon: Icon(Icons.lock_reset_outlined, color: colors.primary),

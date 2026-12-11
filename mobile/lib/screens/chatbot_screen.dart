@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
+import '../utils/notification_helper.dart';
 
 class ChatMessage {
   final String text;
@@ -25,6 +26,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _isSending = false;
+  bool _isLoadingHistory = true;
 
   final Map<String, List<String>> _quickQuestions = {
     "en": [
@@ -51,8 +53,48 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _addInitialGreeting();
+      _loadConversationHistory();
     });
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadConversationHistory() async {
+    try {
+      final res = await ApiClient.get('/api/chat/history', queryParams: {'limit': '40'});
+      if (!mounted) return;
+      final list = res['data'] as List<dynamic>? ?? [];
+      if (list.isNotEmpty) {
+        setState(() {
+          _messages.clear();
+          for (final item in list) {
+            final m = item as Map<String, dynamic>;
+            final text = m['message']?.toString() ?? '';
+            if (text.isEmpty) continue;
+            _messages.add(
+              ChatMessage(
+                text: text,
+                isUser: m['role'] == 'user',
+                time: DateTime.tryParse(m['timestamp']?.toString() ?? '') ?? DateTime.now(),
+              ),
+            );
+          }
+          _isLoadingHistory = false;
+        });
+        _scrollToBottom();
+        return;
+      }
+    } catch (_) {
+      // Fall back to greeting if offline or empty
+    }
+    if (!mounted) return;
+    setState(() => _isLoadingHistory = false);
+    _addInitialGreeting();
   }
 
   void _addInitialGreeting() {
@@ -70,12 +112,40 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     });
   }
 
+  Future<void> _clearHistory() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clear Conversation'),
+        content: const Text('Delete your saved chat history?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    try {
+      await ApiClient.delete('/api/chat/history');
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _messages.clear());
+    _addInitialGreeting();
+  }
+
   Future<void> _sendMessage([String? quickText]) async {
-    final text = quickText ?? _textController.text.trim();
-    if (text.isEmpty || _isSending) return;
+    if (_isSending) return;
+    final text = (quickText ?? _textController.text).trim();
+    if (text.isEmpty) {
+      NotificationHelper.show(context, 'Please type a farming question first.', isError: true);
+      return;
+    }
 
     final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
-    _textController.clear();
+    if (quickText == null) _textController.clear();
 
     setState(() {
       _messages.add(ChatMessage(text: text, isUser: true, time: DateTime.now()));
@@ -83,7 +153,6 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     });
     _scrollToBottom();
 
-    // Prepare recent history payload
     final historyPayload = _messages.take(_messages.length - 1).map((m) => {
       'role': m.isUser ? 'user' : 'model',
       'message': m.text
@@ -96,6 +165,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         'history': historyPayload,
       });
 
+      if (!mounted) return;
       if (res['success'] == true) {
         final reply = res['data']['reply'] ?? 'Thank you for your question.';
         setState(() {
@@ -108,14 +178,17 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _messages.add(ChatMessage(text: "Connection note: $e", isUser: false, time: DateTime.now()));
       });
     } finally {
-      setState(() {
-        _isSending = false;
-      });
-      _scrollToBottom();
+      if (mounted) {
+        setState(() {
+          _isSending = false;
+        });
+        _scrollToBottom();
+      }
     }
   }
 
@@ -136,11 +209,18 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     final l10n = AppLocalizations.of(context)!;
     final lang = Provider.of<LocaleProvider>(context).languageCode;
     final suggestions = _quickQuestions[lang] ?? _quickQuestions['en']!;
-
     final colors = AppTheme.colors(context);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.chatTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_sweep_outlined),
+            tooltip: l10n.clear,
+            onPressed: _messages.isEmpty ? null : _clearHistory,
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -162,7 +242,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                       suggestions[i],
                       style: TextStyle(fontSize: 12, color: colors.primary, fontWeight: FontWeight.w600),
                     ),
-                    onPressed: () => _sendMessage(suggestions[i]),
+                    onPressed: _isSending ? null : () => _sendMessage(suggestions[i]),
                   ),
                 );
               },
@@ -171,15 +251,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
           // Message List
           Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              itemCount: _messages.length,
-              itemBuilder: (context, i) {
-                final msg = _messages[i];
-                return _buildMessageBubble(msg);
-              },
-            ),
+            child: _isLoadingHistory
+                ? Center(child: CircularProgressIndicator(color: colors.primary))
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    itemCount: _messages.length,
+                    itemBuilder: (context, i) {
+                      return _buildMessageBubble(_messages[i]);
+                    },
+                  ),
           ),
 
           if (_isSending)
@@ -231,10 +312,13 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             ),
             child: SafeArea(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _textController,
+                      minLines: 1,
+                      maxLines: 4,
                       style: TextStyle(color: colors.primaryText),
                       decoration: InputDecoration(
                         hintText: l10n.chatPlaceholder,
@@ -250,11 +334,15 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   ),
                   const SizedBox(width: 8),
                   CircleAvatar(
-                    backgroundColor: AppTheme.primaryGreen,
+                    backgroundColor: colors.primary,
                     radius: 24,
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white, size: 20),
-                      onPressed: _sendMessage,
+                      icon: Icon(
+                        Icons.send,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                        size: 20,
+                      ),
+                      onPressed: _isSending ? null : () => _sendMessage(),
                     ),
                   ),
                 ],
@@ -287,7 +375,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
           ],
         ),
-        child: Text(
+        child: SelectableText(
           msg.text,
           style: TextStyle(
             fontSize: 14.5,

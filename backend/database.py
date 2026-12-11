@@ -28,6 +28,7 @@ class User(db.Model):
 class DiseaseHistory(db.Model):
     __tablename__ = "disease_history"
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=True, index=True)
     device_id = db.Column(db.String(100), nullable=True, index=True)
     image_filename = db.Column(db.String(255), nullable=True)
     predicted_class = db.Column(db.String(100), nullable=False)
@@ -40,6 +41,7 @@ class DiseaseHistory(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "user_id": self.user_id,
             "device_id": self.device_id,
             "image_filename": self.image_filename,
             "predicted_class": self.predicted_class,
@@ -53,6 +55,7 @@ class DiseaseHistory(db.Model):
 class CropHistory(db.Model):
     __tablename__ = "crop_history"
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=True, index=True)
     device_id = db.Column(db.String(100), nullable=True, index=True)
     n = db.Column(db.Float, nullable=False)
     p = db.Column(db.Float, nullable=False)
@@ -67,6 +70,7 @@ class CropHistory(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "user_id": self.user_id,
             "device_id": self.device_id,
             "n": self.n,
             "p": self.p,
@@ -82,6 +86,7 @@ class CropHistory(db.Model):
 class ChatHistory(db.Model):
     __tablename__ = "chat_history"
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=True, index=True)
     device_id = db.Column(db.String(100), nullable=True, index=True)
     role = db.Column(db.String(20), nullable=False)  # 'user' or 'model'
     message = db.Column(db.Text, nullable=False)
@@ -91,11 +96,160 @@ class ChatHistory(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "user_id": self.user_id,
             "device_id": self.device_id,
             "role": self.role,
             "message": self.message,
             "lang": self.lang,
             "timestamp": self.timestamp.isoformat() if self.timestamp else None,
+        }
+
+
+class SavedCrop(db.Model):
+    __tablename__ = "saved_crops"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=False, index=True)
+    crop_key = db.Column(db.String(64), nullable=False)
+    crop_name = db.Column(db.String(120), nullable=False)
+    season = db.Column(db.String(64), default="Kharif", nullable=False)
+    area_acres = db.Column(db.Float, default=1.0, nullable=False)
+    soil_type = db.Column(db.String(80), default="", nullable=False)
+    planting_date = db.Column(db.String(32), default="", nullable=False)
+    notes = db.Column(db.Text, default="", nullable=False)
+    status = db.Column(db.String(32), default="active", nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+    )
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "crop_key": self.crop_key,
+            "crop_name": self.crop_name,
+            "season": self.season,
+            "area_acres": self.area_acres,
+            "soil_type": self.soil_type,
+            "planting_date": self.planting_date,
+            "notes": self.notes,
+            "status": self.status,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class WateringSchedule(db.Model):
+    __tablename__ = "watering_schedules"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=False, index=True)
+    crop_name = db.Column(db.String(120), nullable=False)
+    scheduled_date = db.Column(db.String(32), nullable=False)  # YYYY-MM-DD
+    scheduled_time = db.Column(db.String(16), nullable=False)  # HH:MM
+    frequency_days = db.Column(db.Integer, default=3, nullable=False)
+    duration_minutes = db.Column(db.Integer, default=30, nullable=False)
+    notes = db.Column(db.Text, default="", nullable=False)
+    is_completed = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "crop_name": self.crop_name,
+            "scheduled_date": self.scheduled_date,
+            "scheduled_time": self.scheduled_time,
+            "frequency_days": self.frequency_days,
+            "duration_minutes": self.duration_minutes,
+            "notes": self.notes,
+            "is_completed": self.is_completed,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class FarmExpense(db.Model):
+    __tablename__ = "farm_expenses"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=False, index=True)
+    title = db.Column(db.String(160), nullable=False)
+    category = db.Column(db.String(64), nullable=False)
+    crop_name = db.Column(db.String(120), default="", nullable=False)
+    amount_inr = db.Column(db.Float, nullable=False)
+    expense_date = db.Column(db.String(32), nullable=False)
+    notes = db.Column(db.Text, default="", nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "title": self.title,
+            "category": self.category,
+            "crop_name": self.crop_name,
+            "amount_inr": round(float(self.amount_inr), 2),
+            "expense_date": self.expense_date,
+            "notes": self.notes,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class MarketplaceProduct(db.Model):
+    __tablename__ = "marketplace_products"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    farmer_uid = db.Column(db.String(128), nullable=False, index=True)
+    farmer_name = db.Column(db.String(120), nullable=False)
+    farmer_mobile = db.Column(db.String(24), default="", nullable=False)
+    farmer_location = db.Column(db.String(200), default="", nullable=False)
+    title = db.Column(db.String(160), nullable=False)
+    category = db.Column(db.String(64), nullable=False)
+    quantity = db.Column(db.Float, nullable=False)
+    unit = db.Column(db.String(32), default="Quintal", nullable=False)
+    price_per_unit_inr = db.Column(db.Float, nullable=False)
+    description = db.Column(db.Text, default="", nullable=False)
+    image_filename = db.Column(db.String(255), nullable=True)
+    is_available = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "farmer_uid": self.farmer_uid,
+            "farmer_name": self.farmer_name,
+            "farmer_mobile": self.farmer_mobile,
+            "farmer_location": self.farmer_location,
+            "title": self.title,
+            "category": self.category,
+            "quantity": round(float(self.quantity), 2),
+            "unit": self.unit,
+            "price_per_unit_inr": round(float(self.price_per_unit_inr), 2),
+            "description": self.description,
+            "image_filename": self.image_filename,
+            "is_available": self.is_available,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class AppNotification(db.Model):
+    __tablename__ = "app_notifications"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.String(128), nullable=False, index=True)
+    title = db.Column(db.String(160), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    category = db.Column(db.String(40), default="general", nullable=False)
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "title": self.title,
+            "body": self.body,
+            "category": self.category,
+            "is_read": self.is_read,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 
 class WeatherCache(db.Model):
@@ -125,12 +279,18 @@ def init_db(app):
         if db.engine.dialect.name == "sqlite":
             from sqlalchemy import inspect, text
 
-            columns = {column["name"] for column in inspect(db.engine).get_columns("users")}
+            inspector = inspect(db.engine)
+            columns = {column["name"] for column in inspector.get_columns("users")}
             additions = {
                 "full_name": "VARCHAR(120)",
                 "email": "VARCHAR(254)",
                 "mobile_number": "VARCHAR(20)",
                 "password_hash": "VARCHAR(255)",
+            }
+            history_tables = ("disease_history", "crop_history", "chat_history")
+            history_missing = {
+                tbl: "user_id" not in {col["name"] for col in inspector.get_columns(tbl)}
+                for tbl in history_tables
             }
             with db.engine.begin() as connection:
                 for name, column_type in additions.items():
@@ -139,3 +299,9 @@ def init_db(app):
                 connection.execute(
                     text("CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email ON users (email)")
                 )
+                for tbl, missing in history_missing.items():
+                    if missing:
+                        connection.execute(text(f"ALTER TABLE {tbl} ADD COLUMN user_id VARCHAR(128)"))
+                    connection.execute(
+                        text(f"CREATE INDEX IF NOT EXISTS ix_{tbl}_user_id ON {tbl} (user_id)")
+                    )

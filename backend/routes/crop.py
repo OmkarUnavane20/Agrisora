@@ -1,10 +1,11 @@
 import json
+import math
 from pathlib import Path
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, g, request, jsonify
 import joblib
 import numpy as np
 import pandas as pd
-from database import db, CropHistory
+from database import db, CropHistory, SavedCrop
 
 crop_bp = Blueprint("crop", __name__, url_prefix="/api/crop")
 
@@ -82,6 +83,9 @@ def recommend_crop():
         rain = float(data.get("rainfall", -1))
     except (TypeError, ValueError):
         return jsonify({"success": False, "data": None, "error": "Invalid numerical parameters."}), 400
+
+    if any(not math.isfinite(v) for v in (n, p, k, temp, hum, ph, rain)):
+        return jsonify({"success": False, "data": None, "error": "Invalid numerical parameters."}), 400
         
     # Range checks
     errors = []
@@ -152,8 +156,10 @@ def recommend_crop():
             })
         
     # Save to history if DB active
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
     try:
         history_entry = CropHistory(
+            user_id=user_id,
             device_id=device_id,
             n=n, p=p, k=k,
             temperature=temp,
@@ -197,3 +203,144 @@ def list_crops():
             "name_hi": trans["hi"]
         })
     return jsonify({"success": True, "data": result, "error": None})
+
+
+@crop_bp.route("/history", methods=["GET"])
+def get_crop_history():
+    """Returns recent crop recommendation history scoped to the authenticated user."""
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+    try:
+        limit = max(1, min(int(request.args.get("limit", 20)), 50))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "data": None, "error": "Invalid limit parameter."}), 400
+
+    records = (
+        CropHistory.query.filter_by(user_id=user_id)
+        .order_by(CropHistory.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+    return jsonify({"success": True, "data": [r.to_dict() for r in records], "error": None})
+
+
+@crop_bp.route("/saved", methods=["GET"])
+def list_saved_crops():
+    """Lists the farmer's saved crops."""
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+    crops = (
+        SavedCrop.query.filter_by(user_id=user_id)
+        .order_by(SavedCrop.created_at.desc())
+        .all()
+    )
+    return jsonify({"success": True, "data": [c.to_dict() for c in crops], "error": None})
+
+
+@crop_bp.route("/saved", methods=["POST"])
+def add_saved_crop():
+    """Saves a selected or recommended crop to the farmer's farm list."""
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    data = request.get_json(silent=True) or {}
+    crop_key = str(data.get("crop_key") or "").strip().lower()
+    crop_name = str(data.get("crop_name") or "").strip()
+    if not crop_name and crop_key:
+        crop_name = CROP_TRANSLATIONS.get(crop_key, {}).get("en", crop_key.capitalize())
+    if not crop_name:
+        return jsonify({"success": False, "data": None, "error": "Crop name is required."}), 400
+    if not crop_key:
+        crop_key = crop_name.lower().replace(" ", "_")
+
+    season = str(data.get("season") or "Kharif").strip()[:64] or "Kharif"
+    soil_type = str(data.get("soil_type") or "").strip()[:80]
+    planting_date = str(data.get("planting_date") or "").strip()[:32]
+    notes = str(data.get("notes") or "").strip()[:500]
+    status = str(data.get("status") or "active").strip().lower()
+    if status not in {"active", "planned", "harvested"}:
+        status = "active"
+
+    try:
+        area_acres = float(data.get("area_acres", 1.0))
+        if not math.isfinite(area_acres) or area_acres <= 0 or area_acres > 10000:
+            return jsonify({"success": False, "data": None, "error": "Area must be between 0.01 and 10000 acres."}), 400
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "data": None, "error": "Invalid area_acres value."}), 400
+
+    saved = SavedCrop(
+        user_id=user_id,
+        crop_key=crop_key[:64],
+        crop_name=crop_name[:120],
+        season=season,
+        area_acres=round(area_acres, 2),
+        soil_type=soil_type,
+        planting_date=planting_date,
+        notes=notes,
+        status=status,
+    )
+    db.session.add(saved)
+    db.session.commit()
+    return jsonify({"success": True, "data": saved.to_dict(), "error": None}), 201
+
+
+@crop_bp.route("/saved/<int:crop_id>", methods=["PATCH"])
+def update_saved_crop(crop_id: int):
+    """Updates a saved crop belonging to the authenticated farmer."""
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    saved = SavedCrop.query.filter_by(id=crop_id, user_id=user_id).first()
+    if not saved:
+        return jsonify({"success": False, "data": None, "error": "Saved crop not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    if "crop_name" in data:
+        name = str(data.get("crop_name") or "").strip()
+        if not name:
+            return jsonify({"success": False, "data": None, "error": "Crop name cannot be empty."}), 400
+        saved.crop_name = name[:120]
+    if "season" in data:
+        saved.season = str(data.get("season") or "Kharif").strip()[:64] or "Kharif"
+    if "soil_type" in data:
+        saved.soil_type = str(data.get("soil_type") or "").strip()[:80]
+    if "planting_date" in data:
+        saved.planting_date = str(data.get("planting_date") or "").strip()[:32]
+    if "notes" in data:
+        saved.notes = str(data.get("notes") or "").strip()[:500]
+    if "status" in data:
+        status = str(data.get("status") or "").strip().lower()
+        if status not in {"active", "planned", "harvested"}:
+            return jsonify({"success": False, "data": None, "error": "Invalid status."}), 400
+        saved.status = status
+    if "area_acres" in data:
+        try:
+            area = float(data["area_acres"])
+            if not math.isfinite(area) or area <= 0 or area > 10000:
+                return jsonify({"success": False, "data": None, "error": "Area must be positive."}), 400
+            saved.area_acres = round(area, 2)
+        except (TypeError, ValueError):
+            return jsonify({"success": False, "data": None, "error": "Invalid area_acres value."}), 400
+
+    db.session.commit()
+    return jsonify({"success": True, "data": saved.to_dict(), "error": None})
+
+
+@crop_bp.route("/saved/<int:crop_id>", methods=["DELETE"])
+def delete_saved_crop(crop_id: int):
+    """Deletes a saved crop belonging to the authenticated farmer."""
+    user_id = (getattr(g, "current_user_profile", None) or {}).get("uid")
+    if not user_id:
+        return jsonify({"success": False, "data": None, "error": "Authentication required."}), 401
+
+    saved = SavedCrop.query.filter_by(id=crop_id, user_id=user_id).first()
+    if not saved:
+        return jsonify({"success": False, "data": None, "error": "Saved crop not found."}), 404
+
+    db.session.delete(saved)
+    db.session.commit()
+    return jsonify({"success": True, "data": {"deleted_id": crop_id}, "error": None})
