@@ -15,7 +15,9 @@ class ChatMessage {
 }
 
 class ChatbotScreen extends StatefulWidget {
-  const ChatbotScreen({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const ChatbotScreen({super.key, this.onOpenDrawer});
 
   @override
   State<ChatbotScreen> createState() => _ChatbotScreenState();
@@ -97,8 +99,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     _addInitialGreeting();
   }
 
+  String _currentLang({bool listen = false}) {
+    try {
+      return Provider.of<LocaleProvider>(context, listen: listen).languageCode;
+    } catch (_) {
+      return Localizations.localeOf(context).languageCode;
+    }
+  }
+
   void _addInitialGreeting() {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     String greeting;
     if (lang == 'mr') {
       greeting = "नमस्कार शेतकरी मित्र! मी आपला AI कृषी मित्र आहे. पिके, खते, कीड आणि रोग व्यवस्थापनाबद्दल आपले प्रश्न विचारा.";
@@ -113,16 +123,17 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   }
 
   Future<void> _clearHistory() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear Conversation'),
-        content: const Text('Delete your saved chat history?'),
+        title: Text(l10n.clearConversationTitle),
+        content: Text(l10n.clearConversationConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear'),
+            child: Text(l10n.clear),
           ),
         ],
       ),
@@ -134,17 +145,19 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     if (!mounted) return;
     setState(() => _messages.clear());
     _addInitialGreeting();
+    NotificationHelper.show(context, l10n.chatClearedMsg);
   }
 
   Future<void> _sendMessage([String? quickText]) async {
     if (_isSending) return;
+    final l10n = AppLocalizations.of(context)!;
     final text = (quickText ?? _textController.text).trim();
     if (text.isEmpty) {
-      NotificationHelper.show(context, 'Please type a farming question first.', isError: true);
+      NotificationHelper.show(context, l10n.chatPlaceholder, isError: true);
       return;
     }
 
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     if (quickText == null) _textController.clear();
 
     setState(() {
@@ -207,12 +220,19 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final lang = Provider.of<LocaleProvider>(context).languageCode;
+    final lang = _currentLang(listen: true);
     final suggestions = _quickQuestions[lang] ?? _quickQuestions['en']!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
         title: Text(l10n.chatTitle),
         actions: [
           IconButton(
@@ -227,7 +247,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           // Quick Questions Chips
           Container(
             height: 48,
-            color: colors.secondarySurface,
+            color: isDark ? colors.secondaryBackground : colors.secondarySurface,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -237,10 +257,14 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   padding: const EdgeInsets.only(right: 8.0),
                   child: ActionChip(
                     backgroundColor: colors.surface,
-                    side: BorderSide(color: colors.primary),
+                    side: BorderSide(color: isDark ? colors.border : colors.primary),
                     label: Text(
                       suggestions[i],
-                      style: TextStyle(fontSize: 12, color: colors.primary, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? colors.secondary : colors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     onPressed: _isSending ? null : () => _sendMessage(suggestions[i]),
                   ),
@@ -356,6 +380,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   Widget _buildMessageBubble(ChatMessage msg) {
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
+    final userBg = isDark ? colors.selectedSurface : AppTheme.primaryGreen;
     return Align(
       alignment: msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -363,14 +389,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.82),
         decoration: BoxDecoration(
-          color: msg.isUser ? AppTheme.primaryGreen : colors.surface,
+          color: msg.isUser ? userBg : colors.surface,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(msg.isUser ? 16 : 4),
             bottomRight: Radius.circular(msg.isUser ? 4 : 16),
           ),
-          border: msg.isUser ? null : Border.all(color: colors.border),
+          border: msg.isUser
+              ? (isDark ? Border.all(color: colors.primary.withValues(alpha: 0.4)) : null)
+              : Border.all(color: colors.border),
           boxShadow: [
             BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
           ],
@@ -380,7 +408,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           style: TextStyle(
             fontSize: 14.5,
             height: 1.35,
-            color: msg.isUser ? Colors.white : colors.primaryText,
+            color: msg.isUser
+                ? (isDark ? colors.primaryText : Colors.white)
+                : colors.primaryText,
           ),
         ),
       ),

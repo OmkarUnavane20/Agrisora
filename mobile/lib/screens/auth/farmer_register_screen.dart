@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/notification_helper.dart';
 import 'farmer_login_screen.dart';
@@ -43,9 +44,10 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
 
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
 
     if (_passwordController.text != _confirmPasswordController.text) {
-      NotificationHelper.show(context, 'Passwords do not match.', isError: true);
+      NotificationHelper.show(context, l10n.passwordMismatch, isError: true);
       return;
     }
 
@@ -67,36 +69,38 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
     setState(() => _isLoading = false);
 
     if (success) {
-      // Pop back to root so AuthRouter renders Farmer Dashboard cleanly
       Navigator.of(context).popUntil((route) => route.isFirst);
       NotificationHelper.show(
         context,
-        'Registration successful! Welcome to Agrisora.',
+        l10n.registrationSuccess,
         isError: false,
       );
     } else {
-      final error = auth.errorMessage ?? 'Registration could not be completed.';
+      final error = auth.errorMessage ?? l10n.requestFailed;
       NotificationHelper.show(context, error, isError: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       appBar: AppBar(
-  title: const Text(
-    'Farmer Registration',
-    style: TextStyle(
-      fontWeight: FontWeight.bold,
-      color: Colors.black,
-    ),
-  ),
-  backgroundColor: Colors.transparent,
-  foregroundColor: Colors.black,
-  elevation: 0,
-),
+        title: Text(
+          l10n.farmerRegistrationTitle,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colors.primaryText,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        shape: const Border(),
+        foregroundColor: colors.primaryText,
+        elevation: 0,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -114,16 +118,18 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                         alignment: Alignment.center,
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: colors.softGreen,
+                          color: isDark ? colors.elevatedCard : colors.softGreen,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: colors.secondary.withValues(alpha: 0.35),
-                            width: 1,
+                            color: colors.secondary.withValues(alpha: 0.4),
+                            width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 10,
+                              color: isDark
+                                  ? Colors.black.withValues(alpha: 0.28)
+                                  : Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
                           ],
@@ -132,7 +138,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                           child: Container(
                             width: 105,
                             height: 105,
-                            color: colors.surface,
+                            color: Colors.white,
                             alignment: Alignment.center,
                             child: Image.asset(
                               'assets/app_logo.png',
@@ -157,7 +163,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Create Your Farmer Account',
+                  l10n.createFarmerAccountHeading,
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -166,7 +172,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Register with your details to access personalized AI farming assistance',
+                  l10n.farmerRegisterDesc,
                   style: TextStyle(fontSize: 13, color: colors.secondaryText),
                 ),
                 const SizedBox(height: 20),
@@ -177,14 +183,14 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Full Name *',
-                    hintText: 'e.g. Ramesh Patil',
+                    labelText: l10n.fullNameRequiredLabel,
+                    hintText: l10n.namePlaceholder,
                     prefixIcon: Icon(Icons.person_outline, color: colors.primary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) {
-                    if (val == null || val.trim().isEmpty) return 'Enter your full name.';
-                    if (val.trim().length < 2) return 'Name must be at least 2 characters.';
+                    if (val == null || val.trim().isEmpty) return l10n.requiredField;
+                    if (val.trim().length < 2) return l10n.requiredField;
                     return null;
                   },
                 ),
@@ -197,15 +203,15 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   decoration: InputDecoration(
-                    labelText: 'Email Address *',
-                    hintText: 'farmer@example.com',
+                    labelText: l10n.emailRequiredLabel,
+                    hintText: l10n.emailPlaceholder,
                     prefixIcon: Icon(Icons.email_outlined, color: colors.primary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) {
-                    if (val == null || val.trim().isEmpty) return 'Enter your email address.';
+                    if (val == null || val.trim().isEmpty) return l10n.requiredField;
                     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(val.trim())) {
-                      return 'Enter a valid email address.';
+                      return l10n.invalidEmail;
                     }
                     return null;
                   },
@@ -218,16 +224,15 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Mobile Number *',
-                    hintText: '10-digit mobile number',
+                    labelText: l10n.mobileRequiredLabel,
                     prefixIcon: Icon(Icons.phone_outlined, color: colors.primary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) {
-                    if (val == null || val.trim().isEmpty) return 'Enter your mobile number.';
+                    if (val == null || val.trim().isEmpty) return l10n.requiredField;
                     final cleaned = val.replaceAll(RegExp(r'[\s\-]'), '');
                     if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
-                      return 'Enter a valid 10 to 15 digit mobile number.';
+                      return l10n.mobileInvalid;
                     }
                     return null;
                   },
@@ -242,8 +247,8 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                         controller: _villageController,
                         textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
-                          labelText: 'Village / Taluka',
-                          hintText: 'e.g. Niphad',
+                          labelText: l10n.villageTalukaLabel,
+                          hintText: l10n.villagePlaceholder,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
@@ -254,8 +259,8 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                         controller: _districtController,
                         textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
-                          labelText: 'District',
-                          hintText: 'e.g. Nashik',
+                          labelText: l10n.districtLabel,
+                          hintText: l10n.districtPlaceholder,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
@@ -268,7 +273,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                 TextFormField(
                   controller: _stateController,
                   decoration: InputDecoration(
-                    labelText: 'State',
+                    labelText: l10n.stateLabel,
                     prefixIcon: Icon(Icons.location_on_outlined, color: colors.primary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -281,8 +286,8 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Password *',
-                    hintText: 'Min 8 chars, letter & number',
+                    labelText: l10n.passwordLabel,
+                    hintText: l10n.passwordRules,
                     prefixIcon: Icon(Icons.lock_outline, color: colors.primary),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -294,9 +299,9 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) {
-                    if (val == null || val.isEmpty) return 'Enter a password.';
+                    if (val == null || val.isEmpty) return l10n.requiredField;
                     if (!RegExp(r'^(?=.*[A-Za-z])(?=.*\d).{8,}$').hasMatch(val)) {
-                      return 'Use at least 8 characters with a letter and a number.';
+                      return l10n.passwordRules;
                     }
                     return null;
                   },
@@ -310,7 +315,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _isLoading ? null : _handleRegister(),
                   decoration: InputDecoration(
-                    labelText: 'Confirm Password *',
+                    labelText: l10n.confirmPasswordLabel,
                     prefixIcon: Icon(Icons.lock_reset_outlined, color: colors.primary),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -322,8 +327,8 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   validator: (val) {
-                    if (val == null || val.isEmpty) return 'Confirm your password.';
-                    if (val != _passwordController.text) return 'Passwords do not match.';
+                    if (val == null || val.isEmpty) return l10n.requiredField;
+                    if (val != _passwordController.text) return l10n.passwordMismatch;
                     return null;
                   },
                 ),
@@ -341,18 +346,19 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
-                          'Complete Farmer Registration',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      : Text(
+                          l10n.completeRegistration,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                 ),
                 const SizedBox(height: 16),
 
                 // Navigation to login
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text("Already registered?", style: TextStyle(color: colors.secondaryText)),
+                    Text(l10n.alreadyRegisteredPrompt, style: TextStyle(color: colors.secondaryText)),
                     TextButton(
                       onPressed: () {
                         Navigator.pushReplacement(
@@ -361,7 +367,7 @@ class _FarmerRegisterScreenState extends State<FarmerRegisterScreen> {
                         );
                       },
                       child: Text(
-                        'Farmer Login',
+                        l10n.farmerLoginLink,
                         style: TextStyle(
                           color: colors.primary,
                           fontWeight: FontWeight.bold,

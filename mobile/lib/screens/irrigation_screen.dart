@@ -11,7 +11,9 @@ import '../widgets/disclaimer_banner.dart';
 import '../widgets/error_view.dart';
 
 class IrrigationScreen extends StatefulWidget {
-  const IrrigationScreen({super.key});
+  final int initialTab;
+
+  const IrrigationScreen({super.key, this.initialTab = 0});
 
   @override
   State<IrrigationScreen> createState() => _IrrigationScreenState();
@@ -20,6 +22,7 @@ class IrrigationScreen extends StatefulWidget {
 class _IrrigationScreenState extends State<IrrigationScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  String? _loadedLang;
 
   String _selectedCrop = 'wheat';
   double _soilMoisture = 35.0;
@@ -49,11 +52,32 @@ class _IrrigationScreenState extends State<IrrigationScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 1),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadCrops();
       _loadSchedules();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = _currentLang();
+    if (_loadedLang != lang) {
+      _loadedLang = lang;
+      _loadCrops();
+    }
+  }
+
+  String _currentLang() {
+    try {
+      return Provider.of<LocaleProvider>(context, listen: true).languageCode;
+    } catch (_) {
+      return Localizations.localeOf(context).languageCode;
+    }
   }
 
   @override
@@ -63,7 +87,7 @@ class _IrrigationScreenState extends State<IrrigationScreen>
   }
 
   Future<void> _loadCrops() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     try {
       final res = await ApiClient.get('/api/irrigation/crops', queryParams: {'lang': lang});
       if (!mounted) return;
@@ -104,7 +128,7 @@ class _IrrigationScreenState extends State<IrrigationScreen>
   }
 
   Future<void> _getAdvice() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     final wp = Provider.of<WeatherProvider>(context, listen: false);
 
     setState(() {
@@ -127,7 +151,7 @@ class _IrrigationScreenState extends State<IrrigationScreen>
           _adviceData = res['data'];
         });
       } else {
-        setState(() => _errorMessage = res['error'] ?? 'Failed to get advisory');
+        setState(() => _errorMessage = res['error'] ?? AppLocalizations.of(context)!.requestFailed);
       }
     } catch (e) {
       if (!mounted) return;
@@ -156,9 +180,10 @@ class _IrrigationScreenState extends State<IrrigationScreen>
     );
 
     if (saved == true && mounted) {
+      final l10n = AppLocalizations.of(context)!;
       NotificationHelper.show(
         context,
-        existing == null ? 'Watering schedule saved.' : 'Schedule updated.',
+        existing == null ? l10n.scheduleSavedMsg : l10n.scheduleUpdatedMsg,
       );
       _loadSchedules();
     }
@@ -180,10 +205,11 @@ class _IrrigationScreenState extends State<IrrigationScreen>
   }
 
   Future<void> _deleteSchedule(Map<String, dynamic> schedule) async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       await ApiClient.delete('/api/irrigation/schedules/${schedule['id']}');
       if (!mounted) return;
-      NotificationHelper.show(context, 'Schedule deleted.');
+      NotificationHelper.show(context, l10n.scheduleDeletedMsg);
       _loadSchedules();
     } catch (e) {
       if (!mounted) return;
@@ -195,15 +221,16 @@ class _IrrigationScreenState extends State<IrrigationScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.irrigationTitle),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
+          labelColor: isDark ? colors.primary : Colors.white,
+          unselectedLabelColor: isDark ? colors.mutedText : Colors.white70,
+          indicatorColor: isDark ? colors.primary : Colors.white,
           tabs: [
             Tab(icon: const Icon(Icons.water_drop_outlined), text: l10n.advisoryTab),
             Tab(icon: const Icon(Icons.schedule), text: '${l10n.schedulesTab} (${_schedules.length})'),
@@ -240,11 +267,12 @@ class _IrrigationScreenState extends State<IrrigationScreen>
                   DropdownButtonFormField<String>(
                     key: ValueKey('irr_crops_${_cropList.length}'),
                     initialValue: _selectedCrop,
+                    isExpanded: true,
                     decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
                     items: _cropList.map<DropdownMenuItem<String>>((c) {
                       return DropdownMenuItem<String>(
                         value: c['key'],
-                        child: Text(c['name'] ?? c['key']),
+                        child: Text(c['name'] ?? c['key'], overflow: TextOverflow.ellipsis),
                       );
                     }).toList(),
                     onChanged: (val) {
@@ -384,7 +412,7 @@ class _IrrigationScreenState extends State<IrrigationScreen>
                         children: [
                           const SizedBox(height: 3),
                           Text(
-                            '${s['scheduled_date']} at ${s['scheduled_time']} • Every ${s['frequency_days']}d (${s['duration_minutes']} min)',
+                            '${s['scheduled_date']} • ${s['scheduled_time']} • ${l10n.everyDaysShort(s['frequency_days'].toString())} (${l10n.minsShort(s['duration_minutes'].toString())})',
                             style: TextStyle(fontSize: 12.5, color: colors.primary),
                           ),
                           if ((s['notes']?.toString() ?? '').isNotEmpty)
@@ -431,7 +459,7 @@ class _IrrigationScreenState extends State<IrrigationScreen>
       badgeColor = isDark ? colors.accent : Colors.orange.shade800;
       badgeIcon = Icons.warning_rounded;
     } else if (statusKey == 'irrigate_later') {
-      badgeColor = isDark ? const Color(0xFF64B5F6) : Colors.blue.shade700;
+      badgeColor = isDark ? colors.info : Colors.blue.shade700;
       badgeIcon = Icons.schedule;
     } else {
       badgeColor = colors.primary;
@@ -549,7 +577,7 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
       text: existing?['duration_minutes']?.toString() ?? '45',
     );
     _notesCtrl = TextEditingController(
-      text: existing?['notes']?.toString() ?? 'Check soil moisture near roots before watering.',
+      text: existing?['notes']?.toString() ?? '',
     );
   }
 
@@ -603,8 +631,8 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
             children: [
               TextFormField(
                 controller: _cropCtrl,
-                decoration: const InputDecoration(labelText: 'Crop Name *'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required.' : null,
+                decoration: InputDecoration(labelText: l10n.cropNameRequiredLabel),
+                validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -613,9 +641,9 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
                     child: TextFormField(
                       controller: _dateCtrl,
                       readOnly: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Date *',
-                        suffixIcon: Icon(Icons.calendar_today, size: 18),
+                      decoration: InputDecoration(
+                        labelText: l10n.dateRequiredLabel,
+                        suffixIcon: const Icon(Icons.calendar_today, size: 18),
                       ),
                       onTap: () async {
                         final init = DateTime.tryParse(_dateCtrl.text) ?? DateTime.now();
@@ -636,9 +664,9 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
                     child: TextFormField(
                       controller: _timeCtrl,
                       readOnly: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Time *',
-                        suffixIcon: Icon(Icons.access_time, size: 18),
+                      decoration: InputDecoration(
+                        labelText: l10n.timeRequiredLabel,
+                        suffixIcon: const Icon(Icons.access_time, size: 18),
                       ),
                       onTap: () async {
                         final parts = _timeCtrl.text.split(':');
@@ -663,10 +691,10 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
                     child: TextFormField(
                       controller: _freqCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Every (Days) *'),
+                      decoration: InputDecoration(labelText: l10n.everyDaysLabel),
                       validator: (v) {
                         final n = int.tryParse((v ?? '').trim());
-                        if (n == null || n < 1 || n > 90) return '1–90 days';
+                        if (n == null || n < 1 || n > 90) return '1–90';
                         return null;
                       },
                     ),
@@ -676,7 +704,7 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
                     child: TextFormField(
                       controller: _durCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Duration (Mins) *'),
+                      decoration: InputDecoration(labelText: l10n.durationMinsLabel),
                       validator: (v) {
                         final n = int.tryParse((v ?? '').trim());
                         if (n == null || n < 1 || n > 1440) return '1–1440';
@@ -690,7 +718,7 @@ class _WateringScheduleDialogState extends State<_WateringScheduleDialog> {
               TextFormField(
                 controller: _notesCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Crop Care Instructions / Notes'),
+                decoration: InputDecoration(labelText: l10n.irrigationNotesLabel),
               ),
             ],
           ),

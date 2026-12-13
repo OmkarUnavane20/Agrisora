@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -961,7 +958,7 @@ abstract class AppLocalizations {
   /// No description provided for @appThemeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose how AgroSmart looks on your device'**
+  /// **'Choose how Agrisora looks on your device'**
   String get appThemeSubtitle;
 
   /// No description provided for @themeLight.
@@ -1485,6 +1482,1320 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Gallery'**
   String get chooseFromGallery;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navMyCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'My Crops'**
+  String get navMyCrops;
+
+  /// No description provided for @navAiAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Assistant'**
+  String get navAiAssistant;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @drawerDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get drawerDashboard;
+
+  /// No description provided for @drawerCropRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Recommendation'**
+  String get drawerCropRecommendation;
+
+  /// No description provided for @drawerDiseaseDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Disease Detection'**
+  String get drawerDiseaseDetection;
+
+  /// No description provided for @drawerMyCropHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'My Crop History'**
+  String get drawerMyCropHistory;
+
+  /// No description provided for @drawerDiseaseHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Disease Scan History'**
+  String get drawerDiseaseHistory;
+
+  /// No description provided for @drawerWeatherInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Information'**
+  String get drawerWeatherInfo;
+
+  /// No description provided for @drawerFarmingCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming Calendar & Tasks'**
+  String get drawerFarmingCalendar;
+
+  /// No description provided for @drawerIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation Management'**
+  String get drawerIrrigation;
+
+  /// No description provided for @drawerExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Management'**
+  String get drawerExpenses;
+
+  /// No description provided for @drawerProfitCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit Calculator'**
+  String get drawerProfitCalculator;
+
+  /// No description provided for @drawerPricePrediction.
+  ///
+  /// In en, this message translates to:
+  /// **'Market Price Prediction'**
+  String get drawerPricePrediction;
+
+  /// No description provided for @drawerMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get drawerMarketplace;
+
+  /// No description provided for @drawerNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get drawerNotifications;
+
+  /// No description provided for @drawerLanguageSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Language Settings'**
+  String get drawerLanguageSettings;
+
+  /// No description provided for @drawerThemeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme Settings'**
+  String get drawerThemeSettings;
+
+  /// No description provided for @drawerHelpSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get drawerHelpSupport;
+
+  /// No description provided for @drawerAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About Agrisora'**
+  String get drawerAbout;
+
+  /// No description provided for @helpSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get helpSupportTitle;
+
+  /// No description provided for @helpSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Use Auto-Fill Weather on Crop Recommendation to fetch live temperature & humidity.\n2. For Disease Detection, select your plant first and capture one well-lit leaf photo.\n3. Ask AI Agri Mitra any question in English, Marathi, or Hindi.\n4. Configure your local Flask server IP under Settings if offline.\n5. Always consult your nearest Krishi Vigyan Kendra (KVK) before chemical sprays.'**
+  String get helpSupportBody;
+
+  /// No description provided for @closeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeLabel;
+
+  /// No description provided for @okLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okLabel;
+
+  /// No description provided for @confirmLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Logout'**
+  String get confirmLogoutTitle;
+
+  /// No description provided for @confirmLogoutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out?'**
+  String get confirmLogoutMessage;
+
+  /// No description provided for @cropCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get cropCategoryLabel;
+
+  /// No description provided for @suitableSeasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suitable Season'**
+  String get suitableSeasonLabel;
+
+  /// No description provided for @soilSuitabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Suitability'**
+  String get soilSuitabilityLabel;
+
+  /// No description provided for @waterLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Level'**
+  String get waterLevelLabel;
+
+  /// No description provided for @growingDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing Duration'**
+  String get growingDurationLabel;
+
+  /// No description provided for @expectedYieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Yield'**
+  String get expectedYieldLabel;
+
+  /// No description provided for @estimatedPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. Market Price'**
+  String get estimatedPriceLabel;
+
+  /// No description provided for @aiExplanationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Recommendation Insight'**
+  String get aiExplanationLabel;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get viewDetails;
+
+  /// No description provided for @cropOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Overview'**
+  String get cropOverview;
+
+  /// No description provided for @growingRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing Requirements'**
+  String get growingRequirements;
+
+  /// No description provided for @soilPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Preparation'**
+  String get soilPreparation;
+
+  /// No description provided for @sowingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sowing Information'**
+  String get sowingInfo;
+
+  /// No description provided for @waterManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Management'**
+  String get waterManagement;
+
+  /// No description provided for @fertilizerRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizer Recommendations'**
+  String get fertilizerRecommendations;
+
+  /// No description provided for @diseasesPrevention.
+  ///
+  /// In en, this message translates to:
+  /// **'Common Diseases & Prevention'**
+  String get diseasesPrevention;
+
+  /// No description provided for @harvestingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvesting Information'**
+  String get harvestingInfo;
+
+  /// No description provided for @cropSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop saved! View it in My Crops.'**
+  String get cropSavedMsg;
+
+  /// No description provided for @cropUpdatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop updated!'**
+  String get cropUpdatedMsg;
+
+  /// No description provided for @cropRemovedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop removed.'**
+  String get cropRemovedMsg;
+
+  /// No description provided for @enterCropAndArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter crop name and area.'**
+  String get enterCropAndArea;
+
+  /// No description provided for @validPositiveArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid positive area in acres.'**
+  String get validPositiveArea;
+
+  /// No description provided for @saveThisCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this crop'**
+  String get saveThisCrop;
+
+  /// No description provided for @soilPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil'**
+  String get soilPrefix;
+
+  /// No description provided for @plantedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Planted'**
+  String get plantedPrefix;
+
+  /// No description provided for @areaUnitAcres.
+  ///
+  /// In en, this message translates to:
+  /// **'acres'**
+  String get areaUnitAcres;
+
+  /// No description provided for @seasonKharif.
+  ///
+  /// In en, this message translates to:
+  /// **'Kharif'**
+  String get seasonKharif;
+
+  /// No description provided for @seasonRabi.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi'**
+  String get seasonRabi;
+
+  /// No description provided for @seasonZaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Zaid'**
+  String get seasonZaid;
+
+  /// No description provided for @seasonPerennial.
+  ///
+  /// In en, this message translates to:
+  /// **'Perennial'**
+  String get seasonPerennial;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActive;
+
+  /// No description provided for @statusPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get statusPlanned;
+
+  /// No description provided for @statusHarvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvested'**
+  String get statusHarvested;
+
+  /// No description provided for @dataEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates and agronomic guidance are for decision support.'**
+  String get dataEstimateNote;
+
+  /// No description provided for @selectPlantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Plant (Improves accuracy)'**
+  String get selectPlantLabel;
+
+  /// No description provided for @autoDetectPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure / Auto-detect'**
+  String get autoDetectPlant;
+
+  /// No description provided for @uploadScanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to analyze leaf image. Please try again.'**
+  String get uploadScanError;
+
+  /// No description provided for @imagePickError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not select image. Please try again.'**
+  String get imagePickError;
+
+  /// No description provided for @cropNameRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Name *'**
+  String get cropNameRequiredLabel;
+
+  /// No description provided for @dateRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date *'**
+  String get dateRequiredLabel;
+
+  /// No description provided for @timeRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time *'**
+  String get timeRequiredLabel;
+
+  /// No description provided for @everyDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Every (Days) *'**
+  String get everyDaysLabel;
+
+  /// No description provided for @durationMinsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (Mins) *'**
+  String get durationMinsLabel;
+
+  /// No description provided for @irrigationNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Care Instructions / Notes'**
+  String get irrigationNotesLabel;
+
+  /// No description provided for @scheduleSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering schedule saved!'**
+  String get scheduleSavedMsg;
+
+  /// No description provided for @scheduleUpdatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule updated!'**
+  String get scheduleUpdatedMsg;
+
+  /// No description provided for @scheduleDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule deleted.'**
+  String get scheduleDeletedMsg;
+
+  /// No description provided for @fillRequiredFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in all required fields.'**
+  String get fillRequiredFields;
+
+  /// No description provided for @everyDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days}d'**
+  String everyDaysShort(String days);
+
+  /// No description provided for @minsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{mins}m'**
+  String minsShort(String mins);
+
+  /// No description provided for @filterByCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by Crop Name (leave empty for all)'**
+  String get filterByCropHint;
+
+  /// No description provided for @expenseTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Title *'**
+  String get expenseTitleLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @cropOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Name (optional)'**
+  String get cropOptionalLabel;
+
+  /// No description provided for @amountInrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹ INR) *'**
+  String get amountInrLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @notesOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get notesOptionalLabel;
+
+  /// No description provided for @deleteExpenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Expense'**
+  String get deleteExpenseTitle;
+
+  /// No description provided for @deleteExpenseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String deleteExpenseConfirm(String title);
+
+  /// No description provided for @expenseAddedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense recorded!'**
+  String get expenseAddedMsg;
+
+  /// No description provided for @expenseUpdatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense updated!'**
+  String get expenseUpdatedMsg;
+
+  /// No description provided for @expenseDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted.'**
+  String get expenseDeletedMsg;
+
+  /// No description provided for @enterTitleAndAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter expense title and valid positive amount.'**
+  String get enterTitleAndAmount;
+
+  /// No description provided for @enterYieldAndPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid expected yield and selling price.'**
+  String get enterYieldAndPrice;
+
+  /// No description provided for @expectedYieldInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Yield (Quintals / Units) *'**
+  String get expectedYieldInputLabel;
+
+  /// No description provided for @expectedPriceInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Selling Price (₹ / Unit) *'**
+  String get expectedPriceInputLabel;
+
+  /// No description provided for @additionalCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Harvest / Transport Cost (₹)'**
+  String get additionalCostLabel;
+
+  /// No description provided for @catSeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeds'**
+  String get catSeeds;
+
+  /// No description provided for @catFertilizers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertilizers'**
+  String get catFertilizers;
+
+  /// No description provided for @catPesticides.
+  ///
+  /// In en, this message translates to:
+  /// **'Pesticides'**
+  String get catPesticides;
+
+  /// No description provided for @catIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation'**
+  String get catIrrigation;
+
+  /// No description provided for @catLabor.
+  ///
+  /// In en, this message translates to:
+  /// **'Labor'**
+  String get catLabor;
+
+  /// No description provided for @catEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get catEquipment;
+
+  /// No description provided for @catTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get catTransport;
+
+  /// No description provided for @catOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// No description provided for @allListingsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'All Listings'**
+  String get allListingsTab;
+
+  /// No description provided for @myListingsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My Listings'**
+  String get myListingsTab;
+
+  /// No description provided for @mineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get mineBadge;
+
+  /// No description provided for @deleteListingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Listing'**
+  String get deleteListingTitle;
+
+  /// No description provided for @deleteListingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\"?'**
+  String deleteListingConfirm(String title);
+
+  /// No description provided for @sellerPhoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller phone number not provided on profile.'**
+  String get sellerPhoneUnavailable;
+
+  /// No description provided for @productTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Title *'**
+  String get productTitleLabel;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity *'**
+  String get quantityLabel;
+
+  /// No description provided for @unitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit *'**
+  String get unitLabel;
+
+  /// No description provided for @pricePerUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per Unit (₹ INR) *'**
+  String get pricePerUnitLabel;
+
+  /// No description provided for @qualityDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality & Harvest Details'**
+  String get qualityDetailsLabel;
+
+  /// No description provided for @fillTitleQtyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter valid title, quantity, and price.'**
+  String get fillTitleQtyPrice;
+
+  /// No description provided for @catGrains.
+  ///
+  /// In en, this message translates to:
+  /// **'Grains'**
+  String get catGrains;
+
+  /// No description provided for @catVegetables.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get catVegetables;
+
+  /// No description provided for @catFruits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruits'**
+  String get catFruits;
+
+  /// No description provided for @catPulses.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulses'**
+  String get catPulses;
+
+  /// No description provided for @catOilseeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Oilseeds'**
+  String get catOilseeds;
+
+  /// No description provided for @catSpices.
+  ///
+  /// In en, this message translates to:
+  /// **'Spices'**
+  String get catSpices;
+
+  /// No description provided for @catCottonFiber.
+  ///
+  /// In en, this message translates to:
+  /// **'Cotton & Fiber'**
+  String get catCottonFiber;
+
+  /// No description provided for @catSeedsSaplings.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeds & Saplings'**
+  String get catSeedsSaplings;
+
+  /// No description provided for @publishedMarketplaceMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Produce listed on Marketplace!'**
+  String get publishedMarketplaceMsg;
+
+  /// No description provided for @listingUpdatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing updated!'**
+  String get listingUpdatedMsg;
+
+  /// No description provided for @listingRemovedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing removed.'**
+  String get listingRemovedMsg;
+
+  /// No description provided for @allStates.
+  ///
+  /// In en, this message translates to:
+  /// **'All States'**
+  String get allStates;
+
+  /// No description provided for @clearConversationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Conversation'**
+  String get clearConversationTitle;
+
+  /// No description provided for @clearConversationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your saved chat history?'**
+  String get clearConversationConfirm;
+
+  /// No description provided for @chatClearedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation history cleared.'**
+  String get chatClearedMsg;
+
+  /// No description provided for @historyLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load history.'**
+  String get historyLoadError;
+
+  /// No description provided for @emulatorChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Android Emulator (10.0.2.2)'**
+  String get emulatorChip;
+
+  /// No description provided for @localhostChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Localhost (127.0.0.1)'**
+  String get localhostChip;
+
+  /// No description provided for @aboutVersionFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Version 1.0.0 (Production Ready)\nBuilt with Flutter (Dart) & Python Flask'**
+  String get aboutVersionFooter;
+
+  /// No description provided for @refreshLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refreshLabel;
+
+  /// No description provided for @mobileRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number *'**
+  String get mobileRequiredLabel;
+
+  /// No description provided for @villageTalukaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Village / Taluka'**
+  String get villageTalukaLabel;
+
+  /// No description provided for @districtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get districtLabel;
+
+  /// No description provided for @stateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get stateLabel;
+
+  /// No description provided for @profileUpdatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated!'**
+  String get profileUpdatedMsg;
+
+  /// No description provided for @profilePhotoUpdatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated!'**
+  String get profilePhotoUpdatedMsg;
+
+  /// No description provided for @refreshFailedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh failed: {reason}'**
+  String refreshFailedPrefix(String reason);
+
+  /// No description provided for @allNotificationsReadMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications marked as read.'**
+  String get allNotificationsReadMsg;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'An Intelligent Agriculture Assistant'**
+  String get appTagline;
+
+  /// No description provided for @selectLanguagePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Your Preferred Language'**
+  String get selectLanguagePrompt;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @welcomeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-Based Crop Disease Prediction & Smart Farming Assistant'**
+  String get welcomeTagline;
+
+  /// No description provided for @farmerPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Portal'**
+  String get farmerPortal;
+
+  /// No description provided for @adminPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Portal'**
+  String get adminPortal;
+
+  /// No description provided for @farmerSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Sign In'**
+  String get farmerSignIn;
+
+  /// No description provided for @farmerLoginHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back, Farmer!'**
+  String get farmerLoginHeading;
+
+  /// No description provided for @farmerLoginDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your email to access your crop advisory dashboard'**
+  String get farmerLoginDesc;
+
+  /// No description provided for @emailPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. farmer@example.com'**
+  String get emailPlaceholder;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotPassword;
+
+  /// No description provided for @signInAsFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In as Farmer'**
+  String get signInAsFarmer;
+
+  /// No description provided for @dontHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get dontHaveAccount;
+
+  /// No description provided for @farmerRegistrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Registration'**
+  String get farmerRegistrationTitle;
+
+  /// No description provided for @createFarmerAccountHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Your Farmer Account'**
+  String get createFarmerAccountHeading;
+
+  /// No description provided for @farmerRegisterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Register with your details to access personalized AI farming assistance'**
+  String get farmerRegisterDesc;
+
+  /// No description provided for @fullNameRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name *'**
+  String get fullNameRequiredLabel;
+
+  /// No description provided for @namePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ramesh Patil'**
+  String get namePlaceholder;
+
+  /// No description provided for @emailRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address *'**
+  String get emailRequiredLabel;
+
+  /// No description provided for @villagePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Niphad'**
+  String get villagePlaceholder;
+
+  /// No description provided for @districtPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Nashik'**
+  String get districtPlaceholder;
+
+  /// No description provided for @completeRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Farmer Registration'**
+  String get completeRegistration;
+
+  /// No description provided for @alreadyRegisteredPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered?'**
+  String get alreadyRegisteredPrompt;
+
+  /// No description provided for @farmerLoginLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Login'**
+  String get farmerLoginLink;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @forgotPasswordHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Your Password?'**
+  String get forgotPasswordHeading;
+
+  /// No description provided for @forgotPasswordDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your registered email address and we will send you a secure link to reset your password.'**
+  String get forgotPasswordDesc;
+
+  /// No description provided for @emailSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Sent'**
+  String get emailSentTitle;
+
+  /// No description provided for @emailSentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists with {email}, you will receive an email shortly with reset instructions.'**
+  String emailSentDesc(String email);
+
+  /// No description provided for @registeredEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Email Address'**
+  String get registeredEmailLabel;
+
+  /// No description provided for @sendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get sendResetLink;
+
+  /// No description provided for @returnToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Sign In'**
+  String get returnToSignIn;
+
+  /// No description provided for @administratorAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator Access'**
+  String get administratorAccess;
+
+  /// No description provided for @adminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized agricultural department and administration personnel only'**
+  String get adminSubtitle;
+
+  /// No description provided for @adminNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Public registration is disabled for administrators. Credentials must be provisioned via the secure backend console.'**
+  String get adminNotice;
+
+  /// No description provided for @adminEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator Email'**
+  String get adminEmailLabel;
+
+  /// No description provided for @verifyAccessAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Access Admin Dashboard'**
+  String get verifyAccessAdmin;
+
+  /// No description provided for @accountDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Deactivated'**
+  String get accountDeactivated;
+
+  /// No description provided for @accountDeactivatedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Agrisora account has been disabled or suspended by the administrator. Please contact your local agricultural center or system administrator for assistance.'**
+  String get accountDeactivatedDesc;
+
+  /// No description provided for @backToLoginPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login Portal'**
+  String get backToLoginPortal;
+
+  /// No description provided for @adminDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Dashboard'**
+  String get adminDashboardTitle;
+
+  /// No description provided for @refreshData.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Data'**
+  String get refreshData;
+
+  /// No description provided for @adminConfirmLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out from the Admin Portal?'**
+  String get adminConfirmLogout;
+
+  /// No description provided for @totalFarmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Farmers'**
+  String get totalFarmers;
+
+  /// No description provided for @activeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeLabel;
+
+  /// No description provided for @disabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get disabledLabel;
+
+  /// No description provided for @searchFarmersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by farmer name, email, mobile...'**
+  String get searchFarmersHint;
+
+  /// No description provided for @registeredFarmersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Farmers ({count})'**
+  String registeredFarmersCount(int count);
+
+  /// No description provided for @noFarmersMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No farmers match your search.'**
+  String get noFarmersMatch;
+
+  /// No description provided for @farmerEnabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Account enabled.'**
+  String get farmerEnabledMsg;
+
+  /// No description provided for @farmerDisabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Account disabled.'**
+  String get farmerDisabledMsg;
+
+  /// No description provided for @confirmDisableAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable account for {name}?'**
+  String confirmDisableAccount(String name);
+
+  /// No description provided for @confirmEnableAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable account for {name}?'**
+  String confirmEnableAccount(String name);
+
+  /// No description provided for @refreshLocationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Location'**
+  String get refreshLocationButton;
+
+  /// No description provided for @detectedLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected GPS Location'**
+  String get detectedLocationLabel;
+
+  /// No description provided for @lastUpdatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdatedLabel;
+
+  /// No description provided for @rainfallLabelShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainfall'**
+  String get rainfallLabelShort;
+
+  /// No description provided for @windLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind'**
+  String get windLabel;
+
+  /// No description provided for @sunriseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get sunriseLabel;
+
+  /// No description provided for @sunsetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get sunsetLabel;
+
+  /// No description provided for @uvIndexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'UV Index'**
+  String get uvIndexLabel;
+
+  /// No description provided for @hourlyForecast24h.
+  ///
+  /// In en, this message translates to:
+  /// **'24-Hour Hourly Forecast'**
+  String get hourlyForecast24h;
+
+  /// No description provided for @sevenDayForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'7-Day Local Forecast'**
+  String get sevenDayForecast;
+
+  /// No description provided for @agriWeatherIntelligence.
+  ///
+  /// In en, this message translates to:
+  /// **'Agriculture Weather Intelligence'**
+  String get agriWeatherIntelligence;
+
+  /// No description provided for @forecastVsAdvisoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecasts use your GPS coordinates; advisories below are agronomic decision support.'**
+  String get forecastVsAdvisoryNote;
+
+  /// No description provided for @weatherWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Alerts & Warnings'**
+  String get weatherWarningsTitle;
+
+  /// No description provided for @gpsDisabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS location services are turned off. Enable GPS to get local village weather.'**
+  String get gpsDisabledMsg;
+
+  /// No description provided for @permissionDeniedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is required for hyperlocal weather at your coordinates.'**
+  String get permissionDeniedMsg;
+
+  /// No description provided for @permissionDeniedForeverMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is permanently denied. Open App Settings to allow access.'**
+  String get permissionDeniedForeverMsg;
+
+  /// No description provided for @locationTimeoutMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to get GPS coordinates right now. Step outdoors and tap Refresh Location.'**
+  String get locationTimeoutMsg;
+
+  /// No description provided for @enableGpsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable GPS'**
+  String get enableGpsButton;
+
+  /// No description provided for @openSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettingsButton;
+
+  /// No description provided for @grantPermissionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Location'**
+  String get grantPermissionButton;
+
+  /// No description provided for @villageLocalityPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Locality'**
+  String get villageLocalityPrefix;
+
+  /// No description provided for @talukaPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Taluka'**
+  String get talukaPrefix;
+
+  /// No description provided for @districtPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get districtPrefix;
+
+  /// No description provided for @weatherUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check internet connection or weather service and retry.'**
+  String get weatherUnavailableHint;
 }
 
 class _AppLocalizationsDelegate

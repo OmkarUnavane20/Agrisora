@@ -19,7 +19,9 @@ import 'settings_screen.dart';
 import 'weather_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const HomeScreen({super.key, this.onOpenDrawer});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -43,7 +45,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     final loc = Provider.of<LocaleProvider>(context, listen: false).languageCode;
     _lastLang = loc;
-    final weatherFuture = Provider.of<WeatherProvider>(context, listen: false).fetchWeather(lang: loc);
+    final weatherFuture = Provider.of<WeatherProvider>(context, listen: false)
+        .fetchWeather(lang: loc, requestGps: true);
     final summaryFuture = _loadQuickCounts();
     await Future.wait([weatherFuture, summaryFuture]);
   }
@@ -95,17 +98,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.person_outline, size: 26),
-          tooltip: l10n.profileTitle,
-          onPressed: () async {
-            await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
-            );
-            _loadQuickCounts();
-          },
-        ),
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu, size: 26),
+                onPressed: widget.onOpenDrawer,
+              )
+            : IconButton(
+                icon: const Icon(Icons.person_outline, size: 26),
+                tooltip: l10n.profileTitle,
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                  );
+                  _loadQuickCounts();
+                },
+              ),
         title: Text(
           l10n.appTitle,
           overflow: TextOverflow.ellipsis,
@@ -137,13 +145,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade600,
+                      color: AppTheme.isDark(context) ? colors.errorText : Colors.red.shade600,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       _unreadNotifications > 9 ? '9+' : '$_unreadNotifications',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppTheme.isDark(context) ? const Color(0xFF0F172A) : Colors.white,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -264,7 +272,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.cropRecommendation,
                     icon: Icons.grass,
-                    color: const Color(0xFF2E7D32),
+                    color: AppTheme.isDark(context)
+                        ? colors.primary
+                        : const Color(0xFF2E7D32),
                     onTap: () async {
                       await Navigator.push(
                         context,
@@ -276,7 +286,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.diseaseDetection,
                     icon: Icons.camera_alt,
-                    color: const Color(0xFFC62828),
+                    color: AppTheme.isDark(context)
+                        ? colors.errorText
+                        : const Color(0xFFC62828),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const DiseaseScreen()),
@@ -285,7 +297,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.aiChatbot,
                     icon: Icons.chat,
-                    color: const Color(0xFF6A1B9A),
+                    color: AppTheme.isDark(context)
+                        ? colors.secondary
+                        : const Color(0xFF6A1B9A),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const ChatbotScreen()),
@@ -294,7 +308,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.irrigationAssistance,
                     icon: Icons.water_drop,
-                    color: const Color(0xFF0277BD),
+                    color: AppTheme.isDark(context)
+                        ? colors.info
+                        : const Color(0xFF0277BD),
                     onTap: () async {
                       await Navigator.push(
                         context,
@@ -306,7 +322,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.weatherForecast,
                     icon: Icons.wb_sunny,
-                    color: const Color(0xFFF9A825),
+                    color: AppTheme.isDark(context)
+                        ? colors.warningText
+                        : const Color(0xFFF9A825),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const WeatherScreen()),
@@ -315,7 +333,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.pricePrediction,
                     icon: Icons.trending_up,
-                    color: const Color(0xFFE65100),
+                    color: AppTheme.isDark(context)
+                        ? const Color(0xFFFB923C)
+                        : const Color(0xFFE65100),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const PriceScreen()),
@@ -324,7 +344,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.expensesProfit,
                     icon: Icons.account_balance_wallet,
-                    color: const Color(0xFF00695C),
+                    color: AppTheme.isDark(context)
+                        ? colors.softEmerald
+                        : const Color(0xFF00695C),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const ExpensesScreen()),
@@ -333,7 +355,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildModuleCard(
                     title: l10n.farmerMarketplace,
                     icon: Icons.storefront,
-                    color: const Color(0xFF4E342E),
+                    color: AppTheme.isDark(context)
+                        ? colors.lightAccent
+                        : const Color(0xFF4E342E),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const MarketplaceScreen()),
@@ -377,64 +401,93 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final data = wp.weatherData;
     if (data == null) {
+      String detail;
+      if (wp.locationIssue == WeatherLocationIssue.gpsDisabled) {
+        detail = l10n.gpsDisabledMsg;
+      } else if (wp.locationIssue == WeatherLocationIssue.permissionDenied) {
+        detail = l10n.permissionDeniedMsg;
+      } else if (wp.locationIssue == WeatherLocationIssue.permissionDeniedForever) {
+        detail = l10n.permissionDeniedForeverMsg;
+      } else if (wp.locationIssue == WeatherLocationIssue.locationTimeout) {
+        detail = l10n.locationTimeoutMsg;
+      } else {
+        detail = wp.errorMessage ?? l10n.weatherUnavailableHint;
+      }
       return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            children: [
-              Icon(Icons.cloud_off_outlined, color: colors.errorText, size: 32),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.weatherUnavailable,
-                      style: TextStyle(fontWeight: FontWeight.bold, color: colors.primaryText),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      wp.errorMessage ?? 'Check backend connection and retry.',
-                      style: TextStyle(fontSize: 12, color: colors.secondaryText),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeatherScreen())),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              children: [
+                Icon(
+                  wp.hasLocationIssue ? Icons.location_off_outlined : Icons.cloud_off_outlined,
+                  color: wp.hasLocationIssue ? colors.warningText : colors.errorText,
+                  size: 32,
                 ),
-              ),
-              TextButton(
-                onPressed: _refreshDashboard,
-                child: Text(l10n.retry),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        wp.hasLocationIssue ? l10n.detectedLocationLabel : l10n.weatherUnavailable,
+                        style: TextStyle(fontWeight: FontWeight.bold, color: colors.primaryText),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        detail,
+                        style: TextStyle(fontSize: 12, color: colors.secondaryText),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: _refreshDashboard,
+                  child: Text(l10n.retry),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
+    final locationMap = data['location'] is Map ? data['location'] as Map : const {};
     final temp = "${data['temp']}°C";
-    final condition = data['condition'] ?? "Clear";
+    final condition = data['condition'] ?? "";
     final humidity = "${data['humidity']}%";
-    final city = data['city'] ?? "Local Field";
+    final city = (locationMap['display_name']?.toString().trim().isNotEmpty ?? false)
+        ? locationMap['display_name']
+        : (data['city'] ?? '');
     final rainInfo = data['rain_forecast_24h'];
     final bool rainExpected = rainInfo != null && rainInfo['expected'] == true;
 
+    final isDark = AppTheme.isDark(context);
     return InkWell(
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeatherScreen())),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF2E7D32), Color(0xFF43A047)],
+          gradient: LinearGradient(
+            colors: isDark
+                ? const [Color(0xFF1E293B), Color(0xFF263B50)]
+                : const [Color(0xFF2E7D32), Color(0xFF43A047)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
+          border: isDark ? Border.all(color: colors.border, width: 1) : null,
           boxShadow: [
             BoxShadow(
-              color: Colors.green.withValues(alpha: 0.28),
-              blurRadius: 8,
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.28)
+                  : Colors.green.withValues(alpha: 0.28),
+              blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
@@ -450,8 +503,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         city.toString(),
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: isDark ? colors.secondaryText : Colors.white70,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -468,10 +521,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       Text(
                         condition.toString(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: isDark ? colors.secondary : Colors.white,
                           fontSize: 16,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -480,23 +533,32 @@ class _HomeScreenState extends State<HomeScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Icon(Icons.cloud_queue, size: 48, color: Colors.white),
+                    Icon(
+                      Icons.cloud_queue,
+                      size: 48,
+                      color: isDark ? colors.info : Colors.white,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       "${l10n.humidity}: $humidity",
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: TextStyle(
+                        color: isDark ? colors.mutedText : Colors.white70,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
-            const Divider(color: Colors.white24, height: 20),
+            Divider(color: isDark ? colors.divider : Colors.white24, height: 20),
             Row(
               children: [
                 Icon(
                   rainExpected ? Icons.umbrella : Icons.wb_sunny_outlined,
                   size: 18,
-                  color: rainExpected ? Colors.lightBlueAccent : Colors.amberAccent,
+                  color: rainExpected
+                      ? (isDark ? colors.info : Colors.lightBlueAccent)
+                      : (isDark ? colors.warningText : Colors.amberAccent),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -509,7 +571,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.white70),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 14,
+                  color: isDark ? colors.secondary : Colors.white70,
+                ),
               ],
             ),
           ],

@@ -67,6 +67,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Future<void> _markAllRead() async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       await ApiClient.post('/api/notifications/read-all', {});
       if (!mounted) return;
@@ -76,7 +77,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         }
         _unreadCount = 0;
       });
-      NotificationHelper.show(context, 'All notifications marked as read.');
+      NotificationHelper.show(context, l10n.allNotificationsReadMsg);
     } catch (e) {
       if (!mounted) return;
       NotificationHelper.show(context, e.toString(), isError: true);

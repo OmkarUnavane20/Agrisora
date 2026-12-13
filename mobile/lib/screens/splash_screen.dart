@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants.dart';
 import '../core/theme.dart';
+import '../l10n/app_localizations.dart';
 import '../navigation/auth_router.dart';
 import '../providers/locale_provider.dart';
 
@@ -55,12 +56,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     if (_checkingSaved) {
       return Scaffold(
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        body: const Center(
-          child: CircularProgressIndicator(color: Colors.white),
+        backgroundColor: isDark ? colors.background : Theme.of(context).appBarTheme.backgroundColor,
+        body: Center(
+          child: CircularProgressIndicator(color: isDark ? colors.primary : Colors.white),
         ),
       );
     }
@@ -75,13 +77,25 @@ class _SplashScreenState extends State<SplashScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Image.asset(
-                  'assets/app_logo.png',
-                  width: 110,
-                  height: 110,
-                  fit: BoxFit.contain,
+              Center(
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isDark ? colors.border : colors.secondary.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/app_logo.png',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -89,17 +103,18 @@ class _SplashScreenState extends State<SplashScreen> {
                 'Agrisora',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 30,
+                  fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  color: colors.primary,
+                  color: isDark ? colors.primaryText : colors.primary,
+                  letterSpacing: 0.5,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'An Intelligent Agriculture Assistant',
+                AppLocalizations.of(context)?.appTagline ?? 'An Intelligent Agriculture Assistant',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 15,
                   color: colors.secondaryText,
                   fontWeight: FontWeight.w500,
                 ),
@@ -138,13 +153,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Widget _buildLanguageButton({required String title, required String subtitle, required String code}) {
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: colors.surface,
         foregroundColor: colors.primary,
         minimumSize: const Size.fromHeight(60),
-        elevation: 2,
-        side: BorderSide(color: colors.primary, width: 2),
+        elevation: isDark ? 0 : 2,
+        side: BorderSide(color: isDark ? colors.border : colors.primary, width: isDark ? 1.2 : 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       onPressed: () => _selectLanguage(code),
@@ -157,15 +173,19 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               Text(
                 title,
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: colors.primary),
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? colors.primaryText : colors.primary,
+                ),
               ),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 13, color: colors.secondaryText),
+                style: TextStyle(fontSize: 13, color: isDark ? colors.mutedText : colors.secondaryText),
               ),
             ],
           ),
-          Icon(Icons.arrow_forward_ios, size: 18, color: colors.primary),
+          Icon(Icons.arrow_forward_ios, size: 18, color: isDark ? colors.secondary : colors.primary),
         ],
       ),
     );

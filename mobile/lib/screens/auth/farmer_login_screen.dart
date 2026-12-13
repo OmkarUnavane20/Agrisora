@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/notification_helper.dart';
 import 'farmer_register_screen.dart';
@@ -47,28 +48,32 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
     } else if (auth.isAccountDisabled) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
-      final error = auth.errorMessage ?? 'Invalid email address or password.';
+      final error = auth.errorMessage ?? AppLocalizations.of(context)!.invalidCredentials;
       NotificationHelper.show(context, error, isError: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
+    final iconAccent = isDark ? colors.secondary : colors.primary;
 
     return Scaffold(
       appBar: AppBar(
-  title: const Text(
-    'Farmer Sign In',
-    style: TextStyle(
-      fontWeight: FontWeight.bold,
-      color: Colors.black,
-    ),
-  ),
-  backgroundColor: Colors.transparent,
-  foregroundColor: Colors.black,
-  elevation: 0,
-),
+        title: Text(
+          l10n.farmerSignIn,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: colors.primaryText,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        shape: const Border(),
+        foregroundColor: colors.primaryText,
+        elevation: 0,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -86,16 +91,18 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                         alignment: Alignment.center,
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: colors.softGreen,
+                          color: isDark ? colors.elevatedCard : colors.softGreen,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: colors.secondary.withValues(alpha: 0.35),
-                            width: 1,
+                            color: colors.secondary.withValues(alpha: 0.4),
+                            width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 10,
+                              color: isDark
+                                  ? Colors.black.withValues(alpha: 0.28)
+                                  : Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
                           ],
@@ -104,7 +111,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                           child: Container(
                             width: 105,
                             height: 105,
-                            color: colors.surface,
+                            color: Colors.white,
                             alignment: Alignment.center,
                             child: Image.asset(
                               'assets/app_logo.png',
@@ -115,7 +122,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Text(
                         'Agrisora',
                         style: TextStyle(
@@ -129,7 +136,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Welcome Back, Farmer!',
+                  l10n.farmerLoginHeading,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 24,
@@ -139,9 +146,12 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Sign in with your email to access your crop advisory dashboard',
+                  l10n.farmerLoginDesc,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: colors.secondaryText),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark ? colors.mutedText : colors.secondaryText,
+                  ),
                 ),
                 const SizedBox(height: 28),
 
@@ -152,9 +162,9 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   decoration: InputDecoration(
-                    labelText: 'Email Address',
-                    hintText: 'e.g. farmer@example.com',
-                    prefixIcon: Icon(Icons.email_outlined, color: colors.primary),
+                    labelText: l10n.emailLabel,
+                    hintText: l10n.emailPlaceholder,
+                    prefixIcon: Icon(Icons.email_outlined, color: iconAccent),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -163,10 +173,10 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email address.';
+                      return l10n.requiredField;
                     }
                     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())) {
-                      return 'Please enter a valid email format.';
+                      return l10n.invalidEmail;
                     }
                     return null;
                   },
@@ -180,12 +190,12 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _isLoading ? null : _handleLogin(),
                   decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock_outline, color: colors.primary),
+                    labelText: l10n.passwordLabel,
+                    prefixIcon: Icon(Icons.lock_outline, color: iconAccent),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        color: colors.secondaryText,
+                        color: colors.mutedText,
                       ),
                       onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                     ),
@@ -197,10 +207,10 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your password.';
+                      return l10n.requiredField;
                     }
                     if (value.length < 6) {
-                      return 'Password must be at least 6 characters.';
+                      return l10n.passwordRules;
                     }
                     return null;
                   },
@@ -220,9 +230,9 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                       );
                     },
                     child: Text(
-                      'Forgot Password?',
+                      l10n.forgotPassword,
                       style: TextStyle(
-                        color: colors.primary,
+                        color: isDark ? colors.secondary : colors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -242,18 +252,19 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
-                          'Sign In as Farmer',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      : Text(
+                          l10n.signInAsFarmer,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                 ),
                 const SizedBox(height: 20),
 
                 // Register Navigation Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text("Don't have a farmer account?", style: TextStyle(color: colors.secondaryText)),
+                    Text(l10n.dontHaveAccount, style: TextStyle(color: colors.secondaryText)),
                     TextButton(
                       onPressed: () {
                         Navigator.pushReplacement(
@@ -262,7 +273,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
                         );
                       },
                       child: Text(
-                        'Register Now',
+                        l10n.registerNow,
                         style: TextStyle(
                           color: colors.primary,
                           fontWeight: FontWeight.bold,

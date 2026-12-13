@@ -13,7 +13,9 @@ import 'notifications_screen.dart';
 import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final VoidCallback? onOpenDrawer;
+
+  const ProfileScreen({super.key, this.onOpenDrawer});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -85,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Provider.of<AuthProvider>(context, listen: false)
           .uploadProfilePhoto(File(picked.path));
       if (!mounted) return;
-      NotificationHelper.show(context, 'Profile photo updated.');
+      NotificationHelper.show(context, l10n.profilePhotoUpdatedMsg);
     } catch (e) {
       if (!mounted) return;
       NotificationHelper.show(context, e.toString(), isError: true);
@@ -101,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (updated == true && mounted) {
-      NotificationHelper.show(context, 'Profile updated successfully.');
+      NotificationHelper.show(context, AppLocalizations.of(context)!.profileUpdatedMsg);
     }
   }
 
@@ -115,6 +117,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
         title: Text(l10n.profileTitle),
         actions: [
           if (user != null)
@@ -125,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: l10n.refreshLabel,
             onPressed: _refreshProfile,
           ),
         ],
@@ -389,8 +397,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: const Icon(Icons.logout),
                     label: Text(l10n.logout),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red.shade700,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppTheme.isDark(context) ? colors.errorText : Colors.red.shade700,
+                      foregroundColor: AppTheme.isDark(context) ? const Color(0xFF0F172A) : Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -406,6 +414,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _confirmLogout() async {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = AppTheme.isDark(context);
+    final colors = AppTheme.colors(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -418,8 +428,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700),
-            child: Text(l10n.logout, style: const TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isDark ? colors.errorText : Colors.red.shade700,
+              foregroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+            ),
+            child: Text(l10n.logout),
           ),
         ],
       ),
@@ -553,10 +566,10 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
               TextFormField(
                 controller: _nameCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Full Name *'),
+                decoration: InputDecoration(labelText: l10n.fullNameRequiredLabel),
                 validator: (v) {
                   if (v == null || v.trim().length < 2) {
-                    return 'Name must be at least 2 characters.';
+                    return l10n.requiredField;
                   }
                   return null;
                 },
@@ -565,11 +578,11 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
               TextFormField(
                 controller: _mobileCtrl,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Mobile Number *'),
+                decoration: InputDecoration(labelText: l10n.mobileRequiredLabel),
                 validator: (v) {
                   final cleaned = (v ?? '').replaceAll(RegExp(r'[\s\-]'), '').trim();
                   if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
-                    return 'Enter a valid 10 to 15 digit mobile number.';
+                    return l10n.mobileInvalid;
                   }
                   return null;
                 },
@@ -578,19 +591,19 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
               TextFormField(
                 controller: _villageCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Village / Taluka'),
+                decoration: InputDecoration(labelText: l10n.villageTalukaLabel),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _districtCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'District'),
+                decoration: InputDecoration(labelText: l10n.districtLabel),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _stateCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'State'),
+                decoration: InputDecoration(labelText: l10n.stateLabel),
               ),
             ],
           ),

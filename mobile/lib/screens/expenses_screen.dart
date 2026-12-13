@@ -7,10 +7,37 @@ import '../utils/notification_helper.dart';
 import '../widgets/error_view.dart';
 
 class ExpensesScreen extends StatefulWidget {
-  const ExpensesScreen({super.key});
+  final int initialTab;
+
+  const ExpensesScreen({super.key, this.initialTab = 0});
 
   @override
   State<ExpensesScreen> createState() => _ExpensesScreenState();
+}
+
+String _localizeExpenseCategory(AppLocalizations l10n, String cat) {
+  switch (cat) {
+    case 'All':
+      return l10n.allFilter;
+    case 'Seeds':
+      return l10n.catSeeds;
+    case 'Fertilizers':
+      return l10n.catFertilizers;
+    case 'Pesticides':
+      return l10n.catPesticides;
+    case 'Irrigation':
+      return l10n.catIrrigation;
+    case 'Labor':
+      return l10n.catLabor;
+    case 'Equipment':
+      return l10n.catEquipment;
+    case 'Transport':
+      return l10n.catTransport;
+    case 'Other':
+      return l10n.catOther;
+    default:
+      return cat;
+  }
 }
 
 class _ExpensesScreenState extends State<ExpensesScreen>
@@ -51,7 +78,11 @@ class _ExpensesScreenState extends State<ExpensesScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 1),
+    );
     _loadExpenses();
   }
 
@@ -103,26 +134,39 @@ class _ExpensesScreenState extends State<ExpensesScreen>
     );
 
     if (saved == true && mounted) {
+      final l10n = AppLocalizations.of(context)!;
       NotificationHelper.show(
         context,
-        existing == null ? 'Expense added.' : 'Expense updated.',
+        existing == null ? l10n.expenseAddedMsg : l10n.expenseUpdatedMsg,
       );
       _loadExpenses();
     }
   }
 
   Future<void> _deleteExpense(Map<String, dynamic> item) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Expense'),
-        content: Text('Delete "${item['title']}" (${_inrFormat.format(item['amount_inr'] ?? 0)})?'),
+        title: Text(l10n.deleteExpenseTitle),
+        content: Text(
+          l10n.deleteExpenseConfirm(
+            '${item['title']} (${_inrFormat.format(item['amount_inr'] ?? 0)})',
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.isDark(context)
+                  ? AppTheme.colors(context).errorText
+                  : Colors.red.shade700,
+              foregroundColor: AppTheme.isDark(context)
+                  ? const Color(0xFF0F172A)
+                  : Colors.white,
+            ),
+            child: Text(l10n.deleteLabel),
           ),
         ],
       ),
@@ -131,7 +175,7 @@ class _ExpensesScreenState extends State<ExpensesScreen>
     try {
       await ApiClient.delete('/api/expenses/${item['id']}');
       if (!mounted) return;
-      NotificationHelper.show(context, 'Expense deleted.');
+      NotificationHelper.show(context, l10n.expenseDeletedMsg);
       _loadExpenses();
     } catch (e) {
       if (!mounted) return;
@@ -165,14 +209,15 @@ class _ExpensesScreenState extends State<ExpensesScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.expensesProfit),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
+          labelColor: isDark ? colors.primary : Colors.white,
+          unselectedLabelColor: isDark ? colors.mutedText : Colors.white70,
+          indicatorColor: isDark ? colors.primary : Colors.white,
           tabs: [
             Tab(icon: const Icon(Icons.receipt_long), text: l10n.expensesTab),
             Tab(icon: const Icon(Icons.calculate_outlined), text: l10n.profitLossTab),
@@ -251,7 +296,7 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(cat),
+                    label: Text(_localizeExpenseCategory(l10n, cat)),
                     selected: selected,
                     onSelected: (_) {
                       setState(() => _selectedCategoryFilter = cat);
@@ -300,7 +345,7 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                   ),
                   subtitle: Text(
                     [
-                      item['category']?.toString() ?? '',
+                      _localizeExpenseCategory(l10n, item['category']?.toString() ?? ''),
                       if (crop.isNotEmpty) crop,
                       item['expense_date']?.toString() ?? '',
                     ].join(' • '),
@@ -374,8 +419,8 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                     TextFormField(
                       controller: _calcCropController,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Filter by Crop Name (leave empty for all)',
+                      decoration: InputDecoration(
+                        labelText: l10n.filterByCropHint,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -383,13 +428,13 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                       controller: _yieldController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Expected Yield (Quintals / Units) *',
+                      decoration: InputDecoration(
+                        labelText: l10n.expectedYieldInputLabel,
                       ),
                       validator: (v) {
                         final val = double.tryParse((v ?? '').trim());
                         if (val == null || val <= 0) {
-                          return 'Enter expected yield > 0.';
+                          return l10n.enterYieldAndPrice;
                         }
                         return null;
                       },
@@ -399,14 +444,14 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                       controller: _priceController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Expected Selling Price (₹ / Unit) *',
+                      decoration: InputDecoration(
+                        labelText: l10n.expectedPriceInputLabel,
                         prefixText: '₹ ',
                       ),
                       validator: (v) {
                         final val = double.tryParse((v ?? '').trim());
                         if (val == null || val <= 0) {
-                          return 'Enter selling price > 0.';
+                          return l10n.enterYieldAndPrice;
                         }
                         return null;
                       },
@@ -416,14 +461,14 @@ class _ExpensesScreenState extends State<ExpensesScreen>
                       controller: _extraCostController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       textInputAction: TextInputAction.done,
-                      decoration: const InputDecoration(
-                        labelText: 'Additional Harvest / Transport Cost (₹)',
+                      decoration: InputDecoration(
+                        labelText: l10n.additionalCostLabel,
                         prefixText: '₹ ',
                       ),
                       validator: (v) {
                         final val = double.tryParse((v ?? '').trim());
                         if (val == null || val < 0) {
-                          return 'Enter 0 or a positive number.';
+                          return l10n.requiredField;
                         }
                         return null;
                       },
@@ -639,10 +684,10 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               TextFormField(
                 controller: _titleCtrl,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Expense Title *'),
+                decoration: InputDecoration(labelText: l10n.expenseTitleLabel),
                 validator: (v) {
                   if (v == null || v.trim().length < 2) {
-                    return 'Enter at least 2 characters.';
+                    return l10n.requiredField;
                   }
                   return null;
                 },
@@ -650,9 +695,15 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _category,
-                decoration: const InputDecoration(labelText: 'Category'),
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.categoryLabel),
                 items: widget.categories
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c,
+                        child: Text(_localizeExpenseCategory(l10n, c), overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _category = v);
@@ -662,21 +713,21 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               TextFormField(
                 controller: _cropCtrl,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Crop Name (optional)'),
+                decoration: InputDecoration(labelText: l10n.cropOptionalLabel),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _amountCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Amount (₹ INR) *',
+                decoration: InputDecoration(
+                  labelText: l10n.amountInrLabel,
                   prefixText: '₹ ',
                 ),
                 validator: (v) {
                   final val = double.tryParse((v ?? '').trim());
                   if (val == null || val <= 0) {
-                    return 'Enter a valid amount > 0.';
+                    return l10n.enterTitleAndAmount;
                   }
                   return null;
                 },
@@ -685,9 +736,9 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               TextFormField(
                 controller: _dateCtrl,
                 readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'Date',
-                  suffixIcon: Icon(Icons.calendar_today_outlined),
+                decoration: InputDecoration(
+                  labelText: l10n.dateLabel,
+                  suffixIcon: const Icon(Icons.calendar_today_outlined),
                 ),
                 onTap: () async {
                   final initial = DateTime.tryParse(_dateCtrl.text) ?? DateTime.now();
@@ -706,7 +757,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               TextFormField(
                 controller: _notesCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                decoration: InputDecoration(labelText: l10n.notesOptionalLabel),
               ),
             ],
           ),

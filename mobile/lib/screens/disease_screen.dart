@@ -11,7 +11,9 @@ import '../widgets/disclaimer_banner.dart';
 import '../widgets/error_view.dart';
 
 class DiseaseScreen extends StatefulWidget {
-  const DiseaseScreen({super.key});
+  final int initialTab;
+
+  const DiseaseScreen({super.key, this.initialTab = 0});
 
   @override
   State<DiseaseScreen> createState() => _DiseaseScreenState();
@@ -25,6 +27,7 @@ class _DiseaseScreenState extends State<DiseaseScreen>
   String? _errorMessage;
   Map<String, dynamic>? _detectionResult;
   final ImagePicker _picker = ImagePicker();
+  String? _loadedLang;
 
   // History state
   bool _isLoadingHistory = true;
@@ -54,11 +57,30 @@ class _DiseaseScreenState extends State<DiseaseScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 1),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = _currentLang();
+    if (_loadedLang != lang) {
+      _loadedLang = lang;
       _loadPlantOptions();
       _loadHistory();
-    });
+    }
+  }
+
+  String _currentLang() {
+    try {
+      return Provider.of<LocaleProvider>(context, listen: true).languageCode;
+    } catch (_) {
+      return Localizations.localeOf(context).languageCode;
+    }
   }
 
   @override
@@ -68,7 +90,7 @@ class _DiseaseScreenState extends State<DiseaseScreen>
   }
 
   Future<void> _loadPlantOptions() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     try {
       final res = await ApiClient.get('/api/disease/plants', queryParams: {'lang': lang});
       if (res['success'] == true && res['data'] is List && mounted) {
@@ -95,7 +117,7 @@ class _DiseaseScreenState extends State<DiseaseScreen>
   }
 
   Future<void> _loadHistory() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     setState(() {
       _isLoadingHistory = true;
       _historyError = null;
@@ -133,10 +155,10 @@ class _DiseaseScreenState extends State<DiseaseScreen>
           _detectionResult = null;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Could not access image: $e';
+        _errorMessage = AppLocalizations.of(context)!.imagePickError;
       });
     }
   }
@@ -170,7 +192,7 @@ class _DiseaseScreenState extends State<DiseaseScreen>
         _loadHistory();
       } else {
         setState(() {
-          _errorMessage = res['error'] ?? 'Detection failed';
+          _errorMessage = res['error'] ?? AppLocalizations.of(context)!.uploadScanError;
         });
       }
     } catch (e) {
@@ -191,15 +213,16 @@ class _DiseaseScreenState extends State<DiseaseScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.diseaseTitle),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
+          labelColor: isDark ? colors.primary : Colors.white,
+          unselectedLabelColor: isDark ? colors.mutedText : Colors.white70,
+          indicatorColor: isDark ? colors.primary : Colors.white,
           tabs: [
             Tab(icon: const Icon(Icons.camera_alt_outlined), text: l10n.scanLeafTab),
             Tab(icon: const Icon(Icons.history), text: '${l10n.historyTab} (${_history.length})'),
@@ -234,7 +257,7 @@ class _DiseaseScreenState extends State<DiseaseScreen>
           DropdownButtonFormField<String>(
             initialValue: _selectedPlant,
             decoration: InputDecoration(
-              labelText: '${l10n.selectCrop} (Optional)',
+              labelText: l10n.selectPlantLabel,
               prefixIcon: Icon(Icons.eco_outlined, color: colors.primary),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -244,7 +267,10 @@ class _DiseaseScreenState extends State<DiseaseScreen>
                 .map(
                   (plant) => DropdownMenuItem<String>(
                     value: plant['id'],
-                    child: Text(plant['label'] ?? '', overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      plant['id'] == 'auto' ? l10n.autoDetectPlant : (plant['label'] ?? ''),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
                 .toList(),
@@ -295,7 +321,12 @@ class _DiseaseScreenState extends State<DiseaseScreen>
                 child: OutlinedButton.icon(
                   onPressed: _isLoading ? null : () => _pickImage(ImageSource.camera),
                   icon: const Icon(Icons.camera_alt),
-                  label: Text(l10n.takePhoto, style: const TextStyle(fontSize: 14)),
+                  label: Text(
+                    l10n.takePhoto,
+                    style: const TextStyle(fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -303,7 +334,12 @@ class _DiseaseScreenState extends State<DiseaseScreen>
                 child: OutlinedButton.icon(
                   onPressed: _isLoading ? null : () => _pickImage(ImageSource.gallery),
                   icon: const Icon(Icons.photo_library),
-                  label: Text(l10n.chooseGallery, style: const TextStyle(fontSize: 14)),
+                  label: Text(
+                    l10n.chooseGallery,
+                    style: const TextStyle(fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],

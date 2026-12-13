@@ -6,6 +6,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from database import db, CropHistory, SavedCrop
+from data.crop_profiles import get_localized_crop_profile
 
 crop_bp = Blueprint("crop", __name__, url_prefix="/api/crop")
 
@@ -107,6 +108,16 @@ def recommend_crop():
     if errors:
         return jsonify({"success": False, "data": None, "error": " ".join(errors)}), 400
         
+    inputs_dict = {
+        "N": n,
+        "P": p,
+        "K": k,
+        "temperature": temp,
+        "humidity": hum,
+        "ph": ph,
+        "rainfall": rain,
+    }
+
     model, encoder = get_crop_model()
     if model is None or encoder is None:
         # Rule-based fallback recommendation across crops based on input features
@@ -122,13 +133,18 @@ def recommend_crop():
         for i, crop_key in enumerate(fallback_crops[:3]):
             conf = round(88.5 - (i * 12.0), 2)
             trans = CROP_TRANSLATIONS.get(crop_key, {"en": crop_key.capitalize(), "mr": crop_key, "hi": crop_key})
+            display_name = trans.get(lang, trans["en"])
+            profile = get_localized_crop_profile(
+                crop_key, display_name, lang=lang, inputs=inputs_dict, confidence=conf
+            )
             top_crops.append({
                 "key": crop_key,
-                "crop_name": trans.get(lang, trans["en"]),
+                "crop_name": display_name,
                 "crop_name_en": trans["en"],
                 "crop_name_mr": trans["mr"],
                 "crop_name_hi": trans["hi"],
-                "confidence": conf
+                "confidence": conf,
+                **profile,
             })
     else:
         # Predict probabilities
@@ -146,13 +162,18 @@ def recommend_crop():
             crop_key = encoder.classes_[idx]
             confidence = round(float(probs[idx]) * 100, 2)
             trans = CROP_TRANSLATIONS.get(crop_key, {"en": crop_key.capitalize(), "mr": crop_key, "hi": crop_key})
+            display_name = trans.get(lang, trans["en"])
+            profile = get_localized_crop_profile(
+                crop_key, display_name, lang=lang, inputs=inputs_dict, confidence=confidence
+            )
             top_crops.append({
                 "key": crop_key,
-                "crop_name": trans.get(lang, trans["en"]),
+                "crop_name": display_name,
                 "crop_name_en": trans["en"],
                 "crop_name_mr": trans["mr"],
                 "crop_name_hi": trans["hi"],
-                "confidence": confidence
+                "confidence": confidence,
+                **profile,
             })
         
     # Save to history if DB active
@@ -193,16 +214,47 @@ def recommend_crop():
 def list_crops():
     """Returns list of all supported crops with translations."""
     lang = request.args.get("lang", "en")
+    if lang not in ("en", "mr", "hi"):
+        lang = "en"
     result = []
     for key, trans in CROP_TRANSLATIONS.items():
+        display_name = trans.get(lang, trans["en"])
+        profile = get_localized_crop_profile(key, display_name, lang=lang)
         result.append({
             "key": key,
-            "name": trans.get(lang, trans["en"]),
+            "name": display_name,
             "name_en": trans["en"],
             "name_mr": trans["mr"],
-            "name_hi": trans["hi"]
+            "name_hi": trans["hi"],
+            **profile,
         })
     return jsonify({"success": True, "data": result, "error": None})
+
+
+@crop_bp.route("/profile/<string:crop_key>", methods=["GET"])
+def get_crop_profile_endpoint(crop_key: str):
+    """Returns localized agronomic profile & details for a supported crop key."""
+    key = crop_key.strip().lower()
+    lang = request.args.get("lang", "en")
+    if lang not in ("en", "mr", "hi"):
+        lang = "en"
+    if key not in CROP_TRANSLATIONS:
+        return jsonify({"success": False, "data": None, "error": "Crop profile not found."}), 404
+    trans = CROP_TRANSLATIONS[key]
+    display_name = trans.get(lang, trans["en"])
+    profile = get_localized_crop_profile(key, display_name, lang=lang)
+    return jsonify({
+        "success": True,
+        "data": {
+            "key": key,
+            "crop_name": display_name,
+            "crop_name_en": trans["en"],
+            "crop_name_mr": trans["mr"],
+            "crop_name_hi": trans["hi"],
+            **profile,
+        },
+        "error": None,
+    })
 
 
 @crop_bp.route("/history", methods=["GET"])

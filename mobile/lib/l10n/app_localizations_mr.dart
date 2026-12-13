@@ -457,7 +457,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get appThemeSubtitle =>
-      'तुमच्या डिव्हाइसवर AgroSmart कसे दिसावे ते निवडा';
+      'तुमच्या डिव्हाइसवर Agrisora कसे दिसावे ते निवडा';
 
   @override
   String get themeLight => 'लाइट';
@@ -727,4 +727,700 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get chooseFromGallery => 'गॅलरीतून निवडा';
+
+  @override
+  String get navHome => 'मुख्यपृष्ठ';
+
+  @override
+  String get navMyCrops => 'माझी पिके';
+
+  @override
+  String get navAiAssistant => 'AI सहाय्यक';
+
+  @override
+  String get navProfile => 'प्रोफाइल';
+
+  @override
+  String get drawerDashboard => 'डॅशबोर्ड';
+
+  @override
+  String get drawerCropRecommendation => 'पीक शिफारस';
+
+  @override
+  String get drawerDiseaseDetection => 'पीक रोग निदान';
+
+  @override
+  String get drawerMyCropHistory => 'माझा पीक इतिहास';
+
+  @override
+  String get drawerDiseaseHistory => 'रोग तपासणी इतिहास';
+
+  @override
+  String get drawerWeatherInfo => 'हवामान माहिती';
+
+  @override
+  String get drawerFarmingCalendar => 'शेती वेळापत्रक व कामे';
+
+  @override
+  String get drawerIrrigation => 'सिंचन व्यवस्थापन';
+
+  @override
+  String get drawerExpenses => 'खर्च व्यवस्थापन';
+
+  @override
+  String get drawerProfitCalculator => 'नफा गणकयंत्र';
+
+  @override
+  String get drawerPricePrediction => 'बाजारभाव अंदाज';
+
+  @override
+  String get drawerMarketplace => 'शेतकरी बाजारपेठ';
+
+  @override
+  String get drawerNotifications => 'सूचना';
+
+  @override
+  String get drawerLanguageSettings => 'भाषा सेटिंग्ज';
+
+  @override
+  String get drawerThemeSettings => 'थीम सेटिंग्ज';
+
+  @override
+  String get drawerHelpSupport => 'मदत व सहाय्य';
+
+  @override
+  String get drawerAbout => 'Agrisora बद्दल';
+
+  @override
+  String get helpSupportTitle => 'मदत व सहाय्य';
+
+  @override
+  String get helpSupportBody =>
+      '१. पीक शिफारसीसाठी हवामान आपोआप भरण्याकरिता \'हवामानावरून माहिती भरा\' वापरा.\n२. रोग निदानासाठी आधी पीक निवडा आणि स्वच्छ प्रकाशात एका पानाचा जवळून फोटो काढा.\n३. AI कृषी मित्राला मराठी, इंग्रजी किंवा हिंदीमध्ये कोणताही शेतीप्रश्न विचारा.\n४. कनेक्शन नसल्यास सेटिंग्जमध्ये सर्व्हरचा IP तपासा.\n५. कोणतीही फवारणी करण्यापूर्वी जवळच्या कृषी विज्ञान केंद्राचा (KVK) सल्ला घ्या.';
+
+  @override
+  String get closeLabel => 'बंद करा';
+
+  @override
+  String get okLabel => 'ठीक आहे';
+
+  @override
+  String get confirmLogoutTitle => 'लॉगआउट निश्चित करा';
+
+  @override
+  String get confirmLogoutMessage => 'तुम्ही खरंच लॉगआउट करू इच्छिता का?';
+
+  @override
+  String get cropCategoryLabel => 'प्रकार';
+
+  @override
+  String get suitableSeasonLabel => 'योग्य हंगाम';
+
+  @override
+  String get soilSuitabilityLabel => 'योग्य जमीन';
+
+  @override
+  String get waterLevelLabel => 'पाण्याची गरज';
+
+  @override
+  String get growingDurationLabel => 'कालावधी';
+
+  @override
+  String get expectedYieldLabel => 'अपेक्षित उत्पादन';
+
+  @override
+  String get estimatedPriceLabel => 'अंदाजित बाजारभाव';
+
+  @override
+  String get aiExplanationLabel => 'AI शिफारसीचे कारण';
+
+  @override
+  String get viewDetails => 'सविस्तर पहा';
+
+  @override
+  String get cropOverview => 'पिकाची माहिती';
+
+  @override
+  String get growingRequirements => 'वाढीच्या आवश्यकता';
+
+  @override
+  String get soilPreparation => 'जमीन मशागत';
+
+  @override
+  String get sowingInfo => 'पेरणी माहिती';
+
+  @override
+  String get waterManagement => 'पाणी व्यवस्थापन';
+
+  @override
+  String get fertilizerRecommendations => 'खत व्यवस्थापन';
+
+  @override
+  String get diseasesPrevention => 'रोग व प्रतिबंध';
+
+  @override
+  String get harvestingInfo => 'काढणी माहिती';
+
+  @override
+  String get cropSavedMsg => 'पीक जतन केले! \'माझी पिके\' मध्ये पहा.';
+
+  @override
+  String get cropUpdatedMsg => 'पीक अपडेट केले!';
+
+  @override
+  String get cropRemovedMsg => 'पीक काढून टाकले.';
+
+  @override
+  String get enterCropAndArea => 'कृपया पिकाचे नाव आणि क्षेत्र टाका.';
+
+  @override
+  String get validPositiveArea => 'कृपया एकरात योग्य क्षेत्र टाका.';
+
+  @override
+  String get saveThisCrop => 'हे पीक जतन करा';
+
+  @override
+  String get soilPrefix => 'माती';
+
+  @override
+  String get plantedPrefix => 'लागवड';
+
+  @override
+  String get areaUnitAcres => 'एकर';
+
+  @override
+  String get seasonKharif => 'खरीप';
+
+  @override
+  String get seasonRabi => 'रब्बी';
+
+  @override
+  String get seasonZaid => 'उन्हाळी (जायद)';
+
+  @override
+  String get seasonPerennial => 'बहुवार्षिक';
+
+  @override
+  String get statusActive => 'सुरू आहे';
+
+  @override
+  String get statusPlanned => 'नियोजित';
+
+  @override
+  String get statusHarvested => 'काढणी पूर्ण';
+
+  @override
+  String get dataEstimateNote =>
+      'दिलेले अंदाज व कृषी माहिती केवळ निर्णय समर्थनासाठी आहे.';
+
+  @override
+  String get selectPlantLabel => 'पीक निवडा (अचूकता वाढवते)';
+
+  @override
+  String get autoDetectPlant => 'माहित नाही / स्वयंचलित ओळखा';
+
+  @override
+  String get uploadScanError =>
+      'पानाचे विश्लेषण अयशस्वी झाले. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get imagePickError => 'फोटो निवडता आला नाही. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get cropNameRequiredLabel => 'पिकाचे नाव *';
+
+  @override
+  String get dateRequiredLabel => 'तारीख *';
+
+  @override
+  String get timeRequiredLabel => 'वेळ *';
+
+  @override
+  String get everyDaysLabel => 'दर (दिवस) *';
+
+  @override
+  String get durationMinsLabel => 'कालावधी (मिनिटे) *';
+
+  @override
+  String get irrigationNotesLabel => 'पीक निगा सूचना / टिपा';
+
+  @override
+  String get scheduleSavedMsg => 'पाण्याचे वेळापत्रक जतन केले!';
+
+  @override
+  String get scheduleUpdatedMsg => 'वेळापत्रक अपडेट केले!';
+
+  @override
+  String get scheduleDeletedMsg => 'वेळापत्रक हटवले.';
+
+  @override
+  String get fillRequiredFields => 'कृपया सर्व आवश्यक माहिती भरा.';
+
+  @override
+  String everyDaysShort(String days) {
+    return 'दर $days दि.';
+  }
+
+  @override
+  String minsShort(String mins) {
+    return '$mins मि.';
+  }
+
+  @override
+  String get filterByCropHint =>
+      'पिकाच्या नावाने फिल्टर करा (सर्वसाठी रिकामे सोडा)';
+
+  @override
+  String get expenseTitleLabel => 'खर्चाचे नाव *';
+
+  @override
+  String get categoryLabel => 'प्रकार / वर्ग';
+
+  @override
+  String get cropOptionalLabel => 'पिकाचे नाव (ऐच्छिक)';
+
+  @override
+  String get amountInrLabel => 'रक्कम (₹ रुपये) *';
+
+  @override
+  String get dateLabel => 'तारीख';
+
+  @override
+  String get notesOptionalLabel => 'नोंद (ऐच्छिक)';
+
+  @override
+  String get deleteExpenseTitle => 'खर्च हटवा';
+
+  @override
+  String deleteExpenseConfirm(String title) {
+    return '\"$title\" हटवायचा का?';
+  }
+
+  @override
+  String get expenseAddedMsg => 'खर्च नोंदवला!';
+
+  @override
+  String get expenseUpdatedMsg => 'खर्च अपडेट केला!';
+
+  @override
+  String get expenseDeletedMsg => 'खर्च हटवला.';
+
+  @override
+  String get enterTitleAndAmount => 'कृपया खर्चाचे नाव आणि योग्य रक्कम टाका.';
+
+  @override
+  String get enterYieldAndPrice => 'कृपया अपेक्षित उत्पादन आणि विक्री दर टाका.';
+
+  @override
+  String get expectedYieldInputLabel => 'अपेक्षित उत्पादन (क्विंटल / नग) *';
+
+  @override
+  String get expectedPriceInputLabel => 'अपेक्षित विक्री दर (₹ / एकक) *';
+
+  @override
+  String get additionalCostLabel => 'अतिरिक्त काढणी / वाहतूक खर्च (₹)';
+
+  @override
+  String get catSeeds => 'बियाणे';
+
+  @override
+  String get catFertilizers => 'खते';
+
+  @override
+  String get catPesticides => 'कीटकनाशके';
+
+  @override
+  String get catIrrigation => 'सिंचन';
+
+  @override
+  String get catLabor => 'मजुरी';
+
+  @override
+  String get catEquipment => 'उपकरणे';
+
+  @override
+  String get catTransport => 'वाहतूक';
+
+  @override
+  String get catOther => 'इतर';
+
+  @override
+  String get allListingsTab => 'सर्व विक्री नोंदी';
+
+  @override
+  String get myListingsTab => 'माझी विक्री';
+
+  @override
+  String get mineBadge => 'माझे';
+
+  @override
+  String get deleteListingTitle => 'विक्री नोंद हटवा';
+
+  @override
+  String deleteListingConfirm(String title) {
+    return '\"$title\" काढून टाकायचे का?';
+  }
+
+  @override
+  String get sellerPhoneUnavailable =>
+      'विक्रेत्याचा फोन नंबर प्रोफाइलवर उपलब्ध नाही.';
+
+  @override
+  String get productTitleLabel => 'उत्पादनाचे नाव *';
+
+  @override
+  String get quantityLabel => 'प्रमाण *';
+
+  @override
+  String get unitLabel => 'एकक *';
+
+  @override
+  String get pricePerUnitLabel => 'प्रति एकक दर (₹) *';
+
+  @override
+  String get qualityDetailsLabel => 'गुणवत्ता व काढणी तपशील';
+
+  @override
+  String get fillTitleQtyPrice =>
+      'कृपया उत्पादन नाव, प्रमाण आणि योग्य दर टाका.';
+
+  @override
+  String get catGrains => 'धान्य';
+
+  @override
+  String get catVegetables => 'भाजीपाला';
+
+  @override
+  String get catFruits => 'फळे';
+
+  @override
+  String get catPulses => 'कडधान्य';
+
+  @override
+  String get catOilseeds => 'तेलबिया';
+
+  @override
+  String get catSpices => 'मसाले';
+
+  @override
+  String get catCottonFiber => 'कापूस व तंतू';
+
+  @override
+  String get catSeedsSaplings => 'बियाणे व रोपे';
+
+  @override
+  String get publishedMarketplaceMsg => 'शेतमाल बाजारपेठेत प्रसिद्ध झाला!';
+
+  @override
+  String get listingUpdatedMsg => 'नोंद अपडेट केली!';
+
+  @override
+  String get listingRemovedMsg => 'नोंद हटवली.';
+
+  @override
+  String get allStates => 'सर्व राज्ये';
+
+  @override
+  String get clearConversationTitle => 'संभाषण साफ करा';
+
+  @override
+  String get clearConversationConfirm =>
+      'तुमचा जतन केलेला चॅट इतिहास हटवायचा का?';
+
+  @override
+  String get chatClearedMsg => 'संभाषण इतिहास साफ केला.';
+
+  @override
+  String get historyLoadError => 'इतिहास लोड करता आला नाही.';
+
+  @override
+  String get emulatorChip => 'अँड्रॉइड एमुलेटर (10.0.2.2)';
+
+  @override
+  String get localhostChip => 'लोकलहोस्ट (127.0.0.1)';
+
+  @override
+  String get aboutVersionFooter =>
+      'आवृत्ती १.०.० (उत्पादन आवृत्ती)\nFlutter आणि Python Flask सह निर्मित';
+
+  @override
+  String get refreshLabel => 'रीफ्रेश करा';
+
+  @override
+  String get mobileRequiredLabel => 'मोबाइल नंबर *';
+
+  @override
+  String get villageTalukaLabel => 'गाव / तालुका';
+
+  @override
+  String get districtLabel => 'जिल्हा';
+
+  @override
+  String get stateLabel => 'राज्य';
+
+  @override
+  String get profileUpdatedMsg => 'प्रोफाइल अपडेट केले!';
+
+  @override
+  String get profilePhotoUpdatedMsg => 'प्रोफाइल फोटो अपडेट केला!';
+
+  @override
+  String refreshFailedPrefix(String reason) {
+    return 'रीफ्रेश अयशस्वी: $reason';
+  }
+
+  @override
+  String get allNotificationsReadMsg => 'सर्व सूचना वाचल्या म्हणून नोंदवल्या.';
+
+  @override
+  String get appTagline => 'बुद्धिमान शेती सहाय्यक';
+
+  @override
+  String get selectLanguagePrompt => 'कृपया तुमची भाषा निवडा';
+
+  @override
+  String get continueLabel => 'पुढे जा';
+
+  @override
+  String get welcomeTagline => 'AI आधारित पीक रोग निदान व स्मार्ट शेती सहाय्यक';
+
+  @override
+  String get farmerPortal => 'शेतकरी पोर्टल';
+
+  @override
+  String get adminPortal => 'प्रशासक पोर्टल';
+
+  @override
+  String get farmerSignIn => 'शेतकरी लॉगिन';
+
+  @override
+  String get farmerLoginHeading => 'स्वागत आहे, शेतकरी बंधू!';
+
+  @override
+  String get farmerLoginDesc =>
+      'पीक सल्लागार डॅशबोर्डसाठी तुमच्या ईमेलने लॉगिन करा';
+
+  @override
+  String get emailPlaceholder => 'उदा. farmer@example.com';
+
+  @override
+  String get forgotPassword => 'पासवर्ड विसरलात?';
+
+  @override
+  String get signInAsFarmer => 'शेतकरी म्हणून लॉगिन करा';
+
+  @override
+  String get dontHaveAccount => 'खाते नाही का?';
+
+  @override
+  String get farmerRegistrationTitle => 'शेतकरी नोंदणी';
+
+  @override
+  String get createFarmerAccountHeading => 'तुमचे शेतकरी खाते तयार करा';
+
+  @override
+  String get farmerRegisterDesc =>
+      'वैयक्तिक AI शेती मदतीसाठी तुमची माहिती नोंदवा';
+
+  @override
+  String get fullNameRequiredLabel => 'पूर्ण नाव *';
+
+  @override
+  String get namePlaceholder => 'उदा. रमेश पाटील';
+
+  @override
+  String get emailRequiredLabel => 'ईमेल पत्ता *';
+
+  @override
+  String get villagePlaceholder => 'उदा. निफाड';
+
+  @override
+  String get districtPlaceholder => 'उदा. नाशिक';
+
+  @override
+  String get completeRegistration => 'शेतकरी नोंदणी पूर्ण करा';
+
+  @override
+  String get alreadyRegisteredPrompt => 'आधीच नोंदणी केली आहे का?';
+
+  @override
+  String get farmerLoginLink => 'शेतकरी लॉगिन';
+
+  @override
+  String get resetPasswordTitle => 'पासवर्ड बदला';
+
+  @override
+  String get forgotPasswordHeading => 'पासवर्ड विसरलात का?';
+
+  @override
+  String get forgotPasswordDesc =>
+      'तुमचा नोंदणीकृत ईमेल पत्ता टाका, आम्ही पासवर्ड बदलण्याची सुरक्षित लिंक पाठवू.';
+
+  @override
+  String get emailSentTitle => 'ईमेल पाठवला';
+
+  @override
+  String emailSentDesc(String email) {
+    return '$email साठी खाते असल्यास तुम्हाला लवकरच पासवर्ड रीसेट सूचनांचा ईमेल मिळेल.';
+  }
+
+  @override
+  String get registeredEmailLabel => 'नोंदणीकृत ईमेल पत्ता';
+
+  @override
+  String get sendResetLink => 'रीसेट लिंक पाठवा';
+
+  @override
+  String get returnToSignIn => 'लॉगिनवर परत जा';
+
+  @override
+  String get administratorAccess => 'प्रशासक प्रवेश';
+
+  @override
+  String get adminSubtitle =>
+      'केवळ अधिकृत कृषी विभाग आणि प्रशासन अधिकाऱ्यांसाठी';
+
+  @override
+  String get adminNotice =>
+      'प्रशासकांसाठी सार्वजनिक नोंदणी बंद आहे. खाती सुरक्षित बॅकएंडद्वारे तयार केली जातात.';
+
+  @override
+  String get adminEmailLabel => 'प्रशासक ईमेल';
+
+  @override
+  String get verifyAccessAdmin => 'पडताळणी करा आणि डॅशबोर्ड उघडा';
+
+  @override
+  String get accountDeactivated => 'खाते निष्क्रिय केले';
+
+  @override
+  String get accountDeactivatedDesc =>
+      'तुमचे Agrisora खाते प्रशासकाद्वारे बंद केले गेले आहे. मदतीसाठी स्थानिक कृषी केंद्राशी संपर्क साधा.';
+
+  @override
+  String get backToLoginPortal => 'लॉगिन पोर्टलवर परत जा';
+
+  @override
+  String get adminDashboardTitle => 'प्रशासक डॅशबोर्ड';
+
+  @override
+  String get refreshData => 'माहिती रीफ्रेश करा';
+
+  @override
+  String get adminConfirmLogout =>
+      'तुम्हाला प्रशासक पोर्टलमधून लॉगआउट करायचे आहे का?';
+
+  @override
+  String get totalFarmers => 'एकूण शेतकरी';
+
+  @override
+  String get activeLabel => 'सक्रिय';
+
+  @override
+  String get disabledLabel => 'निष्क्रिय';
+
+  @override
+  String get searchFarmersHint => 'शेतकरी नाव, ईमेल किंवा मोबाईलने शोधा...';
+
+  @override
+  String registeredFarmersCount(int count) {
+    return 'नोंदणीकृत शेतकरी ($count)';
+  }
+
+  @override
+  String get noFarmersMatch => 'तुमच्या शोधाशी जुळणारा शेतकरी नाही.';
+
+  @override
+  String get farmerEnabledMsg => 'खाते सक्रिय केले.';
+
+  @override
+  String get farmerDisabledMsg => 'खाते निष्क्रिय केले.';
+
+  @override
+  String confirmDisableAccount(String name) {
+    return '$name यांचे खाते निष्क्रिय करायचे का?';
+  }
+
+  @override
+  String confirmEnableAccount(String name) {
+    return '$name यांचे खाते सक्रिय करायचे का?';
+  }
+
+  @override
+  String get refreshLocationButton => 'स्थान रीफ्रेश करा';
+
+  @override
+  String get detectedLocationLabel => 'शोधलेले GPS ठिकाण';
+
+  @override
+  String get lastUpdatedLabel => 'शेवटचे अपडेट';
+
+  @override
+  String get rainfallLabelShort => 'पाऊस';
+
+  @override
+  String get windLabel => 'वारा';
+
+  @override
+  String get sunriseLabel => 'सूर्योदय';
+
+  @override
+  String get sunsetLabel => 'सूर्यास्त';
+
+  @override
+  String get uvIndexLabel => 'UV निर्देशांक';
+
+  @override
+  String get hourlyForecast24h => 'पुढील २४ तासांचा तासनिहाय अंदाज';
+
+  @override
+  String get sevenDayForecast => 'पुढील ७ दिवसांचा स्थानिक अंदाज';
+
+  @override
+  String get agriWeatherIntelligence => 'शेती हवामान सल्ला व मार्गदर्शन';
+
+  @override
+  String get forecastVsAdvisoryNote =>
+      'अंदाज तुमच्या GPS निर्देशांकांवर आधारित आहेत; खालील सल्ले केवळ कृषी मार्गदर्शनासाठी आहेत.';
+
+  @override
+  String get weatherWarningsTitle => 'हवामान इशारे व सूचना';
+
+  @override
+  String get gpsDisabledMsg =>
+      'GPS सेवा बंद आहे. गावाचे अचूक हवामान पाहण्यासाठी GPS सुरू करा.';
+
+  @override
+  String get permissionDeniedMsg =>
+      'तुमच्या ठिकाणाचे अचूक हवामान मिळवण्यासाठी लोकेशन परवानगी आवश्यक आहे.';
+
+  @override
+  String get permissionDeniedForeverMsg =>
+      'लोकेशन परवानगी कायमची नाकारली आहे. अ‍ॅप सेटिंग्जमधून परवानगी सुरू करा.';
+
+  @override
+  String get locationTimeoutMsg =>
+      'सध्या GPS ठिकाण मिळू शकले नाही. मोकळ्या जागेत जाऊन \'स्थान रीफ्रेश करा\' दाबा.';
+
+  @override
+  String get enableGpsButton => 'GPS सुरू करा';
+
+  @override
+  String get openSettingsButton => 'सेटिंग्ज उघडा';
+
+  @override
+  String get grantPermissionButton => 'परवानगी द्या';
+
+  @override
+  String get villageLocalityPrefix => 'गाव / परिसर';
+
+  @override
+  String get talukaPrefix => 'तालुका';
+
+  @override
+  String get districtPrefix => 'जिल्हा';
+
+  @override
+  String get weatherUnavailableHint =>
+      'कृपया इंटरनेट किंवा हवामान सेवा तपासून पुन्हा प्रयत्न करा.';
 }

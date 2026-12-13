@@ -2,7 +2,7 @@ import math
 import re
 from flask import Blueprint, g, request, jsonify
 from database import db, WateringSchedule
-from services.weather_service import fetch_weather_from_api
+from services.weather_service import WeatherServiceUnavailableError, fetch_weather_from_api
 
 irrigation_bp = Blueprint("irrigation", __name__, url_prefix="/api/irrigation")
 
@@ -76,13 +76,20 @@ def suggest_irrigation():
     max_moisture = thresholds["max"]
     crop_display = thresholds["name"].get(lang, thresholds["name"]["en"])
     
-    # Current Weather & Rain forecast
-    weather = fetch_weather_from_api(lat, lon, lang)
-    rain_info = weather.get("rain_forecast_24h", {})
-    rain_expected = rain_info.get("expected", False)
-    rain_prob = rain_info.get("probability", 0)
-    rain_mm = rain_info.get("amount_mm", 0.0)
-    current_temp = weather.get("temp", 28.0)
+    # Current Weather & Rain forecast (degrade gracefully if weather provider offline)
+    try:
+        weather = fetch_weather_from_api(lat, lon, lang)
+        rain_info = weather.get("rain_forecast_24h", {})
+        rain_expected = rain_info.get("expected", False)
+        rain_prob = rain_info.get("probability", 0)
+        rain_mm = rain_info.get("amount_mm", 0.0)
+        current_temp = weather.get("temp", 28.0)
+    except WeatherServiceUnavailableError:
+        weather = {}
+        rain_expected = False
+        rain_prob = 0
+        rain_mm = 0.0
+        current_temp = 28.0
     
     reasons = []
     

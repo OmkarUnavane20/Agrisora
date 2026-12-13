@@ -19,6 +19,33 @@ class MarketplaceScreen extends StatefulWidget {
   State<MarketplaceScreen> createState() => _MarketplaceScreenState();
 }
 
+String _localizeMarketCategory(AppLocalizations l10n, String cat) {
+  switch (cat) {
+    case 'All':
+      return l10n.allFilter;
+    case 'Grains':
+      return l10n.catGrains;
+    case 'Vegetables':
+      return l10n.catVegetables;
+    case 'Fruits':
+      return l10n.catFruits;
+    case 'Pulses':
+      return l10n.catPulses;
+    case 'Oilseeds':
+      return l10n.catOilseeds;
+    case 'Spices':
+      return l10n.catSpices;
+    case 'Cotton & Fiber':
+      return l10n.catCottonFiber;
+    case 'Seeds & Saplings':
+      return l10n.catSeedsSaplings;
+    case 'Other':
+      return l10n.catOther;
+    default:
+      return cat;
+  }
+}
+
 class _MarketplaceScreenState extends State<MarketplaceScreen> {
   static const List<String> _categories = [
     'Grains',
@@ -102,26 +129,35 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     );
 
     if (saved == true && mounted) {
+      final l10n = AppLocalizations.of(context)!;
       NotificationHelper.show(
         context,
-        existing == null ? 'Product listed on Marketplace!' : 'Listing updated.',
+        existing == null ? l10n.publishedMarketplaceMsg : l10n.listingUpdatedMsg,
       );
       _loadProducts();
     }
   }
 
   Future<void> _deleteProduct(Map<String, dynamic> product) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Listing'),
-        content: Text('Remove "${product['title']}" from the marketplace?'),
+        title: Text(l10n.deleteListingTitle),
+        content: Text(l10n.deleteListingConfirm(product['title']?.toString() ?? '')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.isDark(context)
+                  ? AppTheme.colors(context).errorText
+                  : Colors.red.shade700,
+              foregroundColor: AppTheme.isDark(context)
+                  ? const Color(0xFF0F172A)
+                  : Colors.white,
+            ),
+            child: Text(l10n.deleteLabel),
           ),
         ],
       ),
@@ -131,7 +167,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     try {
       await ApiClient.delete('/api/marketplace/products/${product['id']}');
       if (!mounted) return;
-      NotificationHelper.show(context, 'Listing deleted.');
+      NotificationHelper.show(context, l10n.listingRemovedMsg);
       _loadProducts();
     } catch (e) {
       if (!mounted) return;
@@ -186,12 +222,12 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                         ),
                       ),
                     ),
-                    Chip(label: Text(product['category']?.toString() ?? 'Other')),
+                    Chip(label: Text(_localizeMarketCategory(l10n, product['category']?.toString() ?? 'Other'))),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${_inrFormat.format(product['price_per_unit_inr'] ?? 0)} / ${product['unit'] ?? 'Quintal'}  •  Available: ${product['quantity']} ${product['unit'] ?? 'Quintal'}',
+                  '${_inrFormat.format(product['price_per_unit_inr'] ?? 0)} / ${product['unit'] ?? 'Quintal'}  •  ${product['quantity']} ${product['unit'] ?? 'Quintal'}',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -255,7 +291,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      'Seller phone number not provided on profile.',
+                      l10n.sellerPhoneUnavailable,
                       style: TextStyle(color: colors.secondaryText),
                     ),
                   ),
@@ -308,7 +344,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         actions: [
           IconButton(
             icon: Icon(_mineOnly ? Icons.storefront : Icons.inventory_2_outlined),
-            tooltip: _mineOnly ? 'Show All Listings' : 'Show My Listings',
+            tooltip: _mineOnly ? l10n.allListingsTab : l10n.myListingsTab,
             onPressed: () {
               setState(() => _mineOnly = !_mineOnly);
               _loadProducts();
@@ -368,7 +404,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text(cat),
+                          label: Text(_localizeMarketCategory(l10n, cat)),
                           selected: _selectedCategory == cat,
                           onSelected: (_) {
                             setState(() => _selectedCategory = cat);
@@ -497,7 +533,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                                                           borderRadius: BorderRadius.circular(10),
                                                         ),
                                                         child: Text(
-                                                          'Mine',
+                                                          l10n.mineBadge,
                                                           style: TextStyle(
                                                             fontSize: 10.5,
                                                             fontWeight: FontWeight.bold,
@@ -659,10 +695,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
               TextFormField(
                 controller: _titleCtrl,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Product Title *'),
+                decoration: InputDecoration(labelText: l10n.productTitleLabel),
                 validator: (v) {
                   if (v == null || v.trim().length < 2) {
-                    return 'Enter product name (min 2 chars).';
+                    return l10n.requiredField;
                   }
                   return null;
                 },
@@ -670,9 +706,15 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _category,
-                decoration: const InputDecoration(labelText: 'Category'),
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.categoryLabel),
                 items: widget.categories
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c,
+                        child: Text(_localizeMarketCategory(l10n, c), overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _category = v);
@@ -685,10 +727,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                     child: TextFormField(
                       controller: _qtyCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Quantity *'),
+                      decoration: InputDecoration(labelText: l10n.quantityLabel),
                       validator: (v) {
                         final q = double.tryParse((v ?? '').trim());
-                        if (q == null || q <= 0) return 'Valid qty > 0';
+                        if (q == null || q <= 0) return l10n.requiredField;
                         return null;
                       },
                     ),
@@ -697,8 +739,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   Expanded(
                     child: TextFormField(
                       controller: _unitCtrl,
-                      decoration: const InputDecoration(labelText: 'Unit *'),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                      decoration: InputDecoration(labelText: l10n.unitLabel),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
                     ),
                   ),
                 ],
@@ -707,13 +749,13 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
               TextFormField(
                 controller: _priceCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Price per Unit (₹ INR) *',
+                decoration: InputDecoration(
+                  labelText: l10n.pricePerUnitLabel,
                   prefixText: '₹ ',
                 ),
                 validator: (v) {
                   final p = double.tryParse((v ?? '').trim());
-                  if (p == null || p <= 0) return 'Enter valid price > 0.';
+                  if (p == null || p <= 0) return l10n.fillTitleQtyPrice;
                   return null;
                 },
               ),
@@ -721,8 +763,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
               TextFormField(
                 controller: _descCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Quality & Harvest Details',
+                decoration: InputDecoration(
+                  labelText: l10n.qualityDetailsLabel,
                 ),
               ),
               if (widget.existing == null) ...[
@@ -741,7 +783,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   },
                   icon: const Icon(Icons.add_photo_alternate_outlined),
                   label: Text(
-                    _pickedImage == null ? 'Add Product Photo (Optional)' : 'Photo Selected',
+                    _pickedImage == null ? l10n.chooseGallery : l10n.okLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -762,7 +806,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   width: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(widget.existing == null ? 'Publish' : 'Save'),
+              : Text(l10n.save),
         ),
       ],
     );

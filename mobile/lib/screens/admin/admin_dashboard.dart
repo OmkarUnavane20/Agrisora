@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
@@ -88,27 +89,28 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   Future<void> _toggleFarmerStatus(UserModel farmer) async {
+    final l10n = AppLocalizations.of(context)!;
     final newStatus = farmer.isActive ? 'disabled' : 'active';
-    final actionName = farmer.isActive ? 'Deactivate' : 'Activate';
+    final actionName = farmer.isActive ? l10n.disabledLabel : l10n.activeLabel;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('$actionName Account'),
+        title: Text(actionName),
         content: Text(
           farmer.isActive
-              ? 'Are you sure you want to deactivate ${farmer.name}\'s account? They will be locked out of the application until reactivated.'
-              : 'Reactivate ${farmer.name}\'s account and restore their application access?',
+              ? l10n.confirmDisableAccount(farmer.name)
+              : l10n.confirmEnableAccount(farmer.name),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: farmer.isActive ? Colors.red.shade700 : AppTheme.primaryGreen,
               foregroundColor: Colors.white,
             ),
-            child: Text(actionName),
+            child: Text(l10n.okLabel),
           ),
         ],
       ),
@@ -121,18 +123,19 @@ class _AdminDashboardState extends State<AdminDashboard> {
       if (!mounted) return;
       NotificationHelper.show(
         context,
-        '${farmer.name}\'s account is now $newStatus.',
+        farmer.isActive ? l10n.farmerDisabledMsg : l10n.farmerEnabledMsg,
         isError: false,
       );
       _loadDashboardData();
     } catch (e) {
       if (!mounted) return;
-      NotificationHelper.show(context, 'Status update failed: $e', isError: true);
+      NotificationHelper.show(context, e.toString(), isError: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final auth = Provider.of<AuthProvider>(context);
     final admin = auth.currentUser;
     final colors = AppTheme.colors(context);
@@ -140,27 +143,27 @@ class _AdminDashboardState extends State<AdminDashboard> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin Dashboard', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.adminDashboardTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh Data',
+            tooltip: l10n.refreshData,
             onPressed: _loadDashboardData,
           ),
           IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
+            tooltip: l10n.logout,
             onPressed: () async {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Confirm Logout'),
-                  content: const Text('Are you sure you want to sign out from the Admin Portal?'),
+                  title: Text(l10n.confirmLogoutTitle),
+                  content: Text(l10n.adminConfirmLogout),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
                     ElevatedButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Logout'),
+                      child: Text(l10n.logout),
                     ),
                   ],
                 ),
@@ -250,7 +253,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   children: [
                     Expanded(
                       child: _MetricCard(
-                        title: 'Total Farmers',
+                        title: l10n.totalFarmers,
                         value: _metrics['total_farmers']?.toString() ?? '0',
                         icon: Icons.people_outline,
                         color: colors.primary,
@@ -259,7 +262,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _MetricCard(
-                        title: 'Active',
+                        title: l10n.activeLabel,
                         value: _metrics['active_farmers']?.toString() ?? '0',
                         icon: Icons.check_circle_outline,
                         color: colors.secondary,
@@ -268,7 +271,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _MetricCard(
-                        title: 'Disabled',
+                        title: l10n.disabledLabel,
                         value: _metrics['disabled_farmers']?.toString() ?? '0',
                         icon: Icons.pause_circle_outline,
                         color: isDark ? colors.accent : Colors.orange.shade800,
@@ -282,7 +285,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search by farmer name, email, mobile...',
+                    hintText: l10n.searchFarmersHint,
                     prefixIcon: Icon(Icons.search, color: colors.primary),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
@@ -308,12 +311,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Registered Farmers (${_filteredFarmers.length})',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: colors.primaryText,
+                    Expanded(
+                      child: Text(
+                        l10n.registeredFarmersCount(_filteredFarmers.length),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: colors.primaryText,
+                        ),
                       ),
                     ),
                     if (_isLoading)
@@ -346,7 +351,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         const SizedBox(height: 8),
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: colors.errorText)),
                         const SizedBox(height: 12),
-                        ElevatedButton(onPressed: _loadDashboardData, child: const Text('Retry')),
+                        ElevatedButton(onPressed: _loadDashboardData, child: Text(l10n.retry)),
                       ],
                     ),
                   )
@@ -359,9 +364,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         Icon(Icons.person_search_outlined, size: 48, color: colors.secondaryText.withValues(alpha: 0.7)),
                         const SizedBox(height: 12),
                         Text(
-                          _searchController.text.isEmpty
-                              ? 'No registered farmers found.'
-                              : 'No farmers matching "${_searchController.text}".',
+                          l10n.noFarmersMatch,
                           style: TextStyle(color: colors.secondaryText),
                         ),
                       ],
@@ -443,7 +446,8 @@ class _FarmerItemCard extends StatelessWidget {
     required this.onToggleStatus,
   });
 
-  Widget _buildToggleButton(AgroColors colors, bool isActive) {
+  Widget _buildToggleButton(BuildContext context, AgroColors colors, bool isActive) {
+    final l10n = AppLocalizations.of(context)!;
     return InkWell(
       onTap: onToggleStatus,
       child: Container(
@@ -456,7 +460,7 @@ class _FarmerItemCard extends StatelessWidget {
           ),
         ),
         child: Text(
-          isActive ? 'Deactivate' : 'Activate',
+          isActive ? l10n.disabledLabel : l10n.activeLabel,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
@@ -469,6 +473,7 @@ class _FarmerItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isActive = farmer.isActive;
     final colors = AppTheme.colors(context);
 
@@ -532,7 +537,7 @@ class _FarmerItemCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  isActive ? 'Active' : 'Disabled',
+                  isActive ? l10n.activeLabel : l10n.disabledLabel,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -556,14 +561,14 @@ class _FarmerItemCard extends StatelessWidget {
                     style: TextStyle(fontSize: 11.5, color: colors.secondaryText),
                   ),
                 ),
-                _buildToggleButton(colors, isActive),
+                _buildToggleButton(context, colors, isActive),
               ],
             ),
           ] else ...[
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
-              child: _buildToggleButton(colors, isActive),
+              child: _buildToggleButton(context, colors, isActive),
             ),
           ],
         ],

@@ -3,17 +3,20 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../data/crop_catalog.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 import '../providers/weather_provider.dart';
 import '../utils/notification_helper.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/error_view.dart';
+import 'crop_detail_screen.dart';
 
 class CropScreen extends StatefulWidget {
   final int initialTab;
+  final VoidCallback? onOpenDrawer;
 
-  const CropScreen({super.key, this.initialTab = 0});
+  const CropScreen({super.key, this.initialTab = 0, this.onOpenDrawer});
 
   @override
   State<CropScreen> createState() => _CropScreenState();
@@ -71,11 +74,9 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
           if (_rain < 20) _rain = 90; // Agronomic sensible season baseline
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Auto-filled weather: Temp: $_temp°C, Humidity: $_hum%"),
-          backgroundColor: AppTheme.primaryGreen,
-        ),
+      NotificationHelper.show(
+        context,
+        '${AppLocalizations.of(context)!.tempLabel}: ${_temp.toStringAsFixed(1)}°C, ${AppLocalizations.of(context)!.humidityLabel}: ${_hum.toStringAsFixed(0)}%',
       );
     } else {
       wp.fetchWeather().then((_) {
@@ -85,7 +86,7 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _submitRecommendation() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -112,7 +113,7 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
         });
       } else {
         setState(() {
-          _errorMessage = res['error'] ?? 'Failed to get recommendation';
+          _errorMessage = res['error'] ?? AppLocalizations.of(context)!.requestFailed;
         });
       }
     } catch (e) {
@@ -152,10 +153,11 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _deleteSavedCrop(Map<String, dynamic> crop) async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       await ApiClient.delete('/api/crop/saved/${crop['id']}');
       if (!mounted) return;
-      NotificationHelper.show(context, 'Saved crop removed.');
+      NotificationHelper.show(context, l10n.cropRemovedMsg);
       _loadSavedCrops();
     } catch (e) {
       if (!mounted) return;
@@ -168,6 +170,7 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
     String? initialCropKey,
     String? initialCropName,
   }) async {
+    final l10n = AppLocalizations.of(context)!;
     final saved = await showDialog<bool>(
       context: context,
       builder: (_) => _SavedCropDialog(
@@ -180,7 +183,7 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
     if (saved == true && mounted) {
       NotificationHelper.show(
         context,
-        existing == null ? 'Crop saved to your farm.' : 'Saved crop updated.',
+        existing == null ? l10n.cropSavedMsg : l10n.cropUpdatedMsg,
       );
       await _loadSavedCrops();
       if (existing == null && _tabController.index != 1) {
@@ -193,15 +196,22 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       appBar: AppBar(
+        leading: widget.onOpenDrawer != null
+            ? IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: widget.onOpenDrawer,
+              )
+            : null,
         title: Text(l10n.cropRecTitle),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
-          indicatorColor: Colors.white,
+          labelColor: isDark ? colors.primary : Colors.white,
+          unselectedLabelColor: isDark ? colors.mutedText : Colors.white70,
+          indicatorColor: isDark ? colors.primary : Colors.white,
           tabs: [
             Tab(icon: const Icon(Icons.auto_awesome_outlined), text: l10n.recommendTab),
             Tab(icon: const Icon(Icons.spa_outlined), text: '${l10n.myCropsTab} (${_savedCrops.length})'),
@@ -306,7 +316,10 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.wb_sunny, color: Colors.amber),
+                          Icon(
+                            Icons.wb_sunny,
+                            color: AppTheme.isDark(context) ? colors.warningText : Colors.amber,
+                          ),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
@@ -464,7 +477,7 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
     final status = (crop['status']?.toString() ?? 'active').toLowerCase();
     final Color statusColor;
     if (status == 'harvested') {
-      statusColor = isDark ? const Color(0xFF64B5F6) : Colors.blue.shade700;
+      statusColor = isDark ? colors.info : Colors.blue.shade700;
     } else if (status == 'planned') {
       statusColor = isDark ? colors.accent : Colors.orange.shade800;
     } else {
@@ -474,101 +487,127 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
     final soil = crop['soil_type']?.toString().trim() ?? '';
     final plantingDate = crop['planting_date']?.toString().trim() ?? '';
     final notes = crop['notes']?.toString().trim() ?? '';
+    final lang = _currentLang();
+    final cropKey = (crop['crop_key'] ?? crop['crop_name'] ?? '').toString();
+    final localizedName = CropCatalog.localizedCropName(cropKey, lang);
+    final displayName = localizedName.isNotEmpty
+        ? localizedName
+        : (crop['crop_name']?.toString() ?? '');
+    final localizedSeason = CropCatalog.localizeSeason(
+      context,
+      crop['season']?.toString() ?? 'Kharif',
+    );
+    final localizedStatus = CropCatalog.localizeCropStatus(context, status);
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: colors.softGreen,
-                  child: Icon(Icons.eco, color: colors.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        crop['crop_name']?.toString() ?? '',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: colors.primaryText,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${crop['season'] ?? 'Kharif'} • ${crop['area_acres'] ?? 1.0} acres',
-                        style: TextStyle(fontSize: 12.5, color: colors.secondaryText),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.6)),
-                  ),
-                  child: Text(
-                    status[0].toUpperCase() + status.substring(1),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: statusColor,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: CropCatalog.resolveKey(cropKey) != null
+            ? () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CropDetailScreen(
+                      cropData: {'key': CropCatalog.resolveKey(cropKey), 'crop_name': displayName},
                     ),
                   ),
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (val) {
-                    if (val == 'edit') {
-                      _showSavedCropDialog(existing: crop);
-                    } else if (val == 'delete') {
-                      _deleteSavedCrop(crop);
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(value: 'edit', child: Text(l10n.editLabel)),
-                    PopupMenuItem(value: 'delete', child: Text(l10n.deleteLabel)),
-                  ],
-                ),
-              ],
-            ),
-            if (soil.isNotEmpty || plantingDate.isNotEmpty || notes.isNotEmpty) ...[
-              const Divider(height: 18),
-              if (soil.isNotEmpty || plantingDate.isNotEmpty)
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
-                    if (soil.isNotEmpty)
-                      Text(
-                        'Soil: $soil',
-                        style: TextStyle(fontSize: 12, color: colors.secondaryText),
+                )
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CropCatalog.buildCropImage(
+                    context,
+                    cropKeyOrName: cropKey,
+                    width: 48,
+                    height: 48,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          displayName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: colors.primaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$localizedSeason • ${crop['area_acres'] ?? 1.0} ${l10n.areaUnitAcres}',
+                          style: TextStyle(fontSize: 12.5, color: colors.secondaryText),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: statusColor.withValues(alpha: 0.6)),
+                    ),
+                    child: Text(
+                      localizedStatus,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: statusColor,
                       ),
-                    if (plantingDate.isNotEmpty)
-                      Text(
-                        'Planted: $plantingDate',
-                        style: TextStyle(fontSize: 12, color: colors.secondaryText),
-                      ),
-                  ],
-                ),
-              if (notes.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  notes,
-                  style: TextStyle(fontSize: 12.5, color: colors.primaryText),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    onSelected: (val) {
+                      if (val == 'edit') {
+                        _showSavedCropDialog(existing: crop);
+                      } else if (val == 'delete') {
+                        _deleteSavedCrop(crop);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'edit', child: Text(l10n.editLabel)),
+                      PopupMenuItem(value: 'delete', child: Text(l10n.deleteLabel)),
+                    ],
+                  ),
+                ],
+              ),
+              if (soil.isNotEmpty || plantingDate.isNotEmpty || notes.isNotEmpty) ...[
+                const Divider(height: 18),
+                if (soil.isNotEmpty || plantingDate.isNotEmpty)
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      if (soil.isNotEmpty)
+                        Text(
+                          '${l10n.soilPrefix}: $soil',
+                          style: TextStyle(fontSize: 12, color: colors.secondaryText),
+                        ),
+                      if (plantingDate.isNotEmpty)
+                        Text(
+                          '${l10n.plantedPrefix}: $plantingDate',
+                          style: TextStyle(fontSize: 12, color: colors.secondaryText),
+                        ),
+                    ],
+                  ),
+                if (notes.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    notes,
+                    style: TextStyle(fontSize: 12.5, color: colors.primaryText),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -617,58 +656,228 @@ class _CropScreenState extends State<CropScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildCropResultCard(dynamic crop, AppLocalizations l10n) {
+  String _currentLang() {
+    try {
+      return Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    } catch (_) {
+      return Localizations.localeOf(context).languageCode;
+    }
+  }
+
+  String _localizedRecommendedName(Map<String, dynamic> crop, String lang) {
+    if (lang == 'mr' && (crop['crop_name_mr']?.toString().isNotEmpty ?? false)) {
+      return crop['crop_name_mr'].toString();
+    }
+    if (lang == 'hi' && (crop['crop_name_hi']?.toString().isNotEmpty ?? false)) {
+      return crop['crop_name_hi'].toString();
+    }
+    if (lang == 'en' && (crop['crop_name_en']?.toString().isNotEmpty ?? false)) {
+      return crop['crop_name_en'].toString();
+    }
+    final key = (crop['key'] ?? crop['crop_name'] ?? '').toString();
+    return CropCatalog.localizedCropName(key, lang);
+  }
+
+  Widget _buildCropResultCard(dynamic rawCrop, AppLocalizations l10n) {
+    final crop = rawCrop is Map ? Map<String, dynamic>.from(rawCrop) : <String, dynamic>{};
     final colors = AppTheme.colors(context);
-    final name = (crop['crop_name'] ?? crop['key'] ?? '').toString();
+    final cs = Theme.of(context).colorScheme;
+    final lang = _currentLang();
+
     final key = crop['key']?.toString();
-    final confidence = crop['confidence'] ?? 0.0;
+    final name = _localizedRecommendedName(crop, lang);
+    final confidence = (crop['confidence'] as num?)?.toDouble() ?? 0.0;
+    final catalogFallback = CropCatalog.fallbackCrops[CropCatalog.resolveKey(key ?? name)]?.section(lang) ?? const {};
+
+    final category = (crop['category']?.toString().trim().isNotEmpty ?? false)
+        ? crop['category'].toString()
+        : (catalogFallback['category'] ?? '');
+    final season = (crop['season']?.toString().trim().isNotEmpty ?? false)
+        ? crop['season'].toString()
+        : (catalogFallback['season'] ?? '');
+    final soil = (crop['soil_suitability']?.toString().trim().isNotEmpty ?? false)
+        ? crop['soil_suitability'].toString()
+        : (catalogFallback['soil_suitability'] ?? '');
+    final water = (crop['water_level']?.toString().trim().isNotEmpty ?? false)
+        ? crop['water_level'].toString()
+        : (catalogFallback['water_level'] ?? '');
+    final duration = (crop['growing_duration']?.toString().trim().isNotEmpty ?? false)
+        ? crop['growing_duration'].toString()
+        : (catalogFallback['growing_duration'] ?? '');
+    final expectedYield = (crop['expected_yield']?.toString().trim().isNotEmpty ?? false)
+        ? crop['expected_yield'].toString()
+        : (catalogFallback['expected_yield'] ?? '');
+    final marketPrice = crop['estimated_market_price']?.toString().trim() ?? '';
+    final explanation = crop['explanation']?.toString().trim() ?? '';
+
+    void openDetails() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => CropDetailScreen(
+            cropData: {...crop, '_lang': lang},
+            onSaveToFarm: () => _showSavedCropDialog(
+              initialCropKey: key,
+              initialCropName: name,
+            ),
+          ),
+        ),
+      );
+    }
 
     return Card(
       elevation: 2,
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        leading: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: colors.primary.withValues(alpha: 0.14),
-            shape: BoxShape.circle,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.border),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: openDetails,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CropCatalog.buildCropImage(
+                    context,
+                    cropKeyOrName: key ?? name,
+                    width: 84,
+                    height: 84,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.primaryText,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '${confidence.toStringAsFixed(1)}%',
+                                style: TextStyle(
+                                  color: cs.onPrimary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (category.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            category,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ],
+                        if (season.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          _infoLine(Icons.calendar_today_outlined, '${l10n.suitableSeasonLabel}: $season', colors),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (soil.isNotEmpty) _infoLine(Icons.landscape_outlined, '${l10n.soilSuitabilityLabel}: $soil', colors),
+              if (water.isNotEmpty) _infoLine(Icons.water_drop_outlined, '${l10n.waterLevelLabel}: $water', colors),
+              if (duration.isNotEmpty) _infoLine(Icons.timelapse, '${l10n.growingDurationLabel}: $duration', colors),
+              if (expectedYield.isNotEmpty) _infoLine(Icons.agriculture_outlined, '${l10n.expectedYieldLabel}: $expectedYield', colors),
+              if (marketPrice.isNotEmpty) _infoLine(Icons.currency_rupee, '${l10n.estimatedPriceLabel}: $marketPrice', colors),
+              if (explanation.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: colors.secondarySurface,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.auto_awesome, size: 16, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          explanation,
+                          style: TextStyle(fontSize: 12.5, color: colors.primaryText, height: 1.35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: openDetails,
+                      icon: const Icon(Icons.visibility_outlined, size: 18),
+                      label: Text(l10n.viewDetails),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(Icons.bookmark_add_outlined, color: colors.primary),
+                    tooltip: l10n.saveCropToFarm,
+                    onPressed: () => _showSavedCropDialog(
+                      initialCropKey: key,
+                      initialCropName: name,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          child: Icon(Icons.eco, color: colors.primary, size: 28),
         ),
-        title: Text(
-          name,
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: colors.primaryText),
-        ),
-        subtitle: Text(
-          "${l10n.confidence}: $confidence%",
-          style: TextStyle(fontSize: 13, color: colors.secondaryText),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryGreen,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                "$confidence%",
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5),
-              ),
+      ),
+    );
+  }
+
+  Widget _infoLine(IconData icon, String text, AgroColors colors) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 15, color: colors.secondaryText),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 12.5, color: colors.secondaryText, height: 1.3),
             ),
-            IconButton(
-              icon: Icon(Icons.bookmark_add_outlined, color: colors.primary),
-              tooltip: l10n.saveCropToFarm,
-              onPressed: () => _showSavedCropDialog(
-                initialCropKey: key,
-                initialCropName: name,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -795,9 +1004,18 @@ class _SavedCropDialogState extends State<_SavedCropDialog> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _selectedSeason,
+                      isExpanded: true,
                       decoration: InputDecoration(labelText: l10n.seasonLabel),
                       items: _seasons
-                          .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s,
+                              child: Text(
+                                CropCatalog.localizeSeason(context, s),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
                           .toList(),
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedSeason = val);
@@ -827,12 +1045,16 @@ class _SavedCropDialogState extends State<_SavedCropDialog> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _selectedStatus,
+                      isExpanded: true,
                       decoration: InputDecoration(labelText: l10n.statusLabel),
                       items: _statuses
                           .map(
                             (s) => DropdownMenuItem(
                               value: s,
-                              child: Text(s[0].toUpperCase() + s.substring(1)),
+                              child: Text(
+                                CropCatalog.localizeCropStatus(context, s),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           )
                           .toList(),

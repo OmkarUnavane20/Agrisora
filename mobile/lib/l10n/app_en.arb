@@ -111,8 +111,8 @@
   "connectionSuccess": "Successfully connected to Agrisora Backend!",
   "connectionFailed": "Could not connect to backend server. Verify IP and port.",
   "aboutApp": "About Agrisora",
-  "aboutDescription": "Agrisora is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance."
-  ,"welcomeBack": "Welcome Back!",
+  "aboutDescription": "Agrisora is a complete decision-support system designed to empower Indian farmers with Machine Learning crop recommendations, CNN plant leaf disease diagnostics, Agmarknet price trend forecasts, weather-guided irrigation, and multi-lingual Gemini AI guidance.",
+  "welcomeBack": "Welcome Back!",
   "loginSubtitle": "Login to continue to Agrisora",
   "createAccount": "Create your Agrisora account",
   "fullNameLabel": "Full name",
@@ -143,7 +143,7 @@
   "profileUnavailable": "Profile information is currently unavailable.",
   "notProvided": "Not provided",
   "appTheme": "App Theme",
-  "appThemeSubtitle": "Choose how AgroSmart looks on your device",
+  "appThemeSubtitle": "Choose how Agrisora looks on your device",
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
@@ -230,5 +230,287 @@
   "notificationsAndReminders": "Notifications & Reminders",
   "locationLabel": "Location",
   "takeProfilePhoto": "Take Profile Photo",
-  "chooseFromGallery": "Choose from Gallery"
+  "chooseFromGallery": "Choose from Gallery",
+  "navHome": "Home",
+  "navMyCrops": "My Crops",
+  "navAiAssistant": "AI Assistant",
+  "navProfile": "Profile",
+  "drawerDashboard": "Dashboard",
+  "drawerCropRecommendation": "Crop Recommendation",
+  "drawerDiseaseDetection": "Crop Disease Detection",
+  "drawerMyCropHistory": "My Crop History",
+  "drawerDiseaseHistory": "Disease Scan History",
+  "drawerWeatherInfo": "Weather Information",
+  "drawerFarmingCalendar": "Farming Calendar & Tasks",
+  "drawerIrrigation": "Irrigation Management",
+  "drawerExpenses": "Expense Management",
+  "drawerProfitCalculator": "Profit Calculator",
+  "drawerPricePrediction": "Market Price Prediction",
+  "drawerMarketplace": "Marketplace",
+  "drawerNotifications": "Notifications",
+  "drawerLanguageSettings": "Language Settings",
+  "drawerThemeSettings": "Theme Settings",
+  "drawerHelpSupport": "Help & Support",
+  "drawerAbout": "About Agrisora",
+  "helpSupportTitle": "Help & Support",
+  "helpSupportBody": "1. Use Auto-Fill Weather on Crop Recommendation to fetch live temperature & humidity.\n2. For Disease Detection, select your plant first and capture one well-lit leaf photo.\n3. Ask AI Agri Mitra any question in English, Marathi, or Hindi.\n4. Configure your local Flask server IP under Settings if offline.\n5. Always consult your nearest Krishi Vigyan Kendra (KVK) before chemical sprays.",
+  "closeLabel": "Close",
+  "okLabel": "OK",
+  "confirmLogoutTitle": "Confirm Logout",
+  "confirmLogoutMessage": "Are you sure you want to log out?",
+  "cropCategoryLabel": "Category",
+  "suitableSeasonLabel": "Suitable Season",
+  "soilSuitabilityLabel": "Soil Suitability",
+  "waterLevelLabel": "Water Level",
+  "growingDurationLabel": "Growing Duration",
+  "expectedYieldLabel": "Expected Yield",
+  "estimatedPriceLabel": "Est. Market Price",
+  "aiExplanationLabel": "AI Recommendation Insight",
+  "viewDetails": "View Details",
+  "cropOverview": "Crop Overview",
+  "growingRequirements": "Growing Requirements",
+  "soilPreparation": "Soil Preparation",
+  "sowingInfo": "Sowing Information",
+  "waterManagement": "Water Management",
+  "fertilizerRecommendations": "Fertilizer Recommendations",
+  "diseasesPrevention": "Common Diseases & Prevention",
+  "harvestingInfo": "Harvesting Information",
+  "cropSavedMsg": "Crop saved! View it in My Crops.",
+  "cropUpdatedMsg": "Crop updated!",
+  "cropRemovedMsg": "Crop removed.",
+  "enterCropAndArea": "Please enter crop name and area.",
+  "validPositiveArea": "Enter a valid positive area in acres.",
+  "saveThisCrop": "Save this crop",
+  "soilPrefix": "Soil",
+  "plantedPrefix": "Planted",
+  "areaUnitAcres": "acres",
+  "seasonKharif": "Kharif",
+  "seasonRabi": "Rabi",
+  "seasonZaid": "Zaid",
+  "seasonPerennial": "Perennial",
+  "statusActive": "Active",
+  "statusPlanned": "Planned",
+  "statusHarvested": "Harvested",
+  "dataEstimateNote": "Estimates and agronomic guidance are for decision support.",
+  "selectPlantLabel": "Select Plant (Improves accuracy)",
+  "autoDetectPlant": "Not sure / Auto-detect",
+  "uploadScanError": "Failed to analyze leaf image. Please try again.",
+  "imagePickError": "Could not select image. Please try again.",
+  "cropNameRequiredLabel": "Crop Name *",
+  "dateRequiredLabel": "Date *",
+  "timeRequiredLabel": "Time *",
+  "everyDaysLabel": "Every (Days) *",
+  "durationMinsLabel": "Duration (Mins) *",
+  "irrigationNotesLabel": "Crop Care Instructions / Notes",
+  "scheduleSavedMsg": "Watering schedule saved!",
+  "scheduleUpdatedMsg": "Schedule updated!",
+  "scheduleDeletedMsg": "Schedule deleted.",
+  "fillRequiredFields": "Please fill in all required fields.",
+  "everyDaysShort": "Every {days}d",
+  "minsShort": "{mins}m",
+  "filterByCropHint": "Filter by Crop Name (leave empty for all)",
+  "expenseTitleLabel": "Expense Title *",
+  "categoryLabel": "Category",
+  "cropOptionalLabel": "Crop Name (optional)",
+  "amountInrLabel": "Amount (₹ INR) *",
+  "dateLabel": "Date",
+  "notesOptionalLabel": "Notes (optional)",
+  "deleteExpenseTitle": "Delete Expense",
+  "deleteExpenseConfirm": "Delete \"{title}\"?",
+  "expenseAddedMsg": "Expense recorded!",
+  "expenseUpdatedMsg": "Expense updated!",
+  "expenseDeletedMsg": "Expense deleted.",
+  "enterTitleAndAmount": "Please enter expense title and valid positive amount.",
+  "enterYieldAndPrice": "Enter valid expected yield and selling price.",
+  "expectedYieldInputLabel": "Expected Yield (Quintals / Units) *",
+  "expectedPriceInputLabel": "Expected Selling Price (₹ / Unit) *",
+  "additionalCostLabel": "Additional Harvest / Transport Cost (₹)",
+  "catSeeds": "Seeds",
+  "catFertilizers": "Fertilizers",
+  "catPesticides": "Pesticides",
+  "catIrrigation": "Irrigation",
+  "catLabor": "Labor",
+  "catEquipment": "Equipment",
+  "catTransport": "Transport",
+  "catOther": "Other",
+  "allListingsTab": "All Listings",
+  "myListingsTab": "My Listings",
+  "mineBadge": "Mine",
+  "deleteListingTitle": "Delete Listing",
+  "deleteListingConfirm": "Remove \"{title}\"?",
+  "sellerPhoneUnavailable": "Seller phone number not provided on profile.",
+  "productTitleLabel": "Product Title *",
+  "quantityLabel": "Quantity *",
+  "unitLabel": "Unit *",
+  "pricePerUnitLabel": "Price per Unit (₹ INR) *",
+  "qualityDetailsLabel": "Quality & Harvest Details",
+  "fillTitleQtyPrice": "Please enter valid title, quantity, and price.",
+  "catGrains": "Grains",
+  "catVegetables": "Vegetables",
+  "catFruits": "Fruits",
+  "catPulses": "Pulses",
+  "catOilseeds": "Oilseeds",
+  "catSpices": "Spices",
+  "catCottonFiber": "Cotton & Fiber",
+  "catSeedsSaplings": "Seeds & Saplings",
+  "publishedMarketplaceMsg": "Produce listed on Marketplace!",
+  "listingUpdatedMsg": "Listing updated!",
+  "listingRemovedMsg": "Listing removed.",
+  "allStates": "All States",
+  "clearConversationTitle": "Clear Conversation",
+  "clearConversationConfirm": "Delete your saved chat history?",
+  "chatClearedMsg": "Conversation history cleared.",
+  "historyLoadError": "Failed to load history.",
+  "emulatorChip": "Android Emulator (10.0.2.2)",
+  "localhostChip": "Localhost (127.0.0.1)",
+  "aboutVersionFooter": "Version 1.0.0 (Production Ready)\nBuilt with Flutter (Dart) & Python Flask",
+  "refreshLabel": "Refresh",
+  "mobileRequiredLabel": "Mobile Number *",
+  "villageTalukaLabel": "Village / Taluka",
+  "districtLabel": "District",
+  "stateLabel": "State",
+  "profileUpdatedMsg": "Profile updated!",
+  "profilePhotoUpdatedMsg": "Profile photo updated!",
+  "refreshFailedPrefix": "Refresh failed: {reason}",
+  "allNotificationsReadMsg": "All notifications marked as read.",
+  "appTagline": "An Intelligent Agriculture Assistant",
+  "selectLanguagePrompt": "Choose Your Preferred Language",
+  "continueLabel": "Continue",
+  "welcomeTagline": "AI-Based Crop Disease Prediction & Smart Farming Assistant",
+  "farmerPortal": "Farmer Portal",
+  "adminPortal": "Admin Portal",
+  "farmerSignIn": "Farmer Sign In",
+  "farmerLoginHeading": "Welcome Back, Farmer!",
+  "farmerLoginDesc": "Sign in with your email to access your crop advisory dashboard",
+  "emailPlaceholder": "e.g. farmer@example.com",
+  "forgotPassword": "Forgot Password?",
+  "signInAsFarmer": "Sign In as Farmer",
+  "dontHaveAccount": "Don't have an account?",
+  "farmerRegistrationTitle": "Farmer Registration",
+  "createFarmerAccountHeading": "Create Your Farmer Account",
+  "farmerRegisterDesc": "Register with your details to access personalized AI farming assistance",
+  "fullNameRequiredLabel": "Full Name *",
+  "namePlaceholder": "e.g. Ramesh Patil",
+  "emailRequiredLabel": "Email Address *",
+  "villagePlaceholder": "e.g. Niphad",
+  "districtPlaceholder": "e.g. Nashik",
+  "completeRegistration": "Complete Farmer Registration",
+  "alreadyRegisteredPrompt": "Already registered?",
+  "farmerLoginLink": "Farmer Login",
+  "resetPasswordTitle": "Reset Password",
+  "forgotPasswordHeading": "Forgot Your Password?",
+  "forgotPasswordDesc": "Enter your registered email address and we will send you a secure link to reset your password.",
+  "emailSentTitle": "Email Sent",
+  "emailSentDesc": "If an account exists with {email}, you will receive an email shortly with reset instructions.",
+  "registeredEmailLabel": "Registered Email Address",
+  "sendResetLink": "Send Reset Link",
+  "returnToSignIn": "Return to Sign In",
+  "administratorAccess": "Administrator Access",
+  "adminSubtitle": "Authorized agricultural department and administration personnel only",
+  "adminNotice": "Public registration is disabled for administrators. Credentials must be provisioned via the secure backend console.",
+  "adminEmailLabel": "Administrator Email",
+  "verifyAccessAdmin": "Verify & Access Admin Dashboard",
+  "accountDeactivated": "Account Deactivated",
+  "accountDeactivatedDesc": "Your Agrisora account has been disabled or suspended by the administrator. Please contact your local agricultural center or system administrator for assistance.",
+  "backToLoginPortal": "Back to Login Portal",
+  "adminDashboardTitle": "Admin Dashboard",
+  "refreshData": "Refresh Data",
+  "adminConfirmLogout": "Are you sure you want to sign out from the Admin Portal?",
+  "totalFarmers": "Total Farmers",
+  "activeLabel": "Active",
+  "disabledLabel": "Disabled",
+  "searchFarmersHint": "Search by farmer name, email, mobile...",
+  "registeredFarmersCount": "Registered Farmers ({count})",
+  "noFarmersMatch": "No farmers match your search.",
+  "farmerEnabledMsg": "Account enabled.",
+  "farmerDisabledMsg": "Account disabled.",
+  "confirmDisableAccount": "Disable account for {name}?",
+  "confirmEnableAccount": "Enable account for {name}?",
+  "@everyDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@minsShort": {
+    "placeholders": {
+      "mins": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteExpenseConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteListingConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@refreshFailedPrefix": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@emailSentDesc": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@registeredFarmersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@confirmDisableAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@confirmEnableAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refreshLocationButton": "Refresh Location",
+  "detectedLocationLabel": "Detected GPS Location",
+  "lastUpdatedLabel": "Last updated",
+  "rainfallLabelShort": "Rainfall",
+  "windLabel": "Wind",
+  "sunriseLabel": "Sunrise",
+  "sunsetLabel": "Sunset",
+  "uvIndexLabel": "UV Index",
+  "hourlyForecast24h": "24-Hour Hourly Forecast",
+  "sevenDayForecast": "7-Day Local Forecast",
+  "agriWeatherIntelligence": "Agriculture Weather Intelligence",
+  "forecastVsAdvisoryNote": "Forecasts use your GPS coordinates; advisories below are agronomic decision support.",
+  "weatherWarningsTitle": "Weather Alerts & Warnings",
+  "gpsDisabledMsg": "GPS location services are turned off. Enable GPS to get local village weather.",
+  "permissionDeniedMsg": "Location permission is required for hyperlocal weather at your coordinates.",
+  "permissionDeniedForeverMsg": "Location permission is permanently denied. Open App Settings to allow access.",
+  "locationTimeoutMsg": "Unable to get GPS coordinates right now. Step outdoors and tap Refresh Location.",
+  "enableGpsButton": "Enable GPS",
+  "openSettingsButton": "Open Settings",
+  "grantPermissionButton": "Grant Location",
+  "villageLocalityPrefix": "Locality",
+  "talukaPrefix": "Taluka",
+  "districtPrefix": "District",
+  "weatherUnavailableHint": "Check internet connection or weather service and retry."
 }

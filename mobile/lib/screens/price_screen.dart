@@ -34,13 +34,29 @@ class _PriceScreenState extends State<PriceScreen> {
   String? _userDistrict;
 
   Map<String, dynamic>? _predictionData;
+  String? _loadedLang;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = _currentLang();
+    if (_loadedLang != lang) {
+      _loadedLang = lang;
       _loadCommodities();
-    });
+    }
+  }
+
+  String _currentLang() {
+    try {
+      return Provider.of<LocaleProvider>(context, listen: true).languageCode;
+    } catch (_) {
+      return Localizations.localeOf(context).languageCode;
+    }
   }
 
   List<String> get _availableMarketsForCommodity {
@@ -96,7 +112,7 @@ class _PriceScreenState extends State<PriceScreen> {
   }
 
   Future<void> _loadCommodities() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     String? preferredState;
     String? preferredDistrict;
     try {
@@ -174,7 +190,7 @@ class _PriceScreenState extends State<PriceScreen> {
         await _fetchPricePrediction();
       } else {
         setState(() {
-          _errorMessage = res['error'] ?? 'Could not load commodities.';
+          _errorMessage = res['error'] ?? AppLocalizations.of(context)!.requestFailed;
           _isLoadingCommodities = false;
         });
       }
@@ -188,7 +204,7 @@ class _PriceScreenState extends State<PriceScreen> {
   }
 
   Future<void> _fetchPricePrediction() async {
-    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final lang = _currentLang();
     setState(() {
       _isLoadingPrediction = true;
       _errorMessage = null;
@@ -213,7 +229,7 @@ class _PriceScreenState extends State<PriceScreen> {
           _predictionData = res['data'];
         });
       } else {
-        setState(() => _errorMessage = res['error'] ?? 'Prediction failed');
+        setState(() => _errorMessage = res['error'] ?? AppLocalizations.of(context)!.requestFailed);
       }
     } catch (e) {
       if (!mounted) return;
@@ -241,7 +257,7 @@ class _PriceScreenState extends State<PriceScreen> {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.priceTitle)),
         body: ErrorView(
-          message: _errorMessage ?? 'Could not load mandi commodities.',
+          message: _errorMessage ?? l10n.requestFailed,
           onRetry: _loadCommodities,
           retryLabel: l10n.retry,
         ),
@@ -277,13 +293,17 @@ class _PriceScreenState extends State<PriceScreen> {
                     Text(l10n.selectCommodity, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
-                      key: ValueKey('comm_${_commodities.length}'),
+                      key: ValueKey('comm_${_commodities.length}_${_currentLang()}'),
                       initialValue: _selectedCommodity,
+                      isExpanded: true,
                       decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
                       items: _commodities.map<DropdownMenuItem<String>>((c) {
                         return DropdownMenuItem<String>(
                           value: c['key'].toString(),
-                          child: Text(c['name']?.toString() ?? c['key'].toString()),
+                          child: Text(
+                            c['name']?.toString() ?? c['key'].toString(),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -303,16 +323,17 @@ class _PriceScreenState extends State<PriceScreen> {
                       DropdownButtonFormField<String?>(
                         key: ValueKey('st_${_states.length}'),
                         initialValue: _selectedState,
+                        isExpanded: true,
                         decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
                         items: [
-                          const DropdownMenuItem<String?>(
+                          DropdownMenuItem<String?>(
                             value: null,
-                            child: Text('All States'),
+                            child: Text(l10n.allStates, overflow: TextOverflow.ellipsis),
                           ),
                           ..._states.map<DropdownMenuItem<String?>>((s) {
                             return DropdownMenuItem<String?>(
                               value: s,
-                              child: Text(s),
+                              child: Text(s, overflow: TextOverflow.ellipsis),
                             );
                           }),
                         ],
@@ -407,7 +428,7 @@ class _PriceScreenState extends State<PriceScreen> {
       trendColor = colors.errorText;
       trendIcon = Icons.trending_down;
     } else {
-      trendColor = isDark ? const Color(0xFF64B5F6) : Colors.blue.shade700;
+      trendColor = isDark ? colors.info : Colors.blue.shade700;
       trendIcon = Icons.trending_flat;
     }
 
@@ -484,9 +505,9 @@ class _PriceScreenState extends State<PriceScreen> {
                   child: _buildPriceStat(
                     l10n.forecast30Days,
                     "₹$forecast30",
-                    isDark ? colors.accent : Colors.blueGrey.shade800,
+                    isDark ? colors.secondary : Colors.blueGrey.shade800,
                     badge: l10n.predictedBadge,
-                    badgeColor: colors.accent,
+                    badgeColor: isDark ? colors.info : colors.accent,
                     l10n: l10n,
                   ),
                 ),
@@ -590,7 +611,7 @@ class _PriceScreenState extends State<PriceScreen> {
                     show: true,
                     drawVerticalLine: false,
                     getDrawingHorizontalLine: (value) => FlLine(
-                      color: colors.border,
+                      color: colors.divider,
                       strokeWidth: 1,
                     ),
                   ),

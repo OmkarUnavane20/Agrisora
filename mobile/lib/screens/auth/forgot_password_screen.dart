@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/notification_helper.dart';
 
@@ -60,12 +61,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reset Password', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          l10n.resetPasswordTitle,
+          style: TextStyle(fontWeight: FontWeight.bold, color: colors.primaryText),
+        ),
         backgroundColor: Colors.transparent,
-        foregroundColor: colors.primary,
+        shape: const Border(),
+        foregroundColor: colors.primaryText,
         elevation: 0,
       ),
       body: SafeArea(
@@ -93,7 +99,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Forgot Your Password?',
+                  l10n.forgotPasswordHeading,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 22,
@@ -103,7 +109,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter your registered email address and we will send you a secure Firebase link to reset your password.',
+                  l10n.forgotPasswordDesc,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, color: colors.secondaryText, height: 1.3),
                 ),
@@ -127,12 +133,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Email Sent',
+                                l10n.emailSentTitle,
                                 style: TextStyle(fontWeight: FontWeight.bold, color: colors.primary),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'If an account exists with ${_emailController.text.trim()}, you will receive an email shortly with reset instructions.',
+                                l10n.emailSentDesc(_emailController.text.trim()),
                                 style: TextStyle(fontSize: 12, color: colors.primaryText),
                               ),
                             ],
@@ -148,15 +154,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
                     decoration: InputDecoration(
-                      labelText: 'Registered Email Address',
-                      hintText: 'e.g. farmer@example.com',
+                      labelText: l10n.registeredEmailLabel,
+                      hintText: l10n.emailPlaceholder,
                       prefixIcon: Icon(Icons.email_outlined, color: colors.primary),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Enter your email address.';
+                      if (val == null || val.trim().isEmpty) return l10n.requiredField;
                       if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(val.trim())) {
-                        return 'Enter a valid email address.';
+                        return l10n.invalidEmail;
                       }
                       return null;
                     },
@@ -177,9 +183,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               strokeWidth: 2,
                             ),
                           )
-                        : const Text(
-                            'Send Reset Link',
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        : Text(
+                            l10n.sendResetLink,
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                           ),
                   ),
                   const SizedBox(height: 16),
@@ -188,7 +194,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 TextButton.icon(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.arrow_back, size: 18),
-                  label: const Text('Return to Sign In'),
+                  label: Text(l10n.returnToSignIn),
                   style: TextButton.styleFrom(foregroundColor: colors.primary),
                 ),
               ],

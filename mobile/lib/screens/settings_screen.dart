@@ -57,15 +57,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         Icon(Icons.palette_outlined, color: colors.primary),
                         const SizedBox(width: 8),
-                        const Text(
-                          'App Theme',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        Expanded(
+                          child: Text(
+                            l10n.appTheme,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ],
                     ),
                     const Divider(height: 20),
                     Text(
-                      'Choose how AgroSmart looks on your device',
+                      l10n.appThemeSubtitle,
                       style: TextStyle(fontSize: 12.5, color: colors.secondaryText),
                     ),
                     const SizedBox(height: 12),
@@ -73,7 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         Expanded(
                           child: _ThemeOptionCard(
-                            title: 'Light',
+                            title: l10n.themeLight,
                             emoji: '☀️',
                             icon: Icons.light_mode_rounded,
                             selected: themeProvider.themeMode == ThemeMode.light,
@@ -83,7 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _ThemeOptionCard(
-                            title: 'Dark',
+                            title: l10n.themeDark,
                             emoji: '🌙',
                             icon: Icons.dark_mode_rounded,
                             selected: themeProvider.themeMode == ThemeMode.dark,
@@ -93,7 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _ThemeOptionCard(
-                            title: 'System',
+                            title: l10n.themeSystem,
                             emoji: '⚙️',
                             icon: Icons.settings_suggest_rounded,
                             selected: themeProvider.themeMode == ThemeMode.system,
@@ -182,7 +184,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onPressed: () {
                             serverProvider.updateBaseUrl(_urlController.text);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.save), backgroundColor: colors.primary),
+                              SnackBar(
+                                content: Text(
+                                  l10n.save,
+                                  style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+                                ),
+                                backgroundColor: colors.primary,
+                              ),
                             );
                           },
                         ),
@@ -193,14 +201,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       spacing: 8,
                       children: [
                         ActionChip(
-                          label: const Text('Android Emulator (10.0.2.2)'),
+                          label: Text(l10n.emulatorChip),
                           onPressed: () {
                             _urlController.text = 'http://10.0.2.2:5000';
                             serverProvider.updateBaseUrl('http://10.0.2.2:5000');
                           },
                         ),
                         ActionChip(
-                          label: const Text('Localhost (127.0.0.1)'),
+                          label: Text(l10n.localhostChip),
                           onPressed: () {
                             _urlController.text = 'http://127.0.0.1:5000';
                             serverProvider.updateBaseUrl('http://127.0.0.1:5000');
@@ -276,7 +284,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Version 1.0.0 (Production Ready)\nBuilt with Flutter (Dart) & Python Flask',
+                      l10n.aboutVersionFooter,
                       style: TextStyle(fontSize: 12, color: colors.secondaryText),
                     ),
                   ],
@@ -311,7 +319,7 @@ class _ThemeOptionCard extends StatelessWidget {
     final colors = AppTheme.colors(context);
 
     return Material(
-      color: selected ? colors.softGreen : colors.surface,
+      color: selected ? colors.selectedSurface : colors.surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -330,7 +338,7 @@ class _ThemeOptionCard extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: selected ? colors.primary : colors.secondaryText,
+                color: selected ? colors.primary : colors.mutedText,
                 size: 26,
               ),
               const SizedBox(height: 6),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth/welcome_screen.dart';
 import '../screens/auth/account_disabled_screen.dart';
 import '../screens/admin/admin_dashboard.dart';
-import '../screens/home_screen.dart';
+import 'farmer_shell.dart';
 
 class AuthRouter extends StatelessWidget {
   const AuthRouter({super.key});
@@ -12,22 +13,24 @@ class AuthRouter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
+    final colors = AppTheme.colors(context);
+    final isDark = AppTheme.isDark(context);
 
     switch (auth.status) {
       case AuthStatus.initial:
       case AuthStatus.authenticating:
         return Scaffold(
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-          body: const Center(
+          backgroundColor: isDark ? colors.background : Theme.of(context).appBarTheme.backgroundColor,
+          body: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircularProgressIndicator(color: Colors.white),
-                SizedBox(height: 16),
+                CircularProgressIndicator(color: isDark ? colors.primary : Colors.white),
+                const SizedBox(height: 16),
                 Text(
                   'Agrisora',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? colors.primaryText : Colors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.1,
@@ -50,7 +53,7 @@ class AuthRouter extends StatelessWidget {
           return const AdminDashboard();
         }
         if (user.isFarmer) {
-          return const HomeScreen(); // Acts as the comprehensive Farmer Dashboard
+          return const FarmerShell();
         }
         // Unknown or invalid role
         return const WelcomeScreen();

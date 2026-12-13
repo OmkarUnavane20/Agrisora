@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:mobile/core/theme.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/main.dart';
 import 'package:mobile/providers/auth_provider.dart';
@@ -15,8 +16,15 @@ import 'package:mobile/providers/locale_provider.dart';
 import 'package:mobile/providers/server_provider.dart';
 import 'package:mobile/providers/theme_provider.dart';
 import 'package:mobile/providers/weather_provider.dart';
+import 'package:mobile/screens/admin/admin_dashboard.dart';
+import 'package:mobile/screens/auth/farmer_login_screen.dart';
+import 'package:mobile/screens/auth/welcome_screen.dart';
 import 'package:mobile/screens/crop_screen.dart';
 import 'package:mobile/screens/expenses_screen.dart';
+import 'package:mobile/screens/home_screen.dart';
+import 'package:mobile/screens/marketplace_screen.dart';
+import 'package:mobile/screens/price_screen.dart';
+import 'package:mobile/screens/settings_screen.dart';
 
 class _FakeHttpClient implements HttpClient {
   @override
@@ -264,6 +272,90 @@ void main() {
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+      },
+      createHttpClient: (_) => _FakeHttpClient(),
+    );
+  });
+
+  test('Dark Mode uses Midnight Navy + Fresh Emerald palette and keeps Light Mode intact', () {
+    expect(AgroColors.light.primary, const Color(0xFF4CAF50));
+    expect(AgroColors.light.background, const Color(0xFFF8FAF7));
+    expect(AgroColors.light.surface, const Color(0xFFFFFFFF));
+
+    expect(AgroColors.dark.background, const Color(0xFF111827));
+    expect(AgroColors.dark.secondaryBackground, const Color(0xFF151F30));
+    expect(AgroColors.dark.surface, const Color(0xFF1E293B));
+    expect(AgroColors.dark.elevatedCard, const Color(0xFF263449));
+    expect(AgroColors.dark.selectedSurface, const Color(0xFF263B50));
+    expect(AgroColors.dark.primary, const Color(0xFF4ADE80));
+    expect(AgroColors.dark.secondary, const Color(0xFF2DD4BF));
+    expect(AgroColors.dark.softEmerald, const Color(0xFF86EFAC));
+    expect(AgroColors.dark.lightAccent, const Color(0xFFA7F3D0));
+    expect(AgroColors.dark.primaryText, const Color(0xFFF8FAFC));
+    expect(AgroColors.dark.secondaryText, const Color(0xFFCBD5E1));
+    expect(AgroColors.dark.mutedText, const Color(0xFF94A3B8));
+    expect(AgroColors.dark.disabledText, const Color(0xFF64748B));
+    expect(AgroColors.dark.border, const Color(0xFF334155));
+    expect(AgroColors.dark.divider, const Color(0xFF29364A));
+    expect(AgroColors.dark.success, const Color(0xFF4ADE80));
+    expect(AgroColors.dark.warningText, const Color(0xFFFBBF24));
+    expect(AgroColors.dark.errorText, const Color(0xFFFB7185));
+    expect(AgroColors.dark.info, const Color(0xFF38BDF8));
+    expect(AppTheme.darkTheme.scaffoldBackgroundColor, const Color(0xFF111827));
+  });
+
+  testWidgets('Dark Mode screens render cleanly with Midnight Navy palette',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const storageChannel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(storageChannel, (call) async => null);
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(storageChannel, null);
+    });
+
+    await HttpOverrides.runZoned(
+      () async {
+        Future<void> pumpDarkScreen(Widget child) async {
+          await tester.pumpWidget(
+            MultiProvider(
+              providers: [
+                ChangeNotifierProvider(create: (_) => LocaleProvider()),
+                ChangeNotifierProvider(create: (_) => ServerProvider()),
+                ChangeNotifierProvider(create: (_) => WeatherProvider()),
+                ChangeNotifierProvider(create: (_) => AuthProvider()),
+                ChangeNotifierProvider(create: (_) => ThemeProvider()),
+              ],
+              child: MaterialApp(
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: ThemeMode.dark,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: child,
+              ),
+            ),
+          );
+          await tester.runAsync(() async {
+            await Future<void>.delayed(const Duration(milliseconds: 30));
+          });
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        await pumpDarkScreen(const WelcomeScreen());
+        expect(find.text('Agrisora'), findsOneWidget);
+        expect(find.text('Farmer Login'), findsOneWidget);
+
+        await pumpDarkScreen(const FarmerLoginScreen());
+        expect(find.text('Farmer Sign In'), findsOneWidget);
+
+        await pumpDarkScreen(const HomeScreen());
+        await pumpDarkScreen(const PriceScreen());
+        await pumpDarkScreen(const MarketplaceScreen());
+        await pumpDarkScreen(const SettingsScreen());
+        await pumpDarkScreen(const AdminDashboard());
       },
       createHttpClient: (_) => _FakeHttpClient(),
     );

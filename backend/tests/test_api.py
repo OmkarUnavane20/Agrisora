@@ -157,13 +157,73 @@ def test_disease_detection_quality_gates(client):
     assert res_tiny.status_code == 422
     assert res_tiny.get_json()["error_code"] == "low_resolution"
 
-def test_weather_endpoint(client):
-    res = client.get("/api/weather?lat=19.99&lon=73.78&lang=mr")
+def test_weather_endpoint(client, monkeypatch):
+    class _Resp:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    def _fake_get(url, params=None, headers=None, timeout=None):
+        if "open-meteo.com" in url:
+            return _Resp(200, {
+                "current": {
+                    "time": "2026-12-13T10:00",
+                    "temperature_2m": 27.5,
+                    "apparent_temperature": 28.4,
+                    "relative_humidity_2m": 62,
+                    "precipitation": 0.0,
+                    "weather_code": 2,
+                    "cloud_cover": 35,
+                    "surface_pressure": 1014,
+                    "wind_speed_10m": 11.2,
+                    "wind_direction_10m": 225,
+                },
+                "hourly": {
+                    "time": [
+                        f"2026-12-{13 + (h // 24):02d}T{h % 24:02d}:00"
+                        for h in range(48)
+                    ],
+                    "temperature_2m": [25.0 + (h % 6) for h in range(48)],
+                    "relative_humidity_2m": [60 for _ in range(48)],
+                    "precipitation_probability": [15 for _ in range(48)],
+                    "precipitation": [0.0 for _ in range(48)],
+                    "weather_code": [2 for _ in range(48)],
+                    "wind_speed_10m": [10.0 for _ in range(48)],
+                },
+                "daily": {
+                    "time": [f"2026-12-{13 + d:02d}" for d in range(7)],
+                    "weather_code": [2 for _ in range(7)],
+                    "temperature_2m_max": [31.0 for _ in range(7)],
+                    "temperature_2m_min": [18.5 for _ in range(7)],
+                    "sunrise": ["2026-12-13T06:48" for _ in range(7)],
+                    "sunset": ["2026-12-13T17:58" for _ in range(7)],
+                    "uv_index_max": [6.5 for _ in range(7)],
+                    "precipitation_sum": [0.0 for _ in range(7)],
+                    "precipitation_probability_max": [15 for _ in range(7)],
+                    "wind_speed_10m_max": [14.0 for _ in range(7)],
+                },
+            })
+        return _Resp(200, {
+            "address": {
+                "village": "Ozar",
+                "county": "Niphad",
+                "state_district": "Nashik District",
+                "state": "Maharashtra",
+            }
+        })
+
+    monkeypatch.setattr("services.weather_service.requests.get", _fake_get)
+    res = client.get("/api/weather/current?lat=20.0882&lon=73.9277&lang=mr")
     assert res.status_code == 200
     data = res.get_json()
     assert data["success"] is True
-    assert "temp" in data["data"]
-    assert len(data["data"]["forecast"]) > 0
+    assert data["data"]["location"]["village"] == "Ozar"
+    assert len(data["data"]["hourly_forecast"]) == 24
+    assert len(data["data"]["forecast"]) == 7
+    assert len(data["data"]["agri_insights"]) >= 5
 
 def test_irrigation_suggest(client):
     payload = {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 
 class AccountDisabledScreen extends StatelessWidget {
@@ -8,6 +9,7 @@ class AccountDisabledScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = AppTheme.colors(context);
 
     return Scaffold(
@@ -32,7 +34,7 @@ class AccountDisabledScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Account Deactivated',
+                  l10n.accountDeactivated,
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -41,7 +43,7 @@ class AccountDisabledScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Your Agrisora account has been disabled or suspended by the administrator. Please contact your local agricultural center or system administrator for assistance.',
+                  l10n.accountDeactivatedDesc,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 15,
@@ -53,7 +55,7 @@ class AccountDisabledScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   onPressed: () => Provider.of<AuthProvider>(context, listen: false).logout(),
                   icon: const Icon(Icons.logout),
-                  label: const Text('Back to Login Portal'),
+                  label: Text(l10n.backToLoginPortal),
                 ),
               ],
             ),
