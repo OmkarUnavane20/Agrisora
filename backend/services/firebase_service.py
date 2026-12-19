@@ -1,11 +1,13 @@
+import hashlib
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import firebase_admin
+import jwt
 from firebase_admin import auth, credentials, firestore
 
 from config import BASE_DIR, Config
@@ -65,25 +67,60 @@ def _serialize_user_doc(data: Dict[str, Any]) -> Dict[str, Any]:
     return cleaned
 
 
-def init_firebase():
+def _get_otp_token_secret() -> str:
+    if Config.AUTH_TOKEN_SECRET:
+        return Config.AUTH_TOKEN_SECRET
+    if Config.FLASK_ENV == "production":
+        raise RuntimeError("AUTH_TOKEN_SECRET or SECRET_KEY must be set in production.")
+    return "agrisora-dev-otp-session-secret-change-in-prod"
+
+
+def _is_registration_completed(profile: Dict[str, Any]) -> bool:
+    if "registration_completed" in profile and profile.get("registration_completed") is not None:
+        return bool(profile.get("registration_completed"))
+    role = profile.get("role")
+    if role == "admin":
+        return True
+    if role == "farmer":
+        return bool((profile.get("name") or "").strip()) and bool((profile.get("mobile") or "").strip())
+    return False
+
+
+def _with_completion_flag(profile: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if profile is None:
+        return None
+    cleaned = _serialize_user_doc(profile)
+    cleaned.setdefault("taluka", "")
+    cleaned.setdefault("farm_area_acres", None)
+    cleaned["registration_completed"] = _is_registration_completed(cleaned)
+    return cleaned
+
+
+def _is_production_runtime() -> bool:
+    return (Config.FLASK_ENV or "").strip().lower() == "production" and not _is_testing()
+
+
+def init_firebase(strict_production: Optional[bool] = None):
     """
     Initializes the Firebase Admin SDK and Firestore client.
     Supports:
     1. Direct JSON string via FIREBASE_SERVICE_ACCOUNT_JSON (ideal for Render/cloud env vars)
     2. File path via FIREBASE_CREDENTIALS_PATH (local development)
     3. Google Application Default Credentials
-    4. Development fallback mode if credentials are not yet added
+    4. Local persistence fallback strictly in non-production environments.
+       In production (FLASK_ENV=production), missing or invalid credentials fail safely.
     """
     global _firebase_app, _firestore_db, _is_mock_mode
+    enforce_prod = _is_production_runtime() if strict_production is None else strict_production
 
     if _firebase_app is not None:
         return _firebase_app, _firestore_db
 
     try:
-        # Check if already initialized by another module
         _firebase_app = firebase_admin.get_app()
         _firestore_db = firestore.client()
-        logger.info("Firebase Admin SDK already initialized.")
+        _is_mock_mode = False
+        logger.info("Firebase Admin SDK already initialized (persistence mode: LIVE_FIREBASE).")
         return _firebase_app, _firestore_db
     except ValueError:
         pass
@@ -96,27 +133,31 @@ def init_firebase():
         try:
             cert_dict = json.loads(json_str)
             cred = credentials.Certificate(cert_dict)
-            logger.info("Loaded Firebase credentials from FIREBASE_SERVICE_ACCOUNT_JSON.")
+            logger.info("Loaded Firebase service account credentials from environment JSON.")
         except Exception as e:
-            logger.error(f"Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON: {e}")
+            logger.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON: %s", type(e).__name__)
+            if enforce_prod:
+                raise RuntimeError("Invalid FIREBASE_SERVICE_ACCOUNT_JSON in production.") from e
 
-    # Option 2: File path
+    # Option 2: File path (e.g., backend/serviceAccountKey.json)
     if cred is None:
         key_path = Path(Config.FIREBASE_CREDENTIALS_PATH)
         if key_path.is_file():
             try:
                 cred = credentials.Certificate(str(key_path))
-                logger.info(f"Loaded Firebase credentials from file: {key_path}")
+                logger.info("Loaded Firebase service account file from configured path.")
             except Exception as e:
-                logger.error(f"Failed to load certificate from {key_path}: {e}")
+                logger.error("Failed to load Firebase service account file: %s", type(e).__name__)
+                if enforce_prod:
+                    raise RuntimeError("Invalid Firebase service account file in production.") from e
 
     # Option 3: Standard Google Cloud Application Default Credentials
     if cred is None and os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
         try:
             cred = credentials.ApplicationDefault()
-            logger.info("Using Google Application Default Credentials for Firebase.")
+            logger.info("Loaded Google Application Default Credentials for Firebase.")
         except Exception as e:
-            logger.warning(f"Failed to load ADC: {e}")
+            logger.warning("Failed to load ADC for Firebase: %s", type(e).__name__)
 
     if cred is not None:
         try:
@@ -126,20 +167,37 @@ def init_firebase():
             _firebase_app = firebase_admin.initialize_app(cred, options)
             _firestore_db = firestore.client()
             _is_mock_mode = False
-            logger.info("Firebase Admin SDK & Firestore successfully connected!")
+            logger.info(
+                "Firebase Admin SDK & Cloud Firestore connected (project=%s, mode=LIVE_FIREBASE).",
+                Config.FIREBASE_PROJECT_ID or "default",
+            )
             return _firebase_app, _firestore_db
         except Exception as e:
-            logger.error(f"Firebase initialization failed: {e}")
+            logger.error("Firebase initialization failed: %s", type(e).__name__)
+            if enforce_prod:
+                raise RuntimeError("Failed to initialize Firebase Admin SDK in production.") from e
 
-    # Option 4: Local development fallback mode
+    if enforce_prod:
+        raise RuntimeError(
+            "Firebase Admin credentials are required in production. "
+            "Place serviceAccountKey.json in backend/ or set FIREBASE_SERVICE_ACCOUNT_JSON."
+        )
+
+    # Option 4: Local development fallback mode (never used silently in production)
     logger.warning(
-        "Notice: Firebase service account credentials not found. Running in Development Mock Mode.\n"
-        "Place your 'serviceAccountKey.json' in 'backend/' or set FIREBASE_SERVICE_ACCOUNT_JSON in .env "
-        "for live Firebase authentication."
+        "Persistence mode: LOCAL_FALLBACK (SQLite + .dev_firestore_users.json + HS256 JWT). "
+        "Place serviceAccountKey.json in backend/ for live Firebase Authentication & Cloud Firestore."
     )
     _is_mock_mode = True
     _load_mock_store()
     return None, None
+
+
+def get_persistence_mode() -> str:
+    """Returns active persistence mode ('live_firebase' or 'local_fallback')."""
+    if _firebase_app is None and not _is_mock_mode:
+        init_firebase()
+    return "local_fallback" if _is_mock_mode else "live_firebase"
 
 
 def is_mock_mode() -> bool:
@@ -157,12 +215,44 @@ def get_firestore_client():
     return _firestore_db
 
 
+def _verify_otp_session_token(token: str) -> Optional[Dict[str, Any]]:
+    """Verify an HS256 otp_session JWT issued after verified Email OTP."""
+    try:
+        header = jwt.get_unverified_header(token)
+    except jwt.PyJWTError:
+        return None
+
+    if header.get("alg") != "HS256":
+        return None
+
+    payload = jwt.decode(
+        token,
+        _get_otp_token_secret(),
+        algorithms=["HS256"],
+        options={"require": ["exp", "uid", "token_type"]},
+    )
+    if payload.get("token_type") != "otp_session":
+        raise ValueError("Invalid session token type.")
+
+    return {
+        "uid": payload["uid"],
+        "email": (payload.get("email") or "").strip().lower(),
+        "admin": False,
+        "role": payload.get("role") or "farmer",
+        "auth_provider": "email_otp",
+    }
+
+
 def verify_id_token(id_token: str) -> Dict[str, Any]:
     """
-    Verifies a Firebase ID token sent from the Flutter client.
+    Verifies a Firebase ID token or signed Email OTP session JWT sent from the Flutter client.
     Returns the decoded token claims dictionary.
-    Raises ValueError / auth.InvalidIdTokenError on failure.
+    Raises ValueError / auth.InvalidIdTokenError / jwt.PyJWTError on failure.
     """
+    otp_claims = _verify_otp_session_token(id_token)
+    if otp_claims is not None:
+        return otp_claims
+
     if is_mock_mode():
         # Development / PyTest fallback: support synthetic test tokens
         if id_token.startswith("mock_token_"):
@@ -222,7 +312,7 @@ def get_user_profile(uid: str) -> Optional[Dict[str, Any]]:
     if is_mock_mode():
         if not _mock_users_store:
             _load_mock_store()
-        return _mock_users_store.get(uid)
+        return _with_completion_flag(_mock_users_store.get(uid))
 
     db = get_firestore_client()
     if db is None:
@@ -231,8 +321,99 @@ def get_user_profile(uid: str) -> Optional[Dict[str, Any]]:
     doc_ref = db.collection("users").document(uid)
     doc = doc_ref.get()
     if doc.exists:
-        return _serialize_user_doc(doc.to_dict() or {})
+        return _with_completion_flag(doc.to_dict() or {})
     return None
+
+
+def find_user_by_email(email: str) -> Optional[Dict[str, Any]]:
+    """Look up an existing user profile by normalized email address."""
+    normalized = email.strip().lower()
+    if not normalized:
+        return None
+
+    if is_mock_mode():
+        if not _mock_users_store:
+            _load_mock_store()
+        for doc in _mock_users_store.values():
+            if (doc.get("email") or "").strip().lower() == normalized:
+                return _with_completion_flag(doc)
+        return None
+
+    db = get_firestore_client()
+    if db is not None:
+        try:
+            docs = db.collection("users").where("email", "==", normalized).limit(1).stream()
+            for doc in docs:
+                data = doc.to_dict() or {}
+                data.setdefault("uid", doc.id)
+                return _with_completion_flag(data)
+        except Exception as exc:
+            logger.warning(f"Firestore email lookup failed: {exc}")
+
+    try:
+        fb_user = auth.get_user_by_email(normalized)
+        return get_user_profile(fb_user.uid)
+    except Exception:
+        return None
+
+
+def issue_otp_auth_session(email: str) -> Tuple[Optional[str], Optional[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Issues a verified farmer auth session after Email OTP verification.
+    Prevents duplicate farmer UIDs per email, blocks admin logins here, and supports
+    both Firebase Admin custom tokens (when configured) and signed HS256 session JWTs.
+    """
+    normalized = email.strip().lower()
+    existing = find_user_by_email(normalized)
+
+    if existing:
+        if existing.get("role") == "admin":
+            raise PermissionError("Administrator accounts must sign in using the Admin Portal.")
+        if existing.get("status") == "disabled":
+            raise PermissionError("Your account has been deactivated. Please contact the administrator.")
+
+    firebase_custom_token: Optional[str] = None
+    if is_mock_mode():
+        uid = existing["uid"] if existing and existing.get("uid") else (
+            f"farmer_{hashlib.sha256(normalized.encode('utf-8')).hexdigest()[:20]}"
+        )
+    else:
+        try:
+            fb_user = auth.get_user_by_email(normalized)
+            if not getattr(fb_user, "email_verified", False):
+                auth.update_user(fb_user.uid, email_verified=True)
+        except auth.UserNotFoundError:
+            fb_user = auth.create_user(email=normalized, email_verified=True)
+        uid = fb_user.uid
+        raw_custom = auth.create_custom_token(uid, {"role": "farmer", "otp_verified": True})
+        firebase_custom_token = raw_custom.decode("utf-8") if isinstance(raw_custom, bytes) else str(raw_custom)
+
+    now = datetime.now(timezone.utc)
+    exp = now + timedelta(seconds=Config.AUTH_TOKEN_TTL_SECONDS)
+    role = existing.get("role", "farmer") if existing else "pending"
+    session_token = jwt.encode(
+        {
+            "sub": uid,
+            "uid": uid,
+            "email": normalized,
+            "role": role,
+            "token_type": "otp_session",
+            "iat": int(now.timestamp()),
+            "exp": int(exp.timestamp()),
+        },
+        _get_otp_token_secret(),
+        algorithm="HS256",
+    )
+
+    return (
+        firebase_custom_token,
+        existing,
+        {
+            "uid": uid,
+            "session_token": session_token,
+            "expires_in": Config.AUTH_TOKEN_TTL_SECONDS,
+        },
+    )
 
 
 def create_farmer_profile(
@@ -241,11 +422,14 @@ def create_farmer_profile(
     name: str,
     mobile: str,
     village: Optional[str] = None,
+    taluka: Optional[str] = None,
     district: Optional[str] = None,
     state: Optional[str] = "Maharashtra",
+    farm_area_acres: Optional[float] = None,
+    registration_completed: bool = True,
 ) -> Dict[str, Any]:
     """
-    Creates a new farmer profile in Firestore under users/{uid}.
+    Creates or completes a farmer profile in Firestore under users/{uid}.
     CRITICAL: The backend assigns role='farmer' and status='active'.
     User roles supplied by frontend are never trusted.
     """
@@ -258,22 +442,42 @@ def create_farmer_profile(
         "role": "farmer",
         "status": "active",
         "village": (village or "").strip(),
+        "taluka": (taluka or "").strip(),
         "district": (district or "").strip(),
         "state": (state or "Maharashtra").strip(),
+        "farm_area_acres": farm_area_acres,
+        "registration_completed": bool(registration_completed),
+        "updatedAt": firestore.SERVER_TIMESTAMP if not is_mock_mode() else now_iso,
         "createdAt": firestore.SERVER_TIMESTAMP if not is_mock_mode() else now_iso,
     }
 
     if is_mock_mode():
         _mock_users_store[uid] = dict(profile)
         _save_mock_store()
-        return _mock_users_store[uid]
+        return _with_completion_flag(_mock_users_store[uid]) or dict(profile)
 
     db = get_firestore_client()
     if db is not None:
-        db.collection("users").document(uid).set(profile)
-        # Fetch fresh doc
-        return get_user_profile(uid) or _serialize_user_doc(profile)
-    return _serialize_user_doc(profile)
+        db.collection("users").document(uid).set(profile, merge=True)
+        farmer_doc = {
+            "uid": uid,
+            "fullName": profile["name"],
+            "email": profile["email"],
+            "mobileNumber": profile["mobile"],
+            "state": profile["state"],
+            "district": profile["district"],
+            "taluka": profile["taluka"],
+            "village": profile["village"],
+            "farmLandArea": farm_area_acres,
+            "profilePhoto": profile.get("photo_url", ""),
+            "profileCompleted": bool(registration_completed),
+            "accountStatus": "active",
+            "createdAt": profile["createdAt"],
+            "updatedAt": profile["updatedAt"],
+        }
+        db.collection("farmers").document(uid).set(farmer_doc, merge=True)
+        return get_user_profile(uid) or (_with_completion_flag(profile) or dict(profile))
+    return _with_completion_flag(profile) or dict(profile)
 
 
 def create_admin_user(
@@ -411,16 +615,41 @@ def list_all_farmers(limit: int = 100) -> List[Dict[str, Any]]:
     return farmers
 
 
-def update_user_profile(uid: str, updates: Dict[str, Any]) -> Tuple[bool, Optional[str], Optional[Dict[str, Any]]]:
+def update_user_profile(
+    uid: str,
+    updates: Dict[str, Any],
+    include_consent_fields: bool = False,
+) -> Tuple[bool, Optional[str], Optional[Dict[str, Any]]]:
     """
-    Updates safe profile fields (name, mobile, village, district, state, photo_url)
-    for an existing user in Firestore or local mock store.
-    Never modifies role, status, uid, or email.
+    Updates safe profile fields (name, mobile, village, taluka, district, state,
+    farm_area_acres, photo_url, registration_completed) for an existing user in
+    Firestore or local mock store. Never modifies role, status, uid, or email.
     """
-    allowed_fields = {"name", "mobile", "village", "district", "state", "photo_url"}
+    allowed_fields = {
+        "name",
+        "mobile",
+        "village",
+        "taluka",
+        "district",
+        "state",
+        "farm_area_acres",
+        "photo_url",
+        "registration_completed",
+        "updatedAt",
+    }
+    if include_consent_fields:
+        allowed_fields.update({
+            "termsAccepted",
+            "privacyAccepted",
+            "termsVersion",
+            "privacyPolicyVersion",
+            "consentStatus",
+            "consentAcceptedAt",
+        })
     sanitized = {k: v for k, v in updates.items() if k in allowed_fields}
     if not sanitized:
         return False, "No valid profile fields provided.", None
+    sanitized.setdefault("updatedAt", datetime.now(timezone.utc).isoformat())
 
     if is_mock_mode():
         if not _mock_users_store:
@@ -429,7 +658,7 @@ def update_user_profile(uid: str, updates: Dict[str, Any]) -> Tuple[bool, Option
             return False, "User profile not found.", None
         _mock_users_store[uid].update(sanitized)
         _save_mock_store()
-        return True, None, dict(_mock_users_store[uid])
+        return True, None, _with_completion_flag(_mock_users_store[uid])
 
     try:
         db = get_firestore_client()
@@ -440,6 +669,32 @@ def update_user_profile(uid: str, updates: Dict[str, Any]) -> Tuple[bool, Option
         if not doc.exists:
             return False, "User profile not found.", None
         user_ref.update(sanitized)
+        farmer_mirror: Dict[str, Any] = {"updatedAt": sanitized["updatedAt"]}
+        key_map = {
+            "name": "fullName",
+            "mobile": "mobileNumber",
+            "farm_area_acres": "farmLandArea",
+            "photo_url": "profilePhoto",
+            "registration_completed": "profileCompleted",
+        }
+        for src_key, val in sanitized.items():
+            if src_key in key_map:
+                farmer_mirror[key_map[src_key]] = val
+            elif src_key in {
+                "state",
+                "district",
+                "taluka",
+                "village",
+                "termsAccepted",
+                "privacyAccepted",
+                "termsVersion",
+                "privacyPolicyVersion",
+                "consentStatus",
+                "consentAcceptedAt",
+            }:
+                farmer_mirror[src_key] = val
+        if farmer_mirror:
+            db.collection("farmers").document(uid).set(farmer_mirror, merge=True)
         updated = get_user_profile(uid)
         return True, None, updated
     except Exception as e:

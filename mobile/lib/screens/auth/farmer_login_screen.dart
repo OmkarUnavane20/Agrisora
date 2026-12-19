@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../utils/notification_helper.dart';
-import 'farmer_register_screen.dart';
-import 'forgot_password_screen.dart';
+import 'otp_verification_screen.dart';
 
 class FarmerLoginScreen extends StatefulWidget {
   const FarmerLoginScreen({super.key});
@@ -17,39 +17,60 @@ class FarmerLoginScreen extends StatefulWidget {
 class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _isLoading = false;
+  bool _isSending = false;
+
+  static final RegExp _emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   @override
   void dispose() {
     _emailController.dispose();
-    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _handleLogin() async {
+  Future<void> _handleSendOtp() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() => _isSending = true);
     final auth = Provider.of<AuthProvider>(context, listen: false);
+    final lang = Provider.of<LocaleProvider>(context, listen: false).languageCode;
+    final cleanEmail = _emailController.text.trim().toLowerCase();
 
-    final success = await auth.loginFarmer(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
+    final result = await auth.sendFarmerOtp(email: cleanEmail, lang: lang);
 
     if (!mounted) return;
-    setState(() => _isLoading = false);
+    setState(() => _isSending = false);
 
-    if (success) {
-      // Pop back to root so AuthRouter handles role-based routing to HomeScreen (Farmer Dashboard)
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else if (auth.isAccountDisabled) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+    if (result != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OtpVerificationScreen(
+            email: result.email,
+            initialResendSeconds: result.resendCooldownSeconds,
+            expiresInSeconds: result.expiresInSeconds,
+          ),
+        ),
+      );
+    } else if (auth.errorCode == 'otp_cooldown' && auth.retryAfterSeconds != null) {
+      // Allow jumping back to the active challenge screen with the remaining timer
+      NotificationHelper.show(
+        context,
+        auth.errorMessage ?? AppLocalizations.of(context)!.error,
+        isError: true,
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OtpVerificationScreen(
+            email: cleanEmail,
+            initialResendSeconds: auth.retryAfterSeconds!,
+            expiresInSeconds: 300,
+          ),
+        ),
+      );
     } else {
-      final error = auth.errorMessage ?? AppLocalizations.of(context)!.invalidCredentials;
-      NotificationHelper.show(context, error, isError: true);
+      final l10n = AppLocalizations.of(context)!;
+      NotificationHelper.show(context, auth.errorMessage ?? l10n.error, isError: true);
     }
   }
 
@@ -63,7 +84,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          l10n.farmerSignIn,
+          l10n.farmerPortal,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: colors.primaryText,
@@ -77,212 +98,157 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 115,
-                        height: 115,
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: isDark ? colors.elevatedCard : colors.softGreen,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: colors.secondary.withValues(alpha: 0.4),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: isDark
-                                  ? Colors.black.withValues(alpha: 0.28)
-                                  : Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Container(
-                            width: 105,
-                            height: 105,
-                            color: Colors.white,
-                            alignment: Alignment.center,
-                            child: Image.asset(
-                              'assets/app_logo.png',
-                              width: 89,
-                              height: 89,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Agrisora',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: colors.primaryText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.farmerLoginHeading,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: colors.primaryText,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.farmerLoginDesc,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isDark ? colors.mutedText : colors.secondaryText,
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Email Field
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    labelText: l10n.emailLabel,
-                    hintText: l10n.emailPlaceholder,
-                    prefixIcon: Icon(Icons.email_outlined, color: iconAccent),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: colors.primary, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.requiredField;
-                    }
-                    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())) {
-                      return l10n.invalidEmail;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // Password Field
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _isLoading ? null : _handleLogin(),
-                  decoration: InputDecoration(
-                    labelText: l10n.passwordLabel,
-                    prefixIcon: Icon(Icons.lock_outline, color: iconAccent),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                        color: colors.mutedText,
-                      ),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                    ),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: colors.primary, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return l10n.requiredField;
-                    }
-                    if (value.length < 6) {
-                      return l10n.passwordRules;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 8),
-
-                // Forgot Password Link
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ForgotPasswordScreen(initialEmail: _emailController.text.trim()),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      l10n.forgotPassword,
-                      style: TextStyle(
-                        color: isDark ? colors.secondary : colors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Login Button
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _handleLogin,
-                  child: _isLoading
-                      ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(
-                          l10n.signInAsFarmer,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                ),
-                const SizedBox(height: 20),
-
-                // Register Navigation Link
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(l10n.dontHaveAccount, style: TextStyle(color: colors.secondaryText)),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(builder: (_) => const FarmerRegisterScreen()),
-                        );
-                      },
-                      child: Text(
-                        l10n.registerNow,
-                        style: TextStyle(
-                          color: colors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 112,
+                            height: 112,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: isDark ? colors.elevatedCard : colors.softGreen,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colors.secondary.withValues(alpha: 0.4),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: isDark
+                                      ? Colors.black.withValues(alpha: 0.3)
+                                      : Colors.black.withValues(alpha: 0.06),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: Container(
+                                width: 100,
+                                height: 100,
+                                color: Colors.white,
+                                alignment: Alignment.center,
+                                child: Image.asset(
+                                  'assets/app_logo.png',
+                                  width: 84,
+                                  height: 84,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.farmerOtpLoginHeading,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? colors.primaryText : colors.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.farmerOtpLoginDesc,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: isDark ? colors.mutedText : colors.secondaryText,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) {
+                              if (!_isSending) _handleSendOtp();
+                            },
+                            decoration: InputDecoration(
+                              labelText: l10n.emailRequiredLabel,
+                              hintText: l10n.emailPlaceholder,
+                              prefixIcon: Icon(Icons.email_outlined, color: iconAccent),
+                            ),
+                            validator: (val) {
+                              final email = val?.trim() ?? '';
+                              if (email.isEmpty || !_emailRegex.hasMatch(email)) {
+                                return l10n.invalidEmailErr;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Icon(Icons.timer_outlined, size: 16, color: colors.mutedText),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  l10n.otpExpiryNote,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: colors.mutedText,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton.icon(
+                            onPressed: _isSending ? null : _handleSendOtp,
+                            icon: _isSending
+                                ? SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      color: Theme.of(context).colorScheme.onPrimary,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.send_rounded, size: 18),
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            label: Text(
+                              _isSending ? l10n.sendingOtpLabel : l10n.sendOtpButton,
+                              style: const TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

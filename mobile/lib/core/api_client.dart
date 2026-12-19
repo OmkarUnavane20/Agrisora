@@ -11,7 +11,11 @@ import 'constants.dart';
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
-  ApiException(this.message, [this.statusCode]);
+  final String? code;
+  final Map<String, dynamic>? data;
+  ApiException(this.message, [this.statusCode, this.code, this.data]);
+
+  bool get isUnauthorized => statusCode == 401;
 
   @override
   String toString() => message;
@@ -19,10 +23,42 @@ class ApiException implements Exception {
 
 class ApiClient {
   static const Duration timeoutDuration = Duration(seconds: 20);
+  static String? _resolvedBaseUrl;
 
   static Future<String> getBaseUrl() async {
+    if (_resolvedBaseUrl != null && _resolvedBaseUrl!.isNotEmpty) {
+      return _resolvedBaseUrl!;
+    }
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(AppConstants.keyBaseUrl) ?? AppConstants.defaultBaseUrl;
+    final saved = prefs.getString(AppConstants.keyBaseUrl);
+    return (saved != null && saved.trim().isNotEmpty)
+        ? saved.trim()
+        : AppConstants.defaultBaseUrl;
+  }
+
+  static void clearCachedBaseUrl() {
+    _resolvedBaseUrl = null;
+  }
+
+  static Future<String?> _autoResolveReachableBaseUrl(String failedUrl) async {
+    final candidates = <String>[
+      if (AppConstants.defaultBaseUrl != failedUrl) AppConstants.defaultBaseUrl,
+      ...AppConstants.fallbackBaseUrls.where((u) => u != failedUrl),
+    ];
+    for (final candidate in candidates) {
+      try {
+        final health = await http
+            .get(Uri.parse('$candidate/api/health'))
+            .timeout(const Duration(seconds: 2));
+        if (health.statusCode == 200) {
+          _resolvedBaseUrl = candidate;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(AppConstants.keyBaseUrl, candidate);
+          return candidate;
+        }
+      } catch (_) {}
+    }
+    return null;
   }
 
   static Future<String?> getDeviceId() async {
@@ -35,20 +71,51 @@ class ApiClient {
     return id;
   }
 
-  static Future<Map<String, dynamic>> get(String endpoint, {Map<String, String>? queryParams}) async {
+  static Future<http.Response> _sendWithFallback(
+    Future<http.Response> Function(String root) sender,
+  ) async {
     final baseUrl = await getBaseUrl();
-    var uri = Uri.parse('$baseUrl$endpoint');
-    if (queryParams != null && queryParams.isNotEmpty) {
-      uri = uri.replace(queryParameters: queryParams);
+    try {
+      return await sender(baseUrl).timeout(timeoutDuration);
+    } on TimeoutException {
+      final fallback = await _autoResolveReachableBaseUrl(baseUrl);
+      if (fallback != null) {
+        return await sender(fallback).timeout(timeoutDuration);
+      }
+      rethrow;
+    } on SocketException {
+      final fallback = await _autoResolveReachableBaseUrl(baseUrl);
+      if (fallback != null) {
+        return await sender(fallback).timeout(timeoutDuration);
+      }
+      rethrow;
+    } on http.ClientException {
+      final fallback = await _autoResolveReachableBaseUrl(baseUrl);
+      if (fallback != null) {
+        return await sender(fallback).timeout(timeoutDuration);
+      }
+      rethrow;
+    }
+  }
+
+  static Future<Map<String, dynamic>> get(String endpoint, {Map<String, String>? queryParams}) async {
+    Uri buildUri(String root) {
+      var uri = Uri.parse('$root$endpoint');
+      if (queryParams != null && queryParams.isNotEmpty) {
+        uri = uri.replace(queryParameters: queryParams);
+      }
+      return uri;
     }
 
     try {
-      final response = await http.get(uri, headers: await _headers()).timeout(timeoutDuration);
+      final response = await _sendWithFallback(
+        (root) async => await http.get(buildUri(root), headers: await _headers()),
+      );
       return _processResponse(response);
     } on TimeoutException {
       throw ApiException('Request timed out. Please check your connection and try again.');
     } on SocketException {
-      throw ApiException('Cannot reach the server. Please verify your internet or backend IP address in Settings.');
+      throw ApiException('Cannot reach the server. Please check your internet connection and retry.');
     } on http.ClientException {
       throw ApiException('Network connection failed. Please retry.');
     } catch (e) {
@@ -58,29 +125,33 @@ class ApiClient {
   }
 
   static Future<Map<String, dynamic>> post(String endpoint, Map<String, dynamic> body, {Map<String, String>? queryParams}) async {
-    final baseUrl = await getBaseUrl();
-    var uri = Uri.parse('$baseUrl$endpoint');
-    if (queryParams != null && queryParams.isNotEmpty) {
-      uri = uri.replace(queryParameters: queryParams);
+    Uri buildUri(String root) {
+      var uri = Uri.parse('$root$endpoint');
+      if (queryParams != null && queryParams.isNotEmpty) {
+        uri = uri.replace(queryParameters: queryParams);
+      }
+      return uri;
     }
 
-    try {
-      final deviceId = await getDeviceId();
-      final fullBody = Map<String, dynamic>.from(body);
-      if (!fullBody.containsKey('device_id')) {
-        fullBody['device_id'] = deviceId;
-      }
+    final deviceId = await getDeviceId();
+    final fullBody = Map<String, dynamic>.from(body);
+    if (!fullBody.containsKey('device_id')) {
+      fullBody['device_id'] = deviceId;
+    }
+    final headers = await _headers(json: true);
+    final encodedBody = jsonEncode(fullBody);
 
-      final response = await http.post(
-        uri,
-        headers: await _headers(json: true),
-        body: jsonEncode(fullBody),
-      ).timeout(timeoutDuration);
+    try {
+      final response = await _sendWithFallback(
+        (root) => http.post(buildUri(root), headers: headers, body: encodedBody),
+      );
       return _processResponse(response);
     } on TimeoutException {
       throw ApiException('Server took too long to respond. Please retry.');
     } on SocketException {
-      throw ApiException('Server unreachable. Please check backend connection.');
+      throw ApiException('Server unreachable. Please check your internet connection and retry.');
+    } on http.ClientException {
+      throw ApiException('Network connection failed. Please retry.');
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException('Request error: $e');
@@ -88,23 +159,28 @@ class ApiClient {
   }
 
   static Future<Map<String, dynamic>> patch(String endpoint, Map<String, dynamic> body, {Map<String, String>? queryParams}) async {
-    final baseUrl = await getBaseUrl();
-    var uri = Uri.parse('$baseUrl$endpoint');
-    if (queryParams != null && queryParams.isNotEmpty) {
-      uri = uri.replace(queryParameters: queryParams);
+    Uri buildUri(String root) {
+      var uri = Uri.parse('$root$endpoint');
+      if (queryParams != null && queryParams.isNotEmpty) {
+        uri = uri.replace(queryParameters: queryParams);
+      }
+      return uri;
     }
 
+    final headers = await _headers(json: true);
+    final encodedBody = jsonEncode(body);
+
     try {
-      final response = await http.patch(
-        uri,
-        headers: await _headers(json: true),
-        body: jsonEncode(body),
-      ).timeout(timeoutDuration);
+      final response = await _sendWithFallback(
+        (root) => http.patch(buildUri(root), headers: headers, body: encodedBody),
+      );
       return _processResponse(response);
     } on TimeoutException {
       throw ApiException('Request timed out. Please retry.');
     } on SocketException {
       throw ApiException('Server unreachable. Please check backend connection.');
+    } on http.ClientException {
+      throw ApiException('Network connection failed. Please retry.');
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException('Request error: $e');
@@ -112,22 +188,25 @@ class ApiClient {
   }
 
   static Future<Map<String, dynamic>> delete(String endpoint, {Map<String, String>? queryParams}) async {
-    final baseUrl = await getBaseUrl();
-    var uri = Uri.parse('$baseUrl$endpoint');
-    if (queryParams != null && queryParams.isNotEmpty) {
-      uri = uri.replace(queryParameters: queryParams);
+    Uri buildUri(String root) {
+      var uri = Uri.parse('$root$endpoint');
+      if (queryParams != null && queryParams.isNotEmpty) {
+        uri = uri.replace(queryParameters: queryParams);
+      }
+      return uri;
     }
 
     try {
-      final response = await http.delete(
-        uri,
-        headers: await _headers(),
-      ).timeout(timeoutDuration);
+      final response = await _sendWithFallback(
+        (root) async => await http.delete(buildUri(root), headers: await _headers()),
+      );
       return _processResponse(response);
     } on TimeoutException {
       throw ApiException('Request timed out. Please retry.');
     } on SocketException {
       throw ApiException('Server unreachable. Please check backend connection.');
+    } on http.ClientException {
+      throw ApiException('Network connection failed. Please retry.');
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException('Request error: $e');
@@ -204,14 +283,28 @@ class ApiClient {
   static Map<String, dynamic> _processResponse(http.Response response) {
     try {
       final Map<String, dynamic> jsonBody = jsonDecode(utf8.decode(response.bodyBytes));
+      final code = jsonBody['code'] as String?;
+      final data = jsonBody['data'] is Map<String, dynamic>
+          ? jsonBody['data'] as Map<String, dynamic>
+          : null;
       if (response.statusCode >= 200 && response.statusCode < 300) {
         if (jsonBody['success'] == true) {
           return jsonBody;
         } else {
-          throw ApiException(jsonBody['error'] ?? 'Server reported an error', response.statusCode);
+          throw ApiException(
+            jsonBody['error'] ?? 'Server reported an error',
+            response.statusCode,
+            code,
+            data,
+          );
         }
       } else {
-        throw ApiException(jsonBody['error'] ?? 'Server error (${response.statusCode})', response.statusCode);
+        throw ApiException(
+          jsonBody['error'] ?? 'Server error (${response.statusCode})',
+          response.statusCode,
+          code,
+          data,
+        );
       }
     } on FormatException {
       throw ApiException('Invalid response format from server (${response.statusCode})', response.statusCode);

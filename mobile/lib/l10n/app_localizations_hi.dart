@@ -1423,4 +1423,247 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get weatherUnavailableHint =>
       'कृपया इंटरनेट या मौसम सेवा जांचकर पुनः प्रयास करें।';
+
+  @override
+  String get continueWithEmailOtp => 'ईमेल OTP से जारी रखें';
+
+  @override
+  String get farmerOtpLoginHeading => 'ईमेल OTP से लॉगिन करें';
+
+  @override
+  String get farmerOtpLoginDesc =>
+      'सुरक्षित 6-अंकीय सत्यापन कोड पाने के लिए अपना ईमेल दर्ज करें। पासवर्ड की आवश्यकता नहीं है।';
+
+  @override
+  String get sendOtpButton => '6-अंकीय OTP भेजें';
+
+  @override
+  String get sendingOtpLabel => 'OTP भेजा जा रहा है...';
+
+  @override
+  String get verifyOtpTitle => 'अपना ईमेल सत्यापित करें';
+
+  @override
+  String otpSentSubtitle(String email) {
+    return '$email पर भेजा गया 6-अंकीय कोड दर्ज करें';
+  }
+
+  @override
+  String get otpExpiryNote => 'कोड 5 मिनट में समाप्त हो जाएगा';
+
+  @override
+  String get verifyAndContinueButton => 'सत्यापित करें और आगे बढ़ें';
+
+  @override
+  String get verifyingOtpLabel => 'कोड सत्यापित हो रहा है...';
+
+  @override
+  String resendOtpIn(String seconds) {
+    return '$seconds सेकंड में पुनः OTP भेजें';
+  }
+
+  @override
+  String get resendOtpButton => 'OTP पुनः भेजें';
+
+  @override
+  String get otpResentSuccess =>
+      'आपके ईमेल पर नया 6-अंकीय OTP भेज दिया गया है।';
+
+  @override
+  String get enterCompleteOtpError => 'कृपया पूरा 6-अंकीय OTP दर्ज करें।';
+
+  @override
+  String get changeEmailLink => 'ईमेल पता बदलें';
+
+  @override
+  String get completeProfileTitle => 'अपनी प्रोफ़ाइल पूरी करें';
+
+  @override
+  String get completeProfileHeading => 'अपने खेत के बारे में बताएं';
+
+  @override
+  String get completeProfileDesc =>
+      'आपके गांव के अनुसार फसल, मौसम और मंडी सलाह के लिए कृपया अपना विवरण पूरा करें।';
+
+  @override
+  String get verifiedLabel => 'सत्यापित';
+
+  @override
+  String get talukaRequiredLabel => 'तहसील *';
+
+  @override
+  String get villageRequiredLabel => 'गाँव / कस्बा *';
+
+  @override
+  String get stateRequiredLabel => 'राज्य *';
+
+  @override
+  String get districtRequiredLabel => 'जिला *';
+
+  @override
+  String get farmAreaLabel => 'खेत का क्षेत्रफल (एकड़)';
+
+  @override
+  String get farmAreaHint => 'जैसे 4.5';
+
+  @override
+  String get useCurrentLocationBtn => 'वर्तमान स्थान का उपयोग करें';
+
+  @override
+  String get detectingLocationMsg => 'स्थान पता लगाया जा रहा है...';
+
+  @override
+  String get locationFilledMsg => 'GPS से स्थान विवरण भर दिया गया है।';
+
+  @override
+  String get enterManuallyOption => 'अन्य / स्वयं लिखें';
+
+  @override
+  String get saveAndContinueButton => 'सहेजें और डैशबोर्ड पर जाएं';
+
+  @override
+  String get optionalPhotoHint =>
+      'प्रोफ़ाइल फ़ोटो जोड़ने के लिए टैप करें (वैकल्पिक)';
+
+  @override
+  String get selectOrEnterStateErr => 'कृपया राज्य चुनें या लिखें।';
+
+  @override
+  String get selectOrEnterDistrictErr => 'कृपया जिला चुनें या लिखें।';
+
+  @override
+  String get selectOrEnterTalukaErr => 'कृपया तहसील चुनें या लिखें।';
+
+  @override
+  String get enterVillageErr => 'कृपया अपने गाँव का नाम दर्ज करें।';
+
+  @override
+  String get invalidFarmAreaErr =>
+      'मान्य खेत क्षेत्रफल (एकड़ में) दर्ज करें या खाली छोड़ें।';
+
+  @override
+  String get invalidEmailErr => 'कृपया मान्य ईमेल पता दर्ज करें।';
+
+  @override
+  String get invalidMobileErr =>
+      'कृपया 10 से 15 अंकों का मान्य मोबाइल नंबर दर्ज करें।';
+
+  @override
+  String get talukaLabel => 'तहसील';
+
+  @override
+  String get legalAndPoliciesTitle => 'कानूनी और नीतियां';
+
+  @override
+  String get termsAndConditionsTitle => 'नियम और शर्तें';
+
+  @override
+  String get privacyPolicyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get aiDisclaimerTitle => 'AI अस्वीकरण (Disclaimer)';
+
+  @override
+  String get farmerGuidelinesTitle => 'किसान उपयोग दिशानिर्देश';
+
+  @override
+  String get consentScreenTitle => 'नियम व गोपनीयता सहमति';
+
+  @override
+  String get consentHeading => 'कानूनी नीतियां पढ़ें और स्वीकारें';
+
+  @override
+  String get consentDesc =>
+      'AgriSora का उपयोग जारी रखने के लिए कृपया नियम व शर्तें और गोपनीयता नीति पढ़कर स्वयं सहमति दें।';
+
+  @override
+  String get consentRenewalNotice =>
+      'हमारी अनिवार्य कानूनी नीतियां अपडेट की गई हैं। आगे बढ़ने के लिए कृपया नया संस्करण पढ़ें और सहमति दें।';
+
+  @override
+  String get acceptTermsCheckbox =>
+      'मैंने नियम और शर्तें पढ़ ली हैं और उनसे सहमत हूं।';
+
+  @override
+  String get acceptPrivacyCheckbox =>
+      'मैंने गोपनीयता नीति पढ़ ली है और इसे समझ लिया है।';
+
+  @override
+  String get viewDocumentLink => 'पूरा दस्तावेज़ पढ़ें';
+
+  @override
+  String get optionalPermissionsNote =>
+      'वैकल्पिक अनुमतियां (GPS लोकेशन, कैमरा, गैलरी) केवल तभी अलग से मांगी जाती हैं जब आप उन सुविधाओं का उपयोग करते हैं।';
+
+  @override
+  String get acceptAndContinueBtn => 'स्वीकारें और आगे बढ़ें';
+
+  @override
+  String get savingConsentMsg => 'सहमति सहेजी जा रही है...';
+
+  @override
+  String policyVersionBadge(String version) {
+    return 'संस्करण $version';
+  }
+
+  @override
+  String effectiveDateBadge(String date) {
+    return 'प्रभावी तिथि $date';
+  }
+
+  @override
+  String get referenceDocumentsHeading => 'महत्वपूर्ण सूचनाएं';
+
+  @override
+  String get accountDeletionSectionTitle => 'खाता और डेटा नियंत्रण';
+
+  @override
+  String get requestDataDeletionTitle => 'डेटा हटाने का अनुरोध करें';
+
+  @override
+  String get requestDataDeletionSubtitle =>
+      'DPDP अधिनियम के तहत व्यक्तिगत डेटा हटाने का अनुरोध दर्ज करें';
+
+  @override
+  String get deleteAccountTitle => 'खाता स्थायी रूप से हटाएं';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'अपना किसान खाता और व्यक्तिगत डेटा स्थायी रूप से मिटाएं';
+
+  @override
+  String get dataDeletionDialogDesc =>
+      'यह अनुरोध डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम के अनुसार डेटा हटाने के लिए प्रशासकों को भेजा जाएगा।';
+
+  @override
+  String get deletionReasonLabel => 'कारण (वैकल्पिक)';
+
+  @override
+  String get deletionRequestSuccessMsg =>
+      'डेटा हटाने का अनुरोध सफलतापूर्वक दर्ज किया गया।';
+
+  @override
+  String get deleteAccountWarning =>
+      'इससे आपकी किसान प्रोफ़ाइल, सहेजी गई फसलें, सिंचाई कार्यक्रम, खर्च, रोग जांच इतिहास, चैट इतिहास और मंडी लिस्टिंग स्थायी रूप से हट जाएंगी। पुष्टि के लिए ईमेल OTP सत्यापित करें।';
+
+  @override
+  String get sendDeletionOtpBtn => 'सत्यापन OTP भेजें';
+
+  @override
+  String get enterDeletionOtpLabel => '6-अंकीय सत्यापन OTP दर्ज करें';
+
+  @override
+  String get confirmDeleteAccountBtn => 'खाता स्थायी रूप से हटाएं';
+
+  @override
+  String get accountDeletedSuccessMsg =>
+      'आपका खाता और व्यक्तिगत डेटा स्थायी रूप से हटा दिया गया है।';
+
+  @override
+  String consentHistorySummary(String termsVer, String privacyVer) {
+    return 'नियम v$termsVer और गोपनीयता v$privacyVer स्वीकृत';
+  }
+
+  @override
+  String get grievanceContactLabel => 'शिकायत एवं गोपनीयता संपर्क';
 }

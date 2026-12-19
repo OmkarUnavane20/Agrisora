@@ -512,5 +512,115 @@
   "villageLocalityPrefix": "Locality",
   "talukaPrefix": "Taluka",
   "districtPrefix": "District",
-  "weatherUnavailableHint": "Check internet connection or weather service and retry."
+  "weatherUnavailableHint": "Check internet connection or weather service and retry.",
+  "continueWithEmailOtp": "Continue with Email OTP",
+  "farmerOtpLoginHeading": "Sign In with Email OTP",
+  "farmerOtpLoginDesc": "Enter your email address to receive a secure 6-digit verification code. No password needed.",
+  "sendOtpButton": "Send 6-Digit OTP",
+  "sendingOtpLabel": "Sending OTP...",
+  "verifyOtpTitle": "Verify Your Email",
+  "otpSentSubtitle": "Enter the 6-digit code sent to {email}",
+  "@otpSentSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "otpExpiryNote": "Code expires in 5 minutes",
+  "verifyAndContinueButton": "Verify & Continue",
+  "verifyingOtpLabel": "Verifying code...",
+  "resendOtpIn": "Resend OTP in {seconds}s",
+  "@resendOtpIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "resendOtpButton": "Resend OTP",
+  "otpResentSuccess": "A new 6-digit OTP has been sent to your email.",
+  "enterCompleteOtpError": "Please enter all 6 digits of the OTP.",
+  "changeEmailLink": "Change Email Address",
+  "completeProfileTitle": "Complete Your Profile",
+  "completeProfileHeading": "Tell Us About Your Farm",
+  "completeProfileDesc": "Verify your details once so AgriSora can tailor crop, weather and mandi advisories to your village.",
+  "verifiedLabel": "Verified",
+  "talukaRequiredLabel": "Taluka *",
+  "villageRequiredLabel": "Village / Town *",
+  "stateRequiredLabel": "State *",
+  "districtRequiredLabel": "District *",
+  "farmAreaLabel": "Farm Land Area (Acres)",
+  "farmAreaHint": "e.g. 4.5",
+  "useCurrentLocationBtn": "Use Current Location",
+  "detectingLocationMsg": "Detecting location...",
+  "locationFilledMsg": "Location details auto-filled from GPS.",
+  "enterManuallyOption": "Other / Enter Manually",
+  "saveAndContinueButton": "Save & Go to Dashboard",
+  "optionalPhotoHint": "Tap to add optional profile photo",
+  "selectOrEnterStateErr": "Please select or enter your state.",
+  "selectOrEnterDistrictErr": "Please select or enter your district.",
+  "selectOrEnterTalukaErr": "Please select or enter your taluka.",
+  "enterVillageErr": "Please enter your village name.",
+  "invalidFarmAreaErr": "Enter a valid farm area in acres (or leave blank).",
+  "invalidEmailErr": "Please enter a valid email address.",
+  "invalidMobileErr": "Please enter a valid 10 to 15 digit mobile number.",
+  "talukaLabel": "Taluka",
+  "legalAndPoliciesTitle": "Legal & Policies",
+  "termsAndConditionsTitle": "Terms & Conditions",
+  "privacyPolicyTitle": "Privacy Policy",
+  "aiDisclaimerTitle": "AI Disclaimer",
+  "farmerGuidelinesTitle": "Farmer Usage Guidelines",
+  "consentScreenTitle": "Terms & Privacy Consent",
+  "consentHeading": "Review & Accept Legal Policies",
+  "consentDesc": "Please review and manually accept our Terms & Conditions and Privacy Policy to continue using AgriSora.",
+  "consentRenewalNotice": "Our mandatory legal policies have been updated. Please review the new version and confirm your consent to continue.",
+  "acceptTermsCheckbox": "I have read and agree to the Terms & Conditions.",
+  "acceptPrivacyCheckbox": "I have read and understood the Privacy Policy.",
+  "viewDocumentLink": "Read full document",
+  "optionalPermissionsNote": "Optional device permissions (GPS location, camera, gallery) are requested separately only when you choose to use those features.",
+  "acceptAndContinueBtn": "Accept & Continue",
+  "savingConsentMsg": "Saving consent...",
+  "policyVersionBadge": "Version {version}",
+  "@policyVersionBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "effectiveDateBadge": "Effective {date}",
+  "@effectiveDateBadge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceDocumentsHeading": "Important Reference Notices",
+  "accountDeletionSectionTitle": "Account & Data Controls",
+  "requestDataDeletionTitle": "Request Data Deletion",
+  "requestDataDeletionSubtitle": "Submit a formal DPDP Act personal data erasure request",
+  "deleteAccountTitle": "Delete Account",
+  "deleteAccountSubtitle": "Permanently erase your farmer account and personal records",
+  "dataDeletionDialogDesc": "Submitting a data deletion request notifies AgriSora administrators under the Digital Personal Data Protection Act.",
+  "deletionReasonLabel": "Reason (optional)",
+  "deletionRequestSuccessMsg": "Your data deletion request has been submitted.",
+  "deleteAccountWarning": "This action permanently deletes your farmer profile, saved crops, irrigation schedules, expenses, disease scans, chat history, and marketplace listings. Verify your email via OTP to confirm.",
+  "sendDeletionOtpBtn": "Send Verification OTP",
+  "enterDeletionOtpLabel": "Enter 6-Digit Verification OTP",
+  "confirmDeleteAccountBtn": "Permanently Delete Account",
+  "accountDeletedSuccessMsg": "Your account and personal data have been permanently deleted.",
+  "consentHistorySummary": "Accepted Terms v{termsVer} & Privacy v{privacyVer}",
+  "@consentHistorySummary": {
+    "placeholders": {
+      "termsVer": {
+        "type": "String"
+      },
+      "privacyVer": {
+        "type": "String"
+      }
+    }
+  },
+  "grievanceContactLabel": "Grievance & Privacy Contact"
 }

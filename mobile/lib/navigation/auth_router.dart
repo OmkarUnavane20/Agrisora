@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth/welcome_screen.dart';
+import '../screens/auth/complete_profile_screen.dart';
+import '../screens/auth/legal_consent_screen.dart';
 import '../screens/auth/account_disabled_screen.dart';
 import '../screens/admin/admin_dashboard.dart';
 import 'farmer_shell.dart';
@@ -44,6 +46,15 @@ class AuthRouter extends StatelessWidget {
       case AuthStatus.accountDisabled:
         return const AccountDisabledScreen();
 
+      case AuthStatus.needsProfileCompletion:
+        return CompleteProfileScreen(
+          verifiedEmail: auth.currentUser?.email ?? auth.pendingEmail ?? '',
+          existingProfile: auth.currentUser,
+        );
+
+      case AuthStatus.needsConsent:
+        return const LegalConsentScreen();
+
       case AuthStatus.authenticated:
         final user = auth.currentUser;
         if (user == null || user.isDisabled) {
@@ -53,6 +64,15 @@ class AuthRouter extends StatelessWidget {
           return const AdminDashboard();
         }
         if (user.isFarmer) {
+          if (!user.isRegistrationComplete) {
+            return CompleteProfileScreen(
+              verifiedEmail: user.email,
+              existingProfile: user,
+            );
+          }
+          if (!(auth.consentStatus?.hasValidConsent ?? user.hasAcceptedMandatoryPolicies)) {
+            return const LegalConsentScreen();
+          }
           return const FarmerShell();
         }
         // Unknown or invalid role

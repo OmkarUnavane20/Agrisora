@@ -252,6 +252,94 @@ class AppNotification(db.Model):
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 
+class EmailOTPChallenge(db.Model):
+    __tablename__ = "email_otp_challenges"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    email = db.Column(db.String(254), nullable=False, index=True)
+    otp_hash = db.Column(db.String(128), nullable=False)
+    salt = db.Column(db.String(64), nullable=False)
+    attempts = db.Column(db.Integer, default=0, nullable=False)
+    max_attempts = db.Column(db.Integer, default=5, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    resend_available_at = db.Column(db.DateTime, nullable=False)
+    consumed = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class LegalPolicy(db.Model):
+    __tablename__ = "legal_policies"
+    id = db.Column(db.String(64), primary_key=True)
+    title = db.Column(db.String(160), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    version = db.Column(db.String(32), nullable=False, default="1.0")
+    effective_date = db.Column(db.String(32), nullable=False)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    def to_dict(self):
+        return {
+            "policyId": self.id,
+            "title": self.title,
+            "content": self.content,
+            "version": self.version,
+            "effectiveDate": self.effective_date,
+            "isActive": self.is_active,
+            "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class FarmerConsent(db.Model):
+    __tablename__ = "farmer_consents"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    consent_id = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    user_id = db.Column(db.String(128), nullable=False, index=True)
+    terms_version = db.Column(db.String(32), nullable=False)
+    privacy_policy_version = db.Column(db.String(32), nullable=False)
+    terms_accepted = db.Column(db.Boolean, nullable=False, default=True)
+    privacy_accepted = db.Column(db.Boolean, nullable=False, default=True)
+    consent_status = db.Column(db.String(32), nullable=False, default="accepted")
+    accepted_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    def to_dict(self):
+        return {
+            "consentId": self.consent_id,
+            "uid": self.user_id,
+            "termsVersion": self.terms_version,
+            "privacyPolicyVersion": self.privacy_policy_version,
+            "termsAccepted": self.terms_accepted,
+            "privacyAccepted": self.privacy_accepted,
+            "consentStatus": self.consent_status,
+            "acceptedAt": self.accepted_at.isoformat() if self.accepted_at else None,
+        }
+
+
+class DataDeletionRequest(db.Model):
+    __tablename__ = "data_deletion_requests"
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    request_id = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    user_id_hash = db.Column(db.String(128), nullable=False, index=True)
+    reason = db.Column(db.Text, default="", nullable=False)
+    request_type = db.Column(db.String(32), default="erasure_request", nullable=False)
+    status = db.Column(db.String(32), default="pending", nullable=False)
+    requested_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    processed_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {
+            "requestId": self.request_id,
+            "requestType": self.request_type,
+            "status": self.status,
+            "reason": self.reason,
+            "requestedAt": self.requested_at.isoformat() if self.requested_at else None,
+            "processedAt": self.processed_at.isoformat() if self.processed_at else None,
+        }
+
+
 class WeatherCache(db.Model):
     __tablename__ = "weather_cache"
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)

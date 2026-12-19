@@ -2796,6 +2796,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check internet connection or weather service and retry.'**
   String get weatherUnavailableHint;
+
+  /// No description provided for @continueWithEmailOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Email OTP'**
+  String get continueWithEmailOtp;
+
+  /// No description provided for @farmerOtpLoginHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In with Email OTP'**
+  String get farmerOtpLoginHeading;
+
+  /// No description provided for @farmerOtpLoginDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address to receive a secure 6-digit verification code. No password needed.'**
+  String get farmerOtpLoginDesc;
+
+  /// No description provided for @sendOtpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send 6-Digit OTP'**
+  String get sendOtpButton;
+
+  /// No description provided for @sendingOtpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending OTP...'**
+  String get sendingOtpLabel;
+
+  /// No description provided for @verifyOtpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Your Email'**
+  String get verifyOtpTitle;
+
+  /// No description provided for @otpSentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to {email}'**
+  String otpSentSubtitle(String email);
+
+  /// No description provided for @otpExpiryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expires in 5 minutes'**
+  String get otpExpiryNote;
+
+  /// No description provided for @verifyAndContinueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Continue'**
+  String get verifyAndContinueButton;
+
+  /// No description provided for @verifyingOtpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying code...'**
+  String get verifyingOtpLabel;
+
+  /// No description provided for @resendOtpIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend OTP in {seconds}s'**
+  String resendOtpIn(String seconds);
+
+  /// No description provided for @resendOtpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend OTP'**
+  String get resendOtpButton;
+
+  /// No description provided for @otpResentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'A new 6-digit OTP has been sent to your email.'**
+  String get otpResentSuccess;
+
+  /// No description provided for @enterCompleteOtpError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter all 6 digits of the OTP.'**
+  String get enterCompleteOtpError;
+
+  /// No description provided for @changeEmailLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Email Address'**
+  String get changeEmailLink;
+
+  /// No description provided for @completeProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Your Profile'**
+  String get completeProfileTitle;
+
+  /// No description provided for @completeProfileHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Us About Your Farm'**
+  String get completeProfileHeading;
+
+  /// No description provided for @completeProfileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your details once so AgriSora can tailor crop, weather and mandi advisories to your village.'**
+  String get completeProfileDesc;
+
+  /// No description provided for @verifiedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verifiedLabel;
+
+  /// No description provided for @talukaRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Taluka *'**
+  String get talukaRequiredLabel;
+
+  /// No description provided for @villageRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Village / Town *'**
+  String get villageRequiredLabel;
+
+  /// No description provided for @stateRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State *'**
+  String get stateRequiredLabel;
+
+  /// No description provided for @districtRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'District *'**
+  String get districtRequiredLabel;
+
+  /// No description provided for @farmAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm Land Area (Acres)'**
+  String get farmAreaLabel;
+
+  /// No description provided for @farmAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 4.5'**
+  String get farmAreaHint;
+
+  /// No description provided for @useCurrentLocationBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Current Location'**
+  String get useCurrentLocationBtn;
+
+  /// No description provided for @detectingLocationMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting location...'**
+  String get detectingLocationMsg;
+
+  /// No description provided for @locationFilledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Location details auto-filled from GPS.'**
+  String get locationFilledMsg;
+
+  /// No description provided for @enterManuallyOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Other / Enter Manually'**
+  String get enterManuallyOption;
+
+  /// No description provided for @saveAndContinueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Go to Dashboard'**
+  String get saveAndContinueButton;
+
+  /// No description provided for @optionalPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add optional profile photo'**
+  String get optionalPhotoHint;
+
+  /// No description provided for @selectOrEnterStateErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter your state.'**
+  String get selectOrEnterStateErr;
+
+  /// No description provided for @selectOrEnterDistrictErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter your district.'**
+  String get selectOrEnterDistrictErr;
+
+  /// No description provided for @selectOrEnterTalukaErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter your taluka.'**
+  String get selectOrEnterTalukaErr;
+
+  /// No description provided for @enterVillageErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your village name.'**
+  String get enterVillageErr;
+
+  /// No description provided for @invalidFarmAreaErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid farm area in acres (or leave blank).'**
+  String get invalidFarmAreaErr;
+
+  /// No description provided for @invalidEmailErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get invalidEmailErr;
+
+  /// No description provided for @invalidMobileErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid 10 to 15 digit mobile number.'**
+  String get invalidMobileErr;
+
+  /// No description provided for @talukaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Taluka'**
+  String get talukaLabel;
+
+  /// No description provided for @legalAndPoliciesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal & Policies'**
+  String get legalAndPoliciesTitle;
+
+  /// No description provided for @termsAndConditionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get termsAndConditionsTitle;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @aiDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Disclaimer'**
+  String get aiDisclaimerTitle;
+
+  /// No description provided for @farmerGuidelinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer Usage Guidelines'**
+  String get farmerGuidelinesTitle;
+
+  /// No description provided for @consentScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Privacy Consent'**
+  String get consentScreenTitle;
+
+  /// No description provided for @consentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Accept Legal Policies'**
+  String get consentHeading;
+
+  /// No description provided for @consentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Please review and manually accept our Terms & Conditions and Privacy Policy to continue using AgriSora.'**
+  String get consentDesc;
+
+  /// No description provided for @consentRenewalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Our mandatory legal policies have been updated. Please review the new version and confirm your consent to continue.'**
+  String get consentRenewalNotice;
+
+  /// No description provided for @acceptTermsCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree to the Terms & Conditions.'**
+  String get acceptTermsCheckbox;
+
+  /// No description provided for @acceptPrivacyCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and understood the Privacy Policy.'**
+  String get acceptPrivacyCheckbox;
+
+  /// No description provided for @viewDocumentLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Read full document'**
+  String get viewDocumentLink;
+
+  /// No description provided for @optionalPermissionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional device permissions (GPS location, camera, gallery) are requested separately only when you choose to use those features.'**
+  String get optionalPermissionsNote;
+
+  /// No description provided for @acceptAndContinueBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept & Continue'**
+  String get acceptAndContinueBtn;
+
+  /// No description provided for @savingConsentMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving consent...'**
+  String get savingConsentMsg;
+
+  /// No description provided for @policyVersionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String policyVersionBadge(String version);
+
+  /// No description provided for @effectiveDateBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective {date}'**
+  String effectiveDateBadge(String date);
+
+  /// No description provided for @referenceDocumentsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Important Reference Notices'**
+  String get referenceDocumentsHeading;
+
+  /// No description provided for @accountDeletionSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Data Controls'**
+  String get accountDeletionSectionTitle;
+
+  /// No description provided for @requestDataDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Data Deletion'**
+  String get requestDataDeletionTitle;
+
+  /// No description provided for @requestDataDeletionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a formal DPDP Act personal data erasure request'**
+  String get requestDataDeletionSubtitle;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently erase your farmer account and personal records'**
+  String get deleteAccountSubtitle;
+
+  /// No description provided for @dataDeletionDialogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting a data deletion request notifies AgriSora administrators under the Digital Personal Data Protection Act.'**
+  String get dataDeletionDialogDesc;
+
+  /// No description provided for @deletionReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get deletionReasonLabel;
+
+  /// No description provided for @deletionRequestSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data deletion request has been submitted.'**
+  String get deletionRequestSuccessMsg;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This action permanently deletes your farmer profile, saved crops, irrigation schedules, expenses, disease scans, chat history, and marketplace listings. Verify your email via OTP to confirm.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @sendDeletionOtpBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Verification OTP'**
+  String get sendDeletionOtpBtn;
+
+  /// No description provided for @enterDeletionOtpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 6-Digit Verification OTP'**
+  String get enterDeletionOtpLabel;
+
+  /// No description provided for @confirmDeleteAccountBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently Delete Account'**
+  String get confirmDeleteAccountBtn;
+
+  /// No description provided for @accountDeletedSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and personal data have been permanently deleted.'**
+  String get accountDeletedSuccessMsg;
+
+  /// No description provided for @consentHistorySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted Terms v{termsVer} & Privacy v{privacyVer}'**
+  String consentHistorySummary(String termsVer, String privacyVer);
+
+  /// No description provided for @grievanceContactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grievance & Privacy Contact'**
+  String get grievanceContactLabel;
 }
 
 class _AppLocalizationsDelegate

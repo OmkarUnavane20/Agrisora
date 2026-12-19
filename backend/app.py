@@ -2,7 +2,7 @@ from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from config import Config, UPLOAD_DIR
 from database import db, init_db
-from services.firebase_service import init_firebase
+from services.firebase_service import get_persistence_mode, init_firebase, is_mock_mode
 
 # Import blueprint routes
 from routes.crop import crop_bp
@@ -22,12 +22,19 @@ def create_app(config_override=None):
     if config_override:
         app.config.update(config_override)
 
+    # Validate critical production configuration before initializing services
+    Config.validate_production_config(app.config)
+
     # Enable CORS for all routes (necessary for Flutter mobile app & web)
     CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
     # Initialize SQLite database & Firebase Admin SDK
     init_db(app)
-    init_firebase()
+    is_strict_prod = (
+        str(app.config.get("FLASK_ENV", Config.FLASK_ENV)).strip().lower() == "production"
+        and not app.config.get("TESTING")
+    )
+    init_firebase(strict_production=is_strict_prod)
 
     # Register blueprints
     app.register_blueprint(crop_bp)
@@ -46,8 +53,18 @@ def create_app(config_override=None):
         # Allow CORS preflight requests
         if request.method == "OPTIONS":
             return None
-        # Registration and health check must remain reachable without prior session
-        if request.path in {"/api/auth/register", "/api/health"} or request.path.startswith("/uploads/"):
+        # Public auth / OTP / health / static upload routes remain reachable without prior session
+        if (
+            request.path
+            in {
+                "/api/auth/register",
+                "/api/auth/otp/send",
+                "/api/auth/otp/verify",
+                "/api/legal/policies",
+                "/api/health",
+            }
+            or request.path.startswith("/uploads/")
+        ):
             return None
         if request.path.startswith("/api/"):
             return authenticate_request()
@@ -74,6 +91,8 @@ def create_app(config_override=None):
             "status": "healthy",
             "app_name": "Agrisora API",
             "version": "1.0.0",
+            "persistence_mode": get_persistence_mode(),
+            "firebase_connected": not is_mock_mode(),
             "modules": {
                 "crop_recommendation": crop_m is not None,
                 "plant_disease_detection": dis_m is not None,

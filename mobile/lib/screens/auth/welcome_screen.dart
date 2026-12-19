@@ -6,7 +6,6 @@ import '../../providers/locale_provider.dart';
 import '../settings_screen.dart';
 import 'admin_login_screen.dart';
 import 'farmer_login_screen.dart';
-import 'farmer_register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -195,7 +194,7 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(height: 34),
 
               // Portal Role Cards
-              // 1. Farmer Portal
+              // 1. Farmer Portal (Passwordless Email OTP)
               _PortalCard(
                 title: l10n?.farmerPortal ?? 'Farmer Portal',
                 subtitle: isMr
@@ -205,20 +204,13 @@ class WelcomeScreen extends StatelessWidget {
                         : 'Crop advisory, disease diagnostics, market prices & irrigation'),
                 icon: Icons.agriculture_rounded,
                 primaryColor: colors.primary,
-                onLoginTap: () {
+                onContinueTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const FarmerLoginScreen()),
                   );
                 },
-                onRegisterTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const FarmerRegisterScreen()),
-                  );
-                },
-                loginText: l10n?.farmerLoginLink ?? 'Farmer Login',
-                registerText: l10n?.registerNow ?? 'Register Now',
+                continueText: l10n?.continueWithEmailOtp ?? 'Continue with Email OTP',
               ),
 
               const SizedBox(height: 20),
@@ -250,20 +242,16 @@ class _PortalCard extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final Color primaryColor;
-  final VoidCallback onLoginTap;
-  final VoidCallback onRegisterTap;
-  final String loginText;
-  final String registerText;
+  final VoidCallback onContinueTap;
+  final String continueText;
 
   const _PortalCard({
     required this.title,
     required this.subtitle,
     required this.icon,
     required this.primaryColor,
-    required this.onLoginTap,
-    required this.onRegisterTap,
-    required this.loginText,
-    required this.registerText,
+    required this.onContinueTap,
+    required this.continueText,
   });
 
   @override
@@ -328,29 +316,17 @@ class _PortalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: onLoginTap,
+          ElevatedButton.icon(
+            onPressed: onContinueTap,
+            icon: const Icon(Icons.mark_email_read_outlined, size: 20),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               elevation: 1,
             ),
-            child: Text(
-              loginText,
+            label: Text(
+              continueText,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            ),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton(
-            onPressed: onRegisterTap,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              padding: const EdgeInsets.symmetric(vertical: 13),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: Text(
-              registerText,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
           ),
         ],

@@ -346,10 +346,10 @@ void main() {
 
         await pumpDarkScreen(const WelcomeScreen());
         expect(find.text('Agrisora'), findsOneWidget);
-        expect(find.text('Farmer Login'), findsOneWidget);
+        expect(find.text('Continue with Email OTP'), findsOneWidget);
 
         await pumpDarkScreen(const FarmerLoginScreen());
-        expect(find.text('Farmer Sign In'), findsOneWidget);
+        expect(find.text('Sign In with Email OTP'), findsOneWidget);
 
         await pumpDarkScreen(const HomeScreen());
         await pumpDarkScreen(const PriceScreen());

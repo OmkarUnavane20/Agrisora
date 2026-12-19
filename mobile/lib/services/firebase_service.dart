@@ -33,25 +33,27 @@ class FirebaseService {
     );
   }
 
-  /// Register new user in Firebase Authentication.
-  Future<UserCredential> registerWithEmailAndPassword({
-    required String email,
-    required String password,
-    required String displayName,
-  }) async {
-    final cred = await _auth.createUserWithEmailAndPassword(
-      email: email.trim().toLowerCase(),
-      password: password,
-    );
-    if (cred.user != null) {
-      await cred.user!.updateDisplayName(displayName);
-    }
-    return cred;
+  /// Sign in with a backend-minted Firebase custom token (after Email OTP verification).
+  Future<UserCredential> signInWithCustomToken(String customToken) async {
+    return await _auth.signInWithCustomToken(customToken);
   }
 
-  /// Sends Firebase password reset link to user email.
+  /// Sends Firebase password reset link to user email (used by Admin Portal).
   Future<void> sendPasswordResetEmail(String email) async {
     await _auth.sendPasswordResetEmail(email: email.trim().toLowerCase());
+  }
+
+  /// Persists or merges a farmer profile document directly in Cloud Firestore: users/{uid}
+  Future<void> saveUserProfile(UserModel profile) async {
+    if (!isAvailable || profile.uid.isEmpty) return;
+    try {
+      await _firestore
+          .collection('users')
+          .doc(profile.uid)
+          .set(profile.toMap(), SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('[FirebaseService] Could not sync profile to Firestore: $e');
+    }
   }
 
   /// Fetches user profile document directly from Cloud Firestore: users/{uid}

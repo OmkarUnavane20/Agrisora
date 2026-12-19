@@ -1425,4 +1425,247 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weatherUnavailableHint =>
       'Check internet connection or weather service and retry.';
+
+  @override
+  String get continueWithEmailOtp => 'Continue with Email OTP';
+
+  @override
+  String get farmerOtpLoginHeading => 'Sign In with Email OTP';
+
+  @override
+  String get farmerOtpLoginDesc =>
+      'Enter your email address to receive a secure 6-digit verification code. No password needed.';
+
+  @override
+  String get sendOtpButton => 'Send 6-Digit OTP';
+
+  @override
+  String get sendingOtpLabel => 'Sending OTP...';
+
+  @override
+  String get verifyOtpTitle => 'Verify Your Email';
+
+  @override
+  String otpSentSubtitle(String email) {
+    return 'Enter the 6-digit code sent to $email';
+  }
+
+  @override
+  String get otpExpiryNote => 'Code expires in 5 minutes';
+
+  @override
+  String get verifyAndContinueButton => 'Verify & Continue';
+
+  @override
+  String get verifyingOtpLabel => 'Verifying code...';
+
+  @override
+  String resendOtpIn(String seconds) {
+    return 'Resend OTP in ${seconds}s';
+  }
+
+  @override
+  String get resendOtpButton => 'Resend OTP';
+
+  @override
+  String get otpResentSuccess =>
+      'A new 6-digit OTP has been sent to your email.';
+
+  @override
+  String get enterCompleteOtpError => 'Please enter all 6 digits of the OTP.';
+
+  @override
+  String get changeEmailLink => 'Change Email Address';
+
+  @override
+  String get completeProfileTitle => 'Complete Your Profile';
+
+  @override
+  String get completeProfileHeading => 'Tell Us About Your Farm';
+
+  @override
+  String get completeProfileDesc =>
+      'Verify your details once so AgriSora can tailor crop, weather and mandi advisories to your village.';
+
+  @override
+  String get verifiedLabel => 'Verified';
+
+  @override
+  String get talukaRequiredLabel => 'Taluka *';
+
+  @override
+  String get villageRequiredLabel => 'Village / Town *';
+
+  @override
+  String get stateRequiredLabel => 'State *';
+
+  @override
+  String get districtRequiredLabel => 'District *';
+
+  @override
+  String get farmAreaLabel => 'Farm Land Area (Acres)';
+
+  @override
+  String get farmAreaHint => 'e.g. 4.5';
+
+  @override
+  String get useCurrentLocationBtn => 'Use Current Location';
+
+  @override
+  String get detectingLocationMsg => 'Detecting location...';
+
+  @override
+  String get locationFilledMsg => 'Location details auto-filled from GPS.';
+
+  @override
+  String get enterManuallyOption => 'Other / Enter Manually';
+
+  @override
+  String get saveAndContinueButton => 'Save & Go to Dashboard';
+
+  @override
+  String get optionalPhotoHint => 'Tap to add optional profile photo';
+
+  @override
+  String get selectOrEnterStateErr => 'Please select or enter your state.';
+
+  @override
+  String get selectOrEnterDistrictErr =>
+      'Please select or enter your district.';
+
+  @override
+  String get selectOrEnterTalukaErr => 'Please select or enter your taluka.';
+
+  @override
+  String get enterVillageErr => 'Please enter your village name.';
+
+  @override
+  String get invalidFarmAreaErr =>
+      'Enter a valid farm area in acres (or leave blank).';
+
+  @override
+  String get invalidEmailErr => 'Please enter a valid email address.';
+
+  @override
+  String get invalidMobileErr =>
+      'Please enter a valid 10 to 15 digit mobile number.';
+
+  @override
+  String get talukaLabel => 'Taluka';
+
+  @override
+  String get legalAndPoliciesTitle => 'Legal & Policies';
+
+  @override
+  String get termsAndConditionsTitle => 'Terms & Conditions';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get aiDisclaimerTitle => 'AI Disclaimer';
+
+  @override
+  String get farmerGuidelinesTitle => 'Farmer Usage Guidelines';
+
+  @override
+  String get consentScreenTitle => 'Terms & Privacy Consent';
+
+  @override
+  String get consentHeading => 'Review & Accept Legal Policies';
+
+  @override
+  String get consentDesc =>
+      'Please review and manually accept our Terms & Conditions and Privacy Policy to continue using AgriSora.';
+
+  @override
+  String get consentRenewalNotice =>
+      'Our mandatory legal policies have been updated. Please review the new version and confirm your consent to continue.';
+
+  @override
+  String get acceptTermsCheckbox =>
+      'I have read and agree to the Terms & Conditions.';
+
+  @override
+  String get acceptPrivacyCheckbox =>
+      'I have read and understood the Privacy Policy.';
+
+  @override
+  String get viewDocumentLink => 'Read full document';
+
+  @override
+  String get optionalPermissionsNote =>
+      'Optional device permissions (GPS location, camera, gallery) are requested separately only when you choose to use those features.';
+
+  @override
+  String get acceptAndContinueBtn => 'Accept & Continue';
+
+  @override
+  String get savingConsentMsg => 'Saving consent...';
+
+  @override
+  String policyVersionBadge(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String effectiveDateBadge(String date) {
+    return 'Effective $date';
+  }
+
+  @override
+  String get referenceDocumentsHeading => 'Important Reference Notices';
+
+  @override
+  String get accountDeletionSectionTitle => 'Account & Data Controls';
+
+  @override
+  String get requestDataDeletionTitle => 'Request Data Deletion';
+
+  @override
+  String get requestDataDeletionSubtitle =>
+      'Submit a formal DPDP Act personal data erasure request';
+
+  @override
+  String get deleteAccountTitle => 'Delete Account';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Permanently erase your farmer account and personal records';
+
+  @override
+  String get dataDeletionDialogDesc =>
+      'Submitting a data deletion request notifies AgriSora administrators under the Digital Personal Data Protection Act.';
+
+  @override
+  String get deletionReasonLabel => 'Reason (optional)';
+
+  @override
+  String get deletionRequestSuccessMsg =>
+      'Your data deletion request has been submitted.';
+
+  @override
+  String get deleteAccountWarning =>
+      'This action permanently deletes your farmer profile, saved crops, irrigation schedules, expenses, disease scans, chat history, and marketplace listings. Verify your email via OTP to confirm.';
+
+  @override
+  String get sendDeletionOtpBtn => 'Send Verification OTP';
+
+  @override
+  String get enterDeletionOtpLabel => 'Enter 6-Digit Verification OTP';
+
+  @override
+  String get confirmDeleteAccountBtn => 'Permanently Delete Account';
+
+  @override
+  String get accountDeletedSuccessMsg =>
+      'Your account and personal data have been permanently deleted.';
+
+  @override
+  String consentHistorySummary(String termsVer, String privacyVer) {
+    return 'Accepted Terms v$termsVer & Privacy v$privacyVer';
+  }
+
+  @override
+  String get grievanceContactLabel => 'Grievance & Privacy Contact';
 }

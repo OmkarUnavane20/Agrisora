@@ -40,18 +40,100 @@ service cloud.firestore {
                     && request.resource.data.uid == userId;
 
       // 3. Profile Updates:
-      // - Farmers can update their name, village, district, state, mobile
-      // - Farmers CANNOT change their role or status!
-      // - Only verified Admins can update roles or change statuses (e.g. disable account)
+      // - Farmers can update only permitted personal fields (name, mobile, village, taluka, district, state, farm_area_acres, photo_url)
+      // - Farmers CANNOT change role, status, uid, or protected consent summary fields directly!
+      // - Only verified Admins / server Admin SDK can update roles, statuses, or consent summary state.
       allow update: if (
         isOwner(userId)
         && request.resource.data.role == resource.data.role
         && request.resource.data.status == resource.data.status
         && request.resource.data.uid == resource.data.uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role',
+          'status',
+          'uid',
+          'termsAccepted',
+          'privacyAccepted',
+          'termsVersion',
+          'privacyPolicyVersion',
+          'consentStatus',
+          'consentAcceptedAt'
+        ])
       ) || isAdmin();
 
-      // 4. Deletions: Admin only
+      // 4. Deletions: Admin / trusted server SDK only
       allow delete: if isAdmin();
+
+      // Immutable Append-Only Consent History under users/{userId}/consents/{consentId}
+      match /consents/{consentId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId)
+                      && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.termsAccepted == true
+                      && request.resource.data.privacyAccepted == true
+                      && request.resource.data.consentStatus == 'accepted';
+        allow update, delete: if false;
+      }
+    }
+
+    // Mirrored Structured Farmer Profiles & Immutable Consent History
+    match /farmers/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+                    && request.resource.data.uid == userId
+                    && request.resource.data.accountStatus == 'active';
+      allow update: if (
+        isOwner(userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.accountStatus == resource.data.accountStatus
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'uid',
+          'accountStatus',
+          'termsAccepted',
+          'privacyAccepted',
+          'termsVersion',
+          'privacyPolicyVersion',
+          'consentStatus',
+          'consentAcceptedAt'
+        ])
+      ) || isAdmin();
+      allow delete: if isAdmin();
+
+      match /consents/{consentId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId)
+                      && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.termsAccepted == true
+                      && request.resource.data.privacyAccepted == true
+                      && request.resource.data.consentStatus == 'accepted';
+        allow update, delete: if false;
+      }
+    }
+
+    // Centralized Versioned Legal Policies (Publicly readable; Admin-only publishing)
+    match /legalPolicies/{policyId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Data Deletion Requests (DPDP Act Erasure Queue)
+    match /dataDeletionRequests/{requestId} {
+      allow read: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if isAuthenticated()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    // Top-level Immutable Consent Audit Mirror (optional top-level access with strict immutability)
+    match /consents/{consentId} {
+      allow read: if (isAuthenticated() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if isAuthenticated()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.termsAccepted == true
+                    && request.resource.data.privacyAccepted == true
+                    && request.resource.data.consentStatus == 'accepted';
+      allow update, delete: if false;
     }
 
     // Farmer-private subcollections / collections

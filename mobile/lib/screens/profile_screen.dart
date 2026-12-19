@@ -303,10 +303,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           _detail(
                                             Icons.location_on_outlined,
                                             l10n.locationLabel,
-                                            [user.village, user.district, user.state]
+                                            [
+                                              user.village,
+                                              user.taluka,
+                                              user.district,
+                                              user.state,
+                                            ]
                                                 .where((s) => s != null && s.isNotEmpty)
                                                 .join(', '),
                                           ),
+                                          if (user.farmAreaAcres != null)
+                                            _detail(
+                                              Icons.landscape_outlined,
+                                              l10n.farmAreaLabel,
+                                              '${user.farmAreaAcres}',
+                                            ),
                                           _detail(
                                             Icons.verified_user_outlined,
                                             l10n.statusLabel,
@@ -508,8 +519,10 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _mobileCtrl;
   late final TextEditingController _villageCtrl;
+  late final TextEditingController _talukaCtrl;
   late final TextEditingController _districtCtrl;
   late final TextEditingController _stateCtrl;
+  late final TextEditingController _farmAreaCtrl;
   bool _saving = false;
 
   @override
@@ -518,8 +531,12 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
     _nameCtrl = TextEditingController(text: widget.user.name);
     _mobileCtrl = TextEditingController(text: widget.user.mobile ?? '');
     _villageCtrl = TextEditingController(text: widget.user.village ?? '');
+    _talukaCtrl = TextEditingController(text: widget.user.taluka ?? '');
     _districtCtrl = TextEditingController(text: widget.user.district ?? '');
     _stateCtrl = TextEditingController(text: widget.user.state);
+    _farmAreaCtrl = TextEditingController(
+      text: widget.user.farmAreaAcres != null ? '${widget.user.farmAreaAcres}' : '',
+    );
   }
 
   @override
@@ -527,21 +544,27 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
     _nameCtrl.dispose();
     _mobileCtrl.dispose();
     _villageCtrl.dispose();
+    _talukaCtrl.dispose();
     _districtCtrl.dispose();
     _stateCtrl.dispose();
+    _farmAreaCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
+    final rawArea = _farmAreaCtrl.text.trim();
+    final farmArea = rawArea.isNotEmpty ? double.tryParse(rawArea) : null;
     try {
       await Provider.of<AuthProvider>(context, listen: false).updateProfile(
         name: _nameCtrl.text.trim(),
         mobile: _mobileCtrl.text.replaceAll(RegExp(r'[\s\-]'), '').trim(),
         village: _villageCtrl.text.trim(),
+        taluka: _talukaCtrl.text.trim(),
         district: _districtCtrl.text.trim(),
         state: _stateCtrl.text.trim(),
+        farmAreaAcres: farmArea,
       );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -591,7 +614,13 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
               TextFormField(
                 controller: _villageCtrl,
                 textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(labelText: l10n.villageTalukaLabel),
+                decoration: InputDecoration(labelText: l10n.villageRequiredLabel),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _talukaCtrl,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(labelText: l10n.talukaLabel),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -604,6 +633,21 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
                 controller: _stateCtrl,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(labelText: l10n.stateLabel),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _farmAreaCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.farmAreaLabel),
+                validator: (v) {
+                  final txt = (v ?? '').trim();
+                  if (txt.isEmpty) return null;
+                  final val = double.tryParse(txt);
+                  if (val == null || val <= 0 || val > 100000) {
+                    return l10n.invalidFarmAreaErr;
+                  }
+                  return null;
+                },
               ),
             ],
           ),
