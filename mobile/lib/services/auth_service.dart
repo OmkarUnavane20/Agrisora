@@ -10,12 +10,18 @@ class OtpSendResult {
   final String email;
   final int expiresInSeconds;
   final int resendCooldownSeconds;
+  final String deliveryChannel;
+  final String? serverMessage;
 
   const OtpSendResult({
     required this.email,
     required this.expiresInSeconds,
     required this.resendCooldownSeconds,
+    this.deliveryChannel = 'smtp',
+    this.serverMessage,
   });
+
+  bool get isDevConsoleMode => deliveryChannel == 'dev_log';
 }
 
 class ConsentStatus {
@@ -98,6 +104,8 @@ class AuthService {
       email: data['email'] as String? ?? email.trim().toLowerCase(),
       expiresInSeconds: (data['expires_in_seconds'] as num?)?.toInt() ?? 300,
       resendCooldownSeconds: (data['resend_cooldown_seconds'] as num?)?.toInt() ?? 60,
+      deliveryChannel: data['delivery_channel'] as String? ?? 'smtp',
+      serverMessage: response['message'] as String?,
     );
   }
 

@@ -1,4 +1,6 @@
 import os
+import secrets
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -11,6 +13,24 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _ensure_local_env_file(base_dir: Path) -> bool:
+    """Bootstraps local .env from .env.example with unique random secrets if missing."""
+    env_path = base_dir / ".env"
+    example_path = base_dir / ".env.example"
+    if env_path.is_file() or not example_path.is_file():
+        return False
+    txt = example_path.read_text(encoding="utf-8")
+    s1, s2 = secrets.token_hex(32), secrets.token_hex(32)
+    txt = txt.replace("SECRET_KEY=replace_with_strong_random_secret", f"SECRET_KEY={s1}")
+    txt = txt.replace("AUTH_TOKEN_SECRET=replace_with_another_strong_random_secret", f"AUTH_TOKEN_SECRET={s2}")
+    env_path.write_text(txt, encoding="utf-8")
+    return True
+
+
+if "pytest" not in sys.modules and not os.getenv("PYTEST_CURRENT_TEST"):
+    _ensure_local_env_file(BASE_DIR)
 
 # Load environment from .env file
 load_dotenv(BASE_DIR / ".env")

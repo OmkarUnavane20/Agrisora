@@ -762,3 +762,28 @@ def test_dev_otp_fallback_works_when_email_unconfigured(monkeypatch):
     ok, channel = send_otp_email("devtester@example.com", "739184")
     assert ok is True
     assert channel == "dev_log"
+
+
+def test_bootstrap_local_env_creates_missing_env_safely(tmp_path):
+    from config import _ensure_local_env_file
+
+    example = tmp_path / ".env.example"
+    example.write_text(
+        "SECRET_KEY=replace_with_strong_random_secret\n"
+        "AUTH_TOKEN_SECRET=replace_with_another_strong_random_secret\n",
+        encoding="utf-8",
+    )
+
+    created = _ensure_local_env_file(tmp_path)
+    assert created is True
+    env_file = tmp_path / ".env"
+    assert env_file.is_file()
+    content = env_file.read_text(encoding="utf-8")
+    assert "replace_with_strong_random_secret" not in content
+    lines = dict(line.split("=", 1) for line in content.splitlines() if "=" in line)
+    assert len(lines["SECRET_KEY"]) == 64
+    assert len(lines["AUTH_TOKEN_SECRET"]) == 64
+    assert lines["SECRET_KEY"] != lines["AUTH_TOKEN_SECRET"]
+
+    # Must NEVER overwrite an existing .env file
+    assert _ensure_local_env_file(tmp_path) is False

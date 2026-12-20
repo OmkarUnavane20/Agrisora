@@ -48,6 +48,7 @@ class _FarmerLoginScreenState extends State<FarmerLoginScreen> {
             email: result.email,
             initialResendSeconds: result.resendCooldownSeconds,
             expiresInSeconds: result.expiresInSeconds,
+            devNotice: result.isDevConsoleMode ? result.serverMessage : null,
           ),
         ),
       );

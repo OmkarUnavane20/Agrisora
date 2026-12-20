@@ -12,12 +12,14 @@ class OtpVerificationScreen extends StatefulWidget {
   final String email;
   final int initialResendSeconds;
   final int expiresInSeconds;
+  final String? devNotice;
 
   const OtpVerificationScreen({
     super.key,
     required this.email,
     this.initialResendSeconds = 60,
     this.expiresInSeconds = 300,
+    this.devNotice,
   });
 
   @override
@@ -35,10 +37,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   bool _isVerifying = false;
   bool _isResending = false;
   String? _inlineError;
+  String? _devNotice;
 
   @override
   void initState() {
     super.initState();
+    _devNotice = widget.devNotice;
     _controllers = List.generate(_otpLength, (_) => TextEditingController());
     _focusNodes = List.generate(_otpLength, (_) => FocusNode());
     _keyFocusNodes = List.generate(_otpLength, (_) => FocusNode(skipTraversal: true));
@@ -180,9 +184,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     if (result != null) {
       _clearOtpBoxes();
-      setState(() => _resendSecondsLeft = result.resendCooldownSeconds);
+      setState(() {
+        _resendSecondsLeft = result.resendCooldownSeconds;
+        _devNotice = result.isDevConsoleMode ? result.serverMessage : null;
+      });
       _startResendCountdown();
-      NotificationHelper.show(context, AppLocalizations.of(context)!.otpResentSuccess);
+      NotificationHelper.show(
+        context,
+        result.isDevConsoleMode && result.serverMessage != null
+            ? result.serverMessage!
+            : AppLocalizations.of(context)!.otpResentSuccess,
+      );
     } else {
       if (auth.errorCode == 'otp_cooldown' && auth.retryAfterSeconds != null) {
         setState(() => _resendSecondsLeft = auth.retryAfterSeconds!);
@@ -262,6 +274,33 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       ),
                     ],
                   ),
+                  if (_devNotice != null) ...[
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: colors.infoBg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: colors.infoBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.terminal, size: 18, color: colors.infoText),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _devNotice!,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: colors.infoText,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 28),
                   // 6 Individual OTP Digit Boxes
                   LayoutBuilder(
