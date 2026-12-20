@@ -2,6 +2,7 @@ import hashlib
 import json
 import logging
 import os
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -24,7 +25,7 @@ _DEV_STORE_PATH = BASE_DIR / ".dev_firestore_users.json"
 
 
 def _is_testing() -> bool:
-    return bool(os.getenv("PYTEST_CURRENT_TEST"))
+    return bool(os.getenv("PYTEST_CURRENT_TEST") or "pytest" in sys.modules)
 
 
 def _load_mock_store() -> None:
@@ -112,6 +113,11 @@ def init_firebase(strict_production: Optional[bool] = None):
     """
     global _firebase_app, _firestore_db, _is_mock_mode
     enforce_prod = _is_production_runtime() if strict_production is None else strict_production
+
+    # Keep automated pytest runs isolated from live production Firebase unless explicitly opted in
+    if _is_testing() and not enforce_prod and os.getenv("FIREBASE_ALLOW_LIVE_IN_TESTS") != "1":
+        _is_mock_mode = True
+        return None, None
 
     if _firebase_app is not None:
         return _firebase_app, _firestore_db
@@ -375,7 +381,12 @@ def find_user_by_email(email: str) -> Optional[Dict[str, Any]]:
     if db is not None:
         for collection_name in ("users", "farmers"):
             try:
-                docs = db.collection(collection_name).where("email", "==", normalized).limit(1).stream()
+                docs = (
+                    db.collection(collection_name)
+                    .where(filter=firestore.FieldFilter("email", "==", normalized))
+                    .limit(1)
+                    .stream()
+                )
                 for doc in docs:
                     data = doc.to_dict() or {}
                     data.setdefault("uid", doc.id)
@@ -422,7 +433,10 @@ def issue_otp_auth_session(email: str) -> Tuple[Optional[str], Optional[Dict[str
                 if not getattr(fb_user, "email_verified", False):
                     auth.update_user(fb_user.uid, email_verified=True)
             except auth.UserNotFoundError:
-                fb_user = auth.create_user(email=normalized, email_verified=True)
+                create_kwargs: Dict[str, Any] = {"email": normalized, "email_verified": True}
+                if existing and existing.get("uid"):
+                    create_kwargs["uid"] = existing["uid"]
+                fb_user = auth.create_user(**create_kwargs)
             uid = fb_user.uid
             raw_custom = auth.create_custom_token(uid, {"role": "farmer", "otp_verified": True})
             firebase_custom_token = raw_custom.decode("utf-8") if isinstance(raw_custom, bytes) else str(raw_custom)

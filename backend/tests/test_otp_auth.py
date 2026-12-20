@@ -527,6 +527,7 @@ def test_production_validation_blocks_missing_secrets_or_firebase_creds(monkeypa
 
     with pytest.raises(RuntimeError, match="Firebase Admin credentials"):
         firebase_service._firebase_app = None
+        monkeypatch.setattr(firebase_service.firebase_admin, "get_app", lambda: (_ for _ in ()).throw(ValueError("not initialized")))
         firebase_service.init_firebase(strict_production=True)
 
 
