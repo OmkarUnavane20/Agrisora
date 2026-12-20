@@ -195,9 +195,15 @@ def send_farmer_otp():
             data=otp_data,
         )
 
+    channel = (otp_data or {}).get("delivery_channel")
+    msg = (
+        "Dev mode active: email provider not configured in backend/.env. Check Flask console or backend/.dev_otp.log for the 6-digit OTP."
+        if channel == "dev_log"
+        else "Verification code sent to your email address."
+    )
     return _success(
         data=otp_data,
-        message="Verification code sent to your email address.",
+        message=msg,
     )
 
 

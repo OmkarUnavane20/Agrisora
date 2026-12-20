@@ -140,6 +140,7 @@ def create_and_send_otp(email: str, lang: str = "en") -> Tuple[bool, Optional[di
                 "email": clean_email,
                 "expires_in_seconds": Config.OTP_EXPIRY_SECONDS,
                 "resend_cooldown_seconds": Config.OTP_RESEND_COOLDOWN_SECONDS,
+                "delivery_channel": channel_or_err,
             },
             None,
             200,

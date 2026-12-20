@@ -74,6 +74,20 @@ def _record_dev_otp(email: str, otp_code: str, minutes: int) -> None:
         logger.debug("Could not append dev OTP log: %s", exc)
 
 
+def get_email_delivery_mode() -> str:
+    """Returns active OTP email delivery channel ('resend', 'smtp', or 'dev_console_log')."""
+    if (Config.RESEND_API_KEY or "").strip():
+        return "resend"
+    use_dev_override = str(os.getenv("OTP_DEV_CONSOLE_ONLY", "")).strip().lower() == "true"
+    smtp_host = (Config.SMTP_HOST or "").strip()
+    smtp_user = (Config.SMTP_USER or "").strip()
+    raw_smtp_pass = (Config.SMTP_PASSWORD or "").strip()
+    smtp_pass = re.sub(r"\s+", "", raw_smtp_pass) if raw_smtp_pass != "your_16_char_app_password" else ""
+    if not use_dev_override and smtp_host and smtp_user and smtp_pass:
+        return "smtp"
+    return "dev_console_log"
+
+
 def send_otp_email(email: str, otp_code: str, lang: str = "en", expiry_seconds: int = 300) -> Tuple[bool, str]:
     """Delivers the 6-digit OTP via Resend or SMTP. Returns (ok, error_or_channel)."""
     if lang not in ("en", "mr", "hi"):

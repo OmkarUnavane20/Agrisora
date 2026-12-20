@@ -464,6 +464,7 @@ def test_otp_reuse_prevented_and_health_reports_persistence_mode(otp_app):
     with otp_app.test_client() as client:
         health = client.get("/api/health").get_json()
         assert health["persistence_mode"] in ("local_fallback", "live_firebase")
+        assert health["email_delivery_mode"] in ("smtp", "resend", "dev_console_log")
 
         assert client.post("/api/auth/otp/send", json={"email": "reuse@example.com"}).status_code == 200
         code = otp_app.sent_otps[-1]["otp"]

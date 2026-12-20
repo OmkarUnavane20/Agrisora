@@ -1,7 +1,9 @@
+import logging
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
-from config import Config, UPLOAD_DIR
+from config import BASE_DIR, Config, UPLOAD_DIR
 from database import db, init_db
+from services.email_service import get_email_delivery_mode
 from services.firebase_service import get_persistence_mode, init_firebase, is_mock_mode
 
 # Import blueprint routes
@@ -35,6 +37,15 @@ def create_app(config_override=None):
         and not app.config.get("TESTING")
     )
     init_firebase(strict_production=is_strict_prod)
+
+    if not app.config.get("TESTING"):
+        email_mode = get_email_delivery_mode()
+        if email_mode == "dev_console_log":
+            logging.getLogger(__name__).warning(
+                "[SETUP NOTICE] Real OTP email delivery is OFF (backend/.env missing or SMTP_PASSWORD not set). "
+                "OTPs will print only to this terminal and backend/.dev_otp.log. "
+                "Copy backend/.env.example to backend/.env and configure SMTP_USER + SMTP_PASSWORD (or RESEND_API_KEY) for real inbox delivery."
+            )
 
     # Register blueprints
     app.register_blueprint(crop_bp)
@@ -93,6 +104,7 @@ def create_app(config_override=None):
             "version": "1.0.0",
             "persistence_mode": get_persistence_mode(),
             "firebase_connected": not is_mock_mode(),
+            "email_delivery_mode": get_email_delivery_mode(),
             "modules": {
                 "crop_recommendation": crop_m is not None,
                 "plant_disease_detection": dis_m is not None,
