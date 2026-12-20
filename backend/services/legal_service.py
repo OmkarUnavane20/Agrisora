@@ -8,6 +8,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from config import UPLOAD_DIR
 from database import (
     AppNotification,
@@ -236,8 +238,12 @@ def _load_firestore_policies() -> Dict[str, Dict[str, Any]]:
 
 def get_active_policies() -> Dict[str, Any]:
     """Returns active legal policies and active version summary across SQLite and Firestore."""
-    ensure_default_policies_seeded()
-    sql_policies = {p.id: p.to_dict() for p in LegalPolicy.query.filter_by(is_active=True).all()}
+    sql_policies: Dict[str, Dict[str, Any]] = {}
+    try:
+        ensure_default_policies_seeded()
+        sql_policies = {p.id: p.to_dict() for p in LegalPolicy.query.filter_by(is_active=True).all()}
+    except SQLAlchemyError as exc:
+        logger.warning("Local policy DB unavailable; using Firestore/default policies: %s", type(exc).__name__)
     fs_policies = _load_firestore_policies()
 
     merged: Dict[str, Dict[str, Any]] = {}
@@ -311,13 +317,16 @@ def upsert_policy_version(
 
 
 def get_latest_consent(uid: str) -> Optional[Dict[str, Any]]:
-    record = (
-        FarmerConsent.query.filter_by(user_id=uid)
-        .order_by(FarmerConsent.id.desc())
-        .first()
-    )
-    if record:
-        return record.to_dict()
+    try:
+        record = (
+            FarmerConsent.query.filter_by(user_id=uid)
+            .order_by(FarmerConsent.id.desc())
+            .first()
+        )
+        if record:
+            return record.to_dict()
+    except SQLAlchemyError as exc:
+        logger.warning("Consent DB query unavailable for %s: %s", uid, type(exc).__name__)
 
     if not is_mock_mode():
         db_fs = get_firestore_client()
@@ -357,13 +366,16 @@ def get_consent_status(uid: str, profile: Optional[Dict[str, Any]] = None) -> Di
         and accepted_privacy_ver == req_privacy
     )
 
-    history = [
-        row.to_dict()
-        for row in FarmerConsent.query.filter_by(user_id=uid)
-        .order_by(FarmerConsent.id.desc())
-        .limit(20)
-        .all()
-    ]
+    try:
+        history = [
+            row.to_dict()
+            for row in FarmerConsent.query.filter_by(user_id=uid)
+            .order_by(FarmerConsent.id.desc())
+            .limit(20)
+            .all()
+        ]
+    except SQLAlchemyError:
+        history = []
 
     return {
         "hasValidConsent": bool(valid),

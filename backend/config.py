@@ -26,6 +26,8 @@ class Config:
     # SQLAlchemy
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'smart_agri.db'}")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    DEV_OTP_LOG_PATH = BASE_DIR / ".dev_otp.log"
     
     # External APIs
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")

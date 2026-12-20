@@ -172,30 +172,19 @@ def send_farmer_otp():
     POST /api/auth/otp/send
     Validates farmer email, enforces cooldown and hourly limits, generates a
     6-digit numeric OTP hashed server-side, and sends it via email.
+    Does not reveal account existence, role, or status prior to OTP verification.
     """
-    data = request.get_json(silent=True) or {}
+    raw_json = request.get_json(silent=True)
+    if raw_json is not None and not isinstance(raw_json, dict):
+        return _error("Invalid request body format.", 400, code="invalid_payload")
+    data = raw_json or {}
     email = str(data.get("email") or "").strip().lower()
     lang = str(data.get("lang") or "en").strip().lower()
     if lang not in {"en", "mr", "hi"}:
         lang = "en"
 
-    if not email or not EMAIL_PATTERN.fullmatch(email):
+    if not email or len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
         return _error("Enter a valid email address.", 400, code="invalid_email")
-
-    existing = find_user_by_email(email)
-    if existing:
-        if existing.get("role") == "admin":
-            return _error(
-                "Administrator accounts must sign in using the Admin Portal.",
-                403,
-                code="admin_portal_required",
-            )
-        if existing.get("status") == "disabled":
-            return _error(
-                "Your account has been deactivated. Please contact the administrator.",
-                403,
-                code="account_disabled",
-            )
 
     ok, otp_data, err_msg, status_code, err_code = create_and_send_otp(email, lang=lang)
     if not ok:
@@ -219,14 +208,17 @@ def verify_farmer_otp():
     Verifies the 6-digit OTP and returns a signed session token (plus Firebase custom
     token when Admin SDK is configured) along with registration status.
     """
-    data = request.get_json(silent=True) or {}
+    raw_json = request.get_json(silent=True)
+    if raw_json is not None and not isinstance(raw_json, dict):
+        return _error("Invalid request body format.", 400, code="invalid_payload")
+    data = raw_json or {}
     email = str(data.get("email") or "").strip().lower()
     otp = re.sub(r"\s+", "", str(data.get("otp") or ""))
     lang = str(data.get("lang") or "en").strip().lower()
     if lang not in {"en", "mr", "hi"}:
         lang = "en"
 
-    if not email or not EMAIL_PATTERN.fullmatch(email):
+    if not email or len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
         return _error("Enter a valid email address.", 400, code="invalid_email")
     if not OTP_PATTERN.fullmatch(otp):
         return _error("Enter a valid 6-digit OTP code.", 400, code="invalid_otp_format")
@@ -239,9 +231,11 @@ def verify_farmer_otp():
         firebase_custom_token, existing, session_info = issue_otp_auth_session(email)
     except PermissionError as exc:
         return _error(str(exc), 403, code="account_forbidden")
+    except ConnectionError as exc:
+        return _error(str(exc), 503, code="firebase_unavailable")
     except Exception as exc:
-        logger.exception("Failed to issue OTP auth session")
-        return _error(f"Could not start authenticated session: {exc}", 500)
+        logger.exception("Failed to issue OTP auth session: %s", type(exc).__name__)
+        return _error("Could not start authenticated session. Please try again.", 500)
 
     is_new_user = existing is None
     registration_completed = bool(existing and existing.get("registration_completed"))

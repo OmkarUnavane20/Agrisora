@@ -123,15 +123,25 @@ class AuthService {
       await TokenStorage.write(sessionToken);
     }
 
-    if (customToken != null && customToken.isNotEmpty && _firebase.isAvailable) {
-      try {
-        final cred = await _firebase.signInWithCustomToken(customToken);
-        final fbToken = await cred.user?.getIdToken();
-        if (fbToken != null && fbToken.isNotEmpty) {
-          await TokenStorage.write(fbToken);
+    // Ensure any previous stale FirebaseAuth session does not mask the newly verified user
+    if (_firebase.isAvailable) {
+      final previousFbUser = _firebase.currentUser;
+      if (previousFbUser != null && previousFbUser.uid != uid) {
+        try {
+          await _firebase.signOut();
+        } catch (_) {}
+      }
+
+      if (customToken != null && customToken.isNotEmpty) {
+        try {
+          final cred = await _firebase.signInWithCustomToken(customToken);
+          final fbToken = await cred.user?.getIdToken();
+          if (fbToken != null && fbToken.isNotEmpty) {
+            await TokenStorage.write(fbToken);
+          }
+        } catch (e) {
+          debugPrint('[AuthService] Firebase custom token sign-in fallback to session JWT: $e');
         }
-      } catch (e) {
-        debugPrint('[AuthService] Firebase custom token sign-in fallback to session JWT: $e');
       }
     }
 

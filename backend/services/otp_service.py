@@ -8,6 +8,8 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from config import Config
 from database import EmailOTPChallenge, db
 from services.email_service import send_otp_email
@@ -43,6 +45,11 @@ OTP_ERRORS = {
         "mr": "चुकीचा OTP. आणखी {remaining} प्रयत्न शिल्लक आहेत.",
         "hi": "गलत OTP। {remaining} प्रयास शेष हैं।",
     },
+    "db_unavailable": {
+        "en": "Verification service is temporarily unavailable. Please retry shortly.",
+        "mr": "पडताळणी सेवा तात्पुरती अनुपलब्ध आहे. कृपया थोड्या वेळाने प्रयत्न करा.",
+        "hi": "सत्यापन सेवा अस्थायी रूप से अनुपलब्ध है। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
+    },
 }
 
 
@@ -72,71 +79,76 @@ def create_and_send_otp(email: str, lang: str = "en") -> Tuple[bool, Optional[di
     clean_email = email.strip().lower()
     now = _utcnow()
 
-    # 1. Check 60s resend cooldown on the latest unconsumed challenge
-    latest = (
-        EmailOTPChallenge.query.filter_by(email=clean_email, consumed=False)
-        .order_by(EmailOTPChallenge.id.desc())
-        .first()
-    )
-    if latest:
-        resend_at = _as_utc(latest.resend_available_at)
-        if now < resend_at:
-            wait_sec = max(1, int((resend_at - now).total_seconds()))
-            msg = OTP_ERRORS["cooldown"].get(lang, OTP_ERRORS["cooldown"]["en"]).format(seconds=wait_sec)
-            return False, {"retry_after_seconds": wait_sec}, msg, 429, "otp_cooldown"
+    try:
+        # 1. Check 60s resend cooldown on the latest unconsumed challenge
+        latest = (
+            EmailOTPChallenge.query.filter_by(email=clean_email, consumed=False)
+            .order_by(EmailOTPChallenge.id.desc())
+            .first()
+        )
+        if latest:
+            resend_at = _as_utc(latest.resend_available_at)
+            if now < resend_at:
+                wait_sec = max(1, int((resend_at - now).total_seconds()))
+                msg = OTP_ERRORS["cooldown"].get(lang, OTP_ERRORS["cooldown"]["en"]).format(seconds=wait_sec)
+                return False, {"retry_after_seconds": wait_sec}, msg, 429, "otp_cooldown"
 
-    # 2. Enforce hourly per-email rate limit
-    one_hour_ago = now - timedelta(hours=1)
-    recent_count = EmailOTPChallenge.query.filter(
-        EmailOTPChallenge.email == clean_email,
-        EmailOTPChallenge.created_at >= one_hour_ago,
-    ).count()
-    if recent_count >= Config.OTP_HOURLY_LIMIT:
-        msg = OTP_ERRORS["rate_limit"].get(lang, OTP_ERRORS["rate_limit"]["en"])
-        return False, None, msg, 429, "otp_rate_limited"
+        # 2. Enforce hourly per-email rate limit
+        one_hour_ago = now - timedelta(hours=1)
+        recent_count = EmailOTPChallenge.query.filter(
+            EmailOTPChallenge.email == clean_email,
+            EmailOTPChallenge.created_at >= one_hour_ago,
+        ).count()
+        if recent_count >= Config.OTP_HOURLY_LIMIT:
+            msg = OTP_ERRORS["rate_limit"].get(lang, OTP_ERRORS["rate_limit"]["en"])
+            return False, None, msg, 429, "otp_rate_limited"
 
-    # Invalidate older active challenges so only newest OTP stays valid
-    EmailOTPChallenge.query.filter_by(email=clean_email, consumed=False).update({"consumed": True})
+        # Invalidate older active challenges so only newest OTP stays valid
+        EmailOTPChallenge.query.filter_by(email=clean_email, consumed=False).update({"consumed": True})
 
-    otp_code = f"{secrets.randbelow(900000) + 100000:06d}"
-    salt = secrets.token_hex(16)
-    otp_hash = _hash_otp(otp_code, salt)
+        otp_code = f"{secrets.randbelow(900000) + 100000:06d}"
+        salt = secrets.token_hex(16)
+        otp_hash = _hash_otp(otp_code, salt)
 
-    challenge = EmailOTPChallenge(
-        email=clean_email,
-        otp_hash=otp_hash,
-        salt=salt,
-        attempts=0,
-        max_attempts=Config.OTP_MAX_ATTEMPTS,
-        expires_at=now + timedelta(seconds=Config.OTP_EXPIRY_SECONDS),
-        resend_available_at=now + timedelta(seconds=Config.OTP_RESEND_COOLDOWN_SECONDS),
-        consumed=False,
-    )
-    db.session.add(challenge)
-    db.session.flush()
+        challenge = EmailOTPChallenge(
+            email=clean_email,
+            otp_hash=otp_hash,
+            salt=salt,
+            attempts=0,
+            max_attempts=Config.OTP_MAX_ATTEMPTS,
+            expires_at=now + timedelta(seconds=Config.OTP_EXPIRY_SECONDS),
+            resend_available_at=now + timedelta(seconds=Config.OTP_RESEND_COOLDOWN_SECONDS),
+            consumed=False,
+        )
+        db.session.add(challenge)
+        db.session.flush()
 
-    delivered, channel_or_err = send_otp_email(
-        clean_email,
-        otp_code,
-        lang=lang,
-        expiry_seconds=Config.OTP_EXPIRY_SECONDS,
-    )
-    if not delivered:
+        delivered, channel_or_err = send_otp_email(
+            clean_email,
+            otp_code,
+            lang=lang,
+            expiry_seconds=Config.OTP_EXPIRY_SECONDS,
+        )
+        if not delivered:
+            db.session.rollback()
+            return False, None, channel_or_err, 503, "email_delivery_failed"
+
+        db.session.commit()
+        return (
+            True,
+            {
+                "email": clean_email,
+                "expires_in_seconds": Config.OTP_EXPIRY_SECONDS,
+                "resend_cooldown_seconds": Config.OTP_RESEND_COOLDOWN_SECONDS,
+            },
+            None,
+            200,
+            None,
+        )
+    except SQLAlchemyError:
         db.session.rollback()
-        return False, None, channel_or_err, 503, "email_delivery_failed"
-
-    db.session.commit()
-    return (
-        True,
-        {
-            "email": clean_email,
-            "expires_in_seconds": Config.OTP_EXPIRY_SECONDS,
-            "resend_cooldown_seconds": Config.OTP_RESEND_COOLDOWN_SECONDS,
-        },
-        None,
-        200,
-        None,
-    )
+        msg = OTP_ERRORS["db_unavailable"].get(lang, OTP_ERRORS["db_unavailable"]["en"])
+        return False, None, msg, 503, "database_unavailable"
 
 
 def verify_otp_challenge(email: str, otp: str, lang: str = "en") -> Tuple[bool, Optional[str], int, Optional[str]]:
@@ -147,57 +159,62 @@ def verify_otp_challenge(email: str, otp: str, lang: str = "en") -> Tuple[bool, 
     clean_email = email.strip().lower()
     now = _utcnow()
 
-    challenge = (
-        EmailOTPChallenge.query.filter_by(email=clean_email, consumed=False)
-        .order_by(EmailOTPChallenge.id.desc())
-        .first()
-    )
-    if not challenge:
-        return (
-            False,
-            OTP_ERRORS["not_found"].get(lang, OTP_ERRORS["not_found"]["en"]),
-            400,
-            "otp_not_found",
+    try:
+        challenge = (
+            EmailOTPChallenge.query.filter_by(email=clean_email, consumed=False)
+            .order_by(EmailOTPChallenge.id.desc())
+            .first()
         )
+        if not challenge:
+            return (
+                False,
+                OTP_ERRORS["not_found"].get(lang, OTP_ERRORS["not_found"]["en"]),
+                400,
+                "otp_not_found",
+            )
 
-    if now > _as_utc(challenge.expires_at):
-        challenge.consumed = True
+        if now > _as_utc(challenge.expires_at):
+            challenge.consumed = True
+            db.session.commit()
+            return (
+                False,
+                OTP_ERRORS["expired"].get(lang, OTP_ERRORS["expired"]["en"]),
+                400,
+                "otp_expired",
+            )
+
+        if challenge.attempts >= challenge.max_attempts:
+            challenge.consumed = True
+            db.session.commit()
+            return (
+                False,
+                OTP_ERRORS["too_many_attempts"].get(lang, OTP_ERRORS["too_many_attempts"]["en"]),
+                429,
+                "otp_attempts_exceeded",
+            )
+
+        candidate_hash = _hash_otp(otp.strip(), challenge.salt)
+        if hmac.compare_digest(candidate_hash, challenge.otp_hash):
+            challenge.consumed = True
+            db.session.commit()
+            return True, None, 200, None
+
+        challenge.attempts += 1
+        if challenge.attempts >= challenge.max_attempts:
+            challenge.consumed = True
+            db.session.commit()
+            return (
+                False,
+                OTP_ERRORS["too_many_attempts"].get(lang, OTP_ERRORS["too_many_attempts"]["en"]),
+                429,
+                "otp_attempts_exceeded",
+            )
+
         db.session.commit()
-        return (
-            False,
-            OTP_ERRORS["expired"].get(lang, OTP_ERRORS["expired"]["en"]),
-            400,
-            "otp_expired",
-        )
-
-    if challenge.attempts >= challenge.max_attempts:
-        challenge.consumed = True
-        db.session.commit()
-        return (
-            False,
-            OTP_ERRORS["too_many_attempts"].get(lang, OTP_ERRORS["too_many_attempts"]["en"]),
-            429,
-            "otp_attempts_exceeded",
-        )
-
-    candidate_hash = _hash_otp(otp.strip(), challenge.salt)
-    if hmac.compare_digest(candidate_hash, challenge.otp_hash):
-        challenge.consumed = True
-        db.session.commit()
-        return True, None, 200, None
-
-    challenge.attempts += 1
-    if challenge.attempts >= challenge.max_attempts:
-        challenge.consumed = True
-        db.session.commit()
-        return (
-            False,
-            OTP_ERRORS["too_many_attempts"].get(lang, OTP_ERRORS["too_many_attempts"]["en"]),
-            429,
-            "otp_attempts_exceeded",
-        )
-
-    db.session.commit()
-    remaining = max(0, challenge.max_attempts - challenge.attempts)
-    msg = OTP_ERRORS["invalid"].get(lang, OTP_ERRORS["invalid"]["en"]).format(remaining=remaining)
-    return False, msg, 401, "otp_invalid"
+        remaining = max(0, challenge.max_attempts - challenge.attempts)
+        msg = OTP_ERRORS["invalid"].get(lang, OTP_ERRORS["invalid"]["en"]).format(remaining=remaining)
+        return False, msg, 401, "otp_invalid"
+    except SQLAlchemyError:
+        db.session.rollback()
+        msg = OTP_ERRORS["db_unavailable"].get(lang, OTP_ERRORS["db_unavailable"]["en"])
+        return False, msg, 503, "database_unavailable"

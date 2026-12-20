@@ -243,8 +243,18 @@ def test_admin_blocked_from_farmer_otp_and_reverse_location(otp_app, monkeypatch
     )
 
     with otp_app.test_client() as client:
-        admin_res = client.post("/api/auth/otp/send", json={"email": "admin@agrisora.app"})
-        assert admin_res.status_code == 403
+        # Public /otp/send must NOT reveal admin or disabled status (no email enumeration)
+        admin_send = client.post("/api/auth/otp/send", json={"email": "admin@agrisora.app"})
+        assert admin_send.status_code == 200
+        assert "otp" not in admin_send.get_json()["data"]
+        admin_code = otp_app.sent_otps[-1]["otp"]
+
+        # Rejection happens only AFTER proving email ownership at /otp/verify
+        admin_verify = client.post(
+            "/api/auth/otp/verify",
+            json={"email": "admin@agrisora.app", "otp": admin_code},
+        )
+        assert admin_verify.status_code == 403
 
         # Unauthenticated reverse geocode rejected
         assert client.get("/api/location/reverse?lat=19.39&lon=74.64").status_code == 401
@@ -583,3 +593,170 @@ def test_live_firebase_custom_token_and_deletion_when_admin_sdk_mocked(monkeypat
         assert receipt["status"] == "completed"
         assert deleted_uids == ["live_fb_uid_1"]
         assert any(path.startswith("dataDeletionRequests/") for path, _, _ in fs_writes)
+
+
+def test_unregistered_email_does_not_auto_create_account_until_completed(otp_app):
+    from services.firebase_service import find_user_by_email
+
+    with otp_app.test_client() as client:
+        res = client.post("/api/auth/otp/send", json={"email": "unregistered.check@example.com"})
+        assert res.status_code == 200
+        assert find_user_by_email("unregistered.check@example.com") is None
+
+
+def test_smtp_refusal_dict_fails_delivery_and_rolls_back_challenge(monkeypatch):
+    from config import Config
+    from database import EmailOTPChallenge, db
+    from services.email_service import send_otp_email
+
+    monkeypatch.setattr(Config, "RESEND_API_KEY", "")
+    monkeypatch.setattr(Config, "SMTP_HOST", "smtp.gmail.com")
+    monkeypatch.setattr(Config, "SMTP_USER", "omkarunavane18plus@gmail.com")
+    monkeypatch.setattr(Config, "SMTP_PASSWORD", "abcdefghijklmnop")
+
+    class RefusingSMTP:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def ehlo(self):
+            pass
+
+        def starttls(self):
+            pass
+
+        def login(self, u, p):
+            pass
+
+        def sendmail(self, sender, rcpts, msg_str):
+            return {rcpts[0]: (550, b"5.1.1 User Unknown")}
+
+    monkeypatch.setattr("services.email_service.smtplib.SMTP", RefusingSMTP)
+    ok, err = send_otp_email("badrcpt@example.com", "654321")
+    assert ok is False
+    assert "rejected" in err.lower()
+
+    # Now verify /api/auth/otp/send rolls back challenge and returns 503 if send_otp_email refuses
+    app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+    with app.test_client() as client:
+        res = client.post("/api/auth/otp/send", json={"email": "badrcpt@example.com"})
+        assert res.status_code == 503
+        assert res.get_json()["code"] == "email_delivery_failed"
+    with app.app_context():
+        assert EmailOTPChallenge.query.filter_by(email="badrcpt@example.com").count() == 0
+        db.session.remove()
+
+
+def test_resend_invalidates_prior_otp_and_enforces_hourly_rate_limit(otp_app):
+    with otp_app.test_client() as client:
+        assert client.post("/api/auth/otp/send", json={"email": "ratelimit@example.com"}).status_code == 200
+        first_code = otp_app.sent_otps[-1]["otp"]
+
+        # Backdate cooldown so resend succeeds
+        with otp_app.app_context():
+            for ch in EmailOTPChallenge.query.filter_by(email="ratelimit@example.com").all():
+                ch.resend_available_at = datetime.now(timezone.utc) - timedelta(seconds=5)
+            db.session.commit()
+
+        assert client.post("/api/auth/otp/send", json={"email": "ratelimit@example.com"}).status_code == 200
+        second_code = otp_app.sent_otps[-1]["otp"]
+
+        # First code must now be invalidated
+        old_attempt = client.post(
+            "/api/auth/otp/verify",
+            json={"email": "ratelimit@example.com", "otp": first_code},
+        )
+        assert old_attempt.status_code == 401
+
+        # Trigger hourly limit
+        with otp_app.app_context():
+            for _ in range(5):
+                db.session.add(
+                    EmailOTPChallenge(
+                        email="ratelimit@example.com",
+                        otp_hash="0" * 64,
+                        salt="0" * 32,
+                        attempts=0,
+                        max_attempts=5,
+                        expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+                        resend_available_at=datetime.now(timezone.utc) - timedelta(seconds=5),
+                        consumed=True,
+                    )
+                )
+            for ch in EmailOTPChallenge.query.filter_by(email="ratelimit@example.com").all():
+                ch.resend_available_at = datetime.now(timezone.utc) - timedelta(seconds=5)
+            db.session.commit()
+
+        limited = client.post("/api/auth/otp/send", json={"email": "ratelimit@example.com"})
+        assert limited.status_code == 429
+        assert limited.get_json()["code"] == "otp_rate_limited"
+
+        # Newest active code still works if not consumed
+        ok_res = client.post(
+            "/api/auth/otp/verify",
+            json={"email": "ratelimit@example.com", "otp": second_code},
+        )
+        assert ok_res.status_code == 200
+
+
+def test_firebase_unavailable_database_unavailable_and_expired_session(otp_app, monkeypatch):
+    import jwt as pyjwt
+    from sqlalchemy.exc import OperationalError
+    from services import firebase_service
+
+    with otp_app.test_client() as client:
+        # 1. Expired OTP session JWT -> 401
+        expired_jwt = pyjwt.encode(
+            {
+                "sub": "farmer_exp",
+                "uid": "farmer_exp",
+                "email": "exp@example.com",
+                "role": "farmer",
+                "token_type": "otp_session",
+                "exp": int((datetime.now(timezone.utc) - timedelta(minutes=1)).timestamp()),
+            },
+            firebase_service._get_otp_token_secret(),
+            algorithm="HS256",
+        )
+        exp_res = client.get("/api/auth/profile", headers={"Authorization": f"Bearer {expired_jwt}"})
+        assert exp_res.status_code == 401
+
+        # 2. Firebase unavailable during session issuance -> clean 503
+        assert client.post("/api/auth/otp/send", json={"email": "fbdown@example.com"}).status_code == 200
+        code = otp_app.sent_otps[-1]["otp"]
+        monkeypatch.setattr(
+            "routes.auth.issue_otp_auth_session",
+            lambda em: (_ for _ in ()).throw(ConnectionError("Firebase Authentication service is temporarily unavailable.")),
+        )
+        fb_down_res = client.post("/api/auth/otp/verify", json={"email": "fbdown@example.com", "otp": code})
+        assert fb_down_res.status_code == 503
+        assert fb_down_res.get_json()["code"] == "firebase_unavailable"
+
+        # 3. Database unavailable during OTP send -> clean 503
+        class BrokenQuery:
+            def filter_by(self, **kwargs):
+                raise OperationalError("SELECT", {}, Exception("database is locked"))
+
+        monkeypatch.setattr(EmailOTPChallenge, "query", BrokenQuery())
+        db_down_res = client.post("/api/auth/otp/send", json={"email": "dbdown@example.com"})
+        assert db_down_res.status_code == 503
+        assert db_down_res.get_json()["code"] == "database_unavailable"
+
+
+def test_dev_otp_fallback_works_when_email_unconfigured(monkeypatch):
+    from config import Config
+    from services.email_service import send_otp_email
+
+    monkeypatch.setattr(Config, "FLASK_ENV", "development")
+    monkeypatch.setattr(Config, "DEBUG", True)
+    monkeypatch.setattr(Config, "RESEND_API_KEY", "")
+    monkeypatch.setattr(Config, "SMTP_PASSWORD", "")
+
+    ok, channel = send_otp_email("devtester@example.com", "739184")
+    assert ok is True
+    assert channel == "dev_log"

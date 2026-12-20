@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import logging
+import os
+import re
 import smtplib
+from datetime import datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formataddr, formatdate, make_msgid
 from typing import Tuple
 
 import requests
@@ -41,6 +45,33 @@ OTP_BODY_TEXT = {
         "- AgriSora टीम"
     ),
 }
+
+
+def _extract_email_addr(raw: str) -> str:
+    cleaned = (raw or "").strip()
+    if "<" in cleaned and ">" in cleaned:
+        return cleaned.split("<", 1)[1].split(">", 1)[0].strip()
+    return cleaned
+
+
+def _record_dev_otp(email: str, otp_code: str, minutes: int) -> None:
+    """Writes OTP strictly in local development mode when no external mail provider is configured."""
+    logger.warning(
+        "[DEV OTP DELIVERY] Email provider not configured in .env. "
+        "Generated 6-digit OTP for %s (valid %dm): %s",
+        email,
+        minutes,
+        otp_code,
+    )
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
+    try:
+        log_path = Config.DEV_OTP_LOG_PATH
+        timestamp = datetime.now(timezone.utc).isoformat()
+        with log_path.open("a", encoding="utf-8") as fh:
+            fh.write(f"{timestamp} | {email} | OTP={otp_code} | valid={minutes}m\n")
+    except Exception as exc:
+        logger.debug("Could not append dev OTP log: %s", exc)
 
 
 def send_otp_email(email: str, otp_code: str, lang: str = "en", expiry_seconds: int = 300) -> Tuple[bool, str]:
@@ -86,44 +117,58 @@ def send_otp_email(email: str, otp_code: str, lang: str = "en", expiry_seconds: 
                 timeout=10,
             )
             if 200 <= resp.status_code < 300:
+                logger.info("OTP email accepted by Resend for %s", email)
                 return True, "resend"
-            logger.error("Resend email error (%s): %s", resp.status_code, resp.text)
+            logger.error("Resend email delivery failed (%s)", resp.status_code)
             return False, "Failed to send verification email via mail service."
         except Exception as exc:
-            logger.exception("Resend delivery failed: %s", exc)
+            logger.error("Resend delivery failed: %s", type(exc).__name__)
             return False, "Could not connect to email delivery service."
 
     smtp_host = (Config.SMTP_HOST or "").strip()
     smtp_user = (Config.SMTP_USER or "").strip()
-    smtp_pass = (Config.SMTP_PASSWORD or "").strip()
-    if smtp_host and smtp_user and smtp_pass and smtp_pass != "your_16_char_app_password":
+    raw_smtp_pass = (Config.SMTP_PASSWORD or "").strip()
+    smtp_pass = re.sub(r"\s+", "", raw_smtp_pass) if raw_smtp_pass != "your_16_char_app_password" else ""
+    use_dev_override = str(os.getenv("OTP_DEV_CONSOLE_ONLY", "")).strip().lower() == "true"
+
+    if not use_dev_override and smtp_host and smtp_user and smtp_pass:
+        sender_addr = _extract_email_addr(Config.SMTP_FROM_EMAIL or smtp_user)
+        sender_domain = sender_addr.split("@", 1)[1] if "@" in sender_addr else "agrisora.app"
         try:
             msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
-            msg["From"] = Config.SMTP_FROM_EMAIL
+            msg["From"] = formataddr(("AgriSora", sender_addr))
             msg["To"] = email
+            msg["Reply-To"] = sender_addr
+            msg["Date"] = formatdate(localtime=True)
+            msg["Message-ID"] = make_msgid(domain=sender_domain)
             msg.attach(MIMEText(text_body, "plain", "utf-8"))
             msg.attach(MIMEText(html_body, "html", "utf-8"))
 
-            with smtplib.SMTP(smtp_host, Config.SMTP_PORT, timeout=12) as server:
+            with smtplib.SMTP(smtp_host, Config.SMTP_PORT, timeout=15) as server:
+                server.ehlo()
                 if Config.SMTP_USE_TLS:
                     server.starttls()
+                    server.ehlo()
                 server.login(smtp_user, smtp_pass)
-                server.sendmail(Config.SMTP_FROM_EMAIL, [email], msg.as_string())
+                refused = server.sendmail(sender_addr, [email], msg.as_string())
+                if refused:
+                    logger.error("SMTP refused recipient %s: %s", email, list(refused.keys()))
+                    return False, "Verification email was rejected by the mail server."
+
+            logger.info("OTP email accepted by SMTP (%s) for %s", smtp_host, email)
             return True, "smtp"
+        except smtplib.SMTPAuthenticationError as exc:
+            logger.error("SMTP authentication failed (%s): verify SMTP_USER/App Password", exc.smtp_code)
+            return False, "Email server authentication failed. Please contact support."
         except Exception as exc:
-            logger.exception("SMTP email delivery failed: %s", exc)
+            logger.error("SMTP email delivery failed (%s): %s", type(exc).__name__, exc)
             return False, "Could not send verification email. Please verify SMTP configuration or try later."
 
-    # Development / test fallback when external mail provider is not yet configured in .env
-    if Config.DEBUG or Config.FLASK_ENV != "production":
-        logger.warning(
-            "[DEV OTP DELIVERY] Email provider not configured in .env. "
-            "Generated 6-digit OTP for %s (valid %dm): %s",
-            email,
-            minutes,
-            otp_code,
-        )
+    is_prod = (Config.FLASK_ENV or "").strip().lower() == "production" and not Config.DEBUG
+    if not is_prod and (Config.DEBUG or (Config.FLASK_ENV or "").strip().lower() == "development"):
+        _record_dev_otp(email, otp_code, minutes)
         return True, "dev_log"
 
+    logger.error("Email delivery service is not configured on the server (production).")
     return False, "Email delivery service is not configured on the server."

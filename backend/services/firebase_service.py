@@ -305,9 +305,37 @@ def verify_id_token(id_token: str) -> Dict[str, Any]:
     return auth.verify_id_token(id_token)
 
 
+def _normalize_farmer_doc(doc_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    """Converts a farmers/{uid} schema document into unified backend profile shape."""
+    normalized = {
+        "uid": data.get("uid") or doc_id,
+        "name": data.get("fullName") or data.get("name") or "",
+        "email": (data.get("email") or "").strip().lower(),
+        "mobile": data.get("mobileNumber") or data.get("mobile") or "",
+        "role": "farmer",
+        "status": data.get("accountStatus") or data.get("status") or "active",
+        "village": data.get("village") or "",
+        "taluka": data.get("taluka") or "",
+        "district": data.get("district") or "",
+        "state": data.get("state") or "Maharashtra",
+        "farm_area_acres": data.get("farmLandArea", data.get("farm_area_acres")),
+        "photo_url": data.get("profilePhoto") or data.get("photo_url"),
+        "registration_completed": data.get("profileCompleted", data.get("registration_completed")),
+        "termsAccepted": data.get("termsAccepted", False),
+        "privacyAccepted": data.get("privacyAccepted", False),
+        "termsVersion": data.get("termsVersion"),
+        "privacyPolicyVersion": data.get("privacyPolicyVersion"),
+        "consentStatus": data.get("consentStatus"),
+        "consentAcceptedAt": data.get("consentAcceptedAt"),
+        "createdAt": data.get("createdAt"),
+        "updatedAt": data.get("updatedAt"),
+    }
+    return _with_completion_flag(normalized) or normalized
+
+
 def get_user_profile(uid: str) -> Optional[Dict[str, Any]]:
     """
-    Retrieves a user profile from Cloud Firestore: users/{uid}
+    Retrieves a user profile from Cloud Firestore (users/{uid}, falling back to farmers/{uid}).
     """
     if is_mock_mode():
         if not _mock_users_store:
@@ -322,11 +350,15 @@ def get_user_profile(uid: str) -> Optional[Dict[str, Any]]:
     doc = doc_ref.get()
     if doc.exists:
         return _with_completion_flag(doc.to_dict() or {})
+
+    farmer_doc = db.collection("farmers").document(uid).get()
+    if farmer_doc.exists:
+        return _normalize_farmer_doc(uid, farmer_doc.to_dict() or {})
     return None
 
 
 def find_user_by_email(email: str) -> Optional[Dict[str, Any]]:
-    """Look up an existing user profile by normalized email address."""
+    """Look up an existing user profile by normalized email address across users and farmers."""
     normalized = email.strip().lower()
     if not normalized:
         return None
@@ -341,19 +373,25 @@ def find_user_by_email(email: str) -> Optional[Dict[str, Any]]:
 
     db = get_firestore_client()
     if db is not None:
-        try:
-            docs = db.collection("users").where("email", "==", normalized).limit(1).stream()
-            for doc in docs:
-                data = doc.to_dict() or {}
-                data.setdefault("uid", doc.id)
-                return _with_completion_flag(data)
-        except Exception as exc:
-            logger.warning(f"Firestore email lookup failed: {exc}")
+        for collection_name in ("users", "farmers"):
+            try:
+                docs = db.collection(collection_name).where("email", "==", normalized).limit(1).stream()
+                for doc in docs:
+                    data = doc.to_dict() or {}
+                    data.setdefault("uid", doc.id)
+                    if collection_name == "farmers":
+                        return _normalize_farmer_doc(doc.id, data)
+                    return _with_completion_flag(data)
+            except Exception as exc:
+                logger.warning("Firestore %s email lookup warning: %s", collection_name, type(exc).__name__)
 
     try:
         fb_user = auth.get_user_by_email(normalized)
         return get_user_profile(fb_user.uid)
-    except Exception:
+    except auth.UserNotFoundError:
+        return None
+    except Exception as exc:
+        logger.warning("Firebase Auth email lookup unavailable: %s", type(exc).__name__)
         return None
 
 
@@ -379,14 +417,20 @@ def issue_otp_auth_session(email: str) -> Tuple[Optional[str], Optional[Dict[str
         )
     else:
         try:
-            fb_user = auth.get_user_by_email(normalized)
-            if not getattr(fb_user, "email_verified", False):
-                auth.update_user(fb_user.uid, email_verified=True)
-        except auth.UserNotFoundError:
-            fb_user = auth.create_user(email=normalized, email_verified=True)
-        uid = fb_user.uid
-        raw_custom = auth.create_custom_token(uid, {"role": "farmer", "otp_verified": True})
-        firebase_custom_token = raw_custom.decode("utf-8") if isinstance(raw_custom, bytes) else str(raw_custom)
+            try:
+                fb_user = auth.get_user_by_email(normalized)
+                if not getattr(fb_user, "email_verified", False):
+                    auth.update_user(fb_user.uid, email_verified=True)
+            except auth.UserNotFoundError:
+                fb_user = auth.create_user(email=normalized, email_verified=True)
+            uid = fb_user.uid
+            raw_custom = auth.create_custom_token(uid, {"role": "farmer", "otp_verified": True})
+            firebase_custom_token = raw_custom.decode("utf-8") if isinstance(raw_custom, bytes) else str(raw_custom)
+        except PermissionError:
+            raise
+        except Exception as exc:
+            logger.error("Firebase Authentication service unavailable during session issue: %s", type(exc).__name__)
+            raise ConnectionError("Firebase Authentication service is temporarily unavailable. Please retry.") from exc
 
     now = datetime.now(timezone.utc)
     exp = now + timedelta(seconds=Config.AUTH_TOKEN_TTL_SECONDS)

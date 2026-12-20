@@ -71,6 +71,13 @@ class ApiClient {
     return id;
   }
 
+  static const Set<String> _publicNoAuthEndpoints = {
+    '/api/auth/otp/send',
+    '/api/auth/otp/verify',
+    '/api/legal/policies',
+    '/api/health',
+  };
+
   static Future<http.Response> _sendWithFallback(
     Future<http.Response> Function(String root) sender,
   ) async {
@@ -107,9 +114,13 @@ class ApiClient {
       return uri;
     }
 
+    final includeAuth = !_publicNoAuthEndpoints.contains(endpoint);
     try {
       final response = await _sendWithFallback(
-        (root) async => await http.get(buildUri(root), headers: await _headers()),
+        (root) async => await http.get(
+          buildUri(root),
+          headers: await _headers(includeAuth: includeAuth),
+        ),
       );
       return _processResponse(response);
     } on TimeoutException {
@@ -138,7 +149,8 @@ class ApiClient {
     if (!fullBody.containsKey('device_id')) {
       fullBody['device_id'] = deviceId;
     }
-    final headers = await _headers(json: true);
+    final includeAuth = !_publicNoAuthEndpoints.contains(endpoint);
+    final headers = await _headers(json: true, includeAuth: includeAuth);
     final encodedBody = jsonEncode(fullBody);
 
     try {
@@ -258,9 +270,10 @@ class ApiClient {
     }
   }
 
-  static Future<Map<String, String>> _headers({bool json = false}) async {
+  static Future<Map<String, String>> _headers({bool json = false, bool includeAuth = true}) async {
     final headers = <String, String>{};
     if (json) headers['Content-Type'] = 'application/json';
+    if (!includeAuth) return headers;
     String? token;
     try {
       if (Firebase.apps.isNotEmpty) {
