@@ -787,3 +787,33 @@ def test_bootstrap_local_env_creates_missing_env_safely(tmp_path):
 
     # Must NEVER overwrite an existing .env file
     assert _ensure_local_env_file(tmp_path) is False
+
+
+def test_fast_health_probe_and_usb_adb_bridge(otp_app, monkeypatch):
+    from types import SimpleNamespace
+    from services import usb_bridge
+
+    with otp_app.test_client() as client:
+        fast_res = client.get("/api/health?fast=1")
+        assert fast_res.status_code == 200
+        assert fast_res.get_json()["success"] is True
+
+    commands = []
+
+    def fake_run(cmd, **kwargs):
+        commands.append(cmd)
+        if cmd[1:] == ["devices"]:
+            return SimpleNamespace(
+                returncode=0,
+                stdout="List of devices attached\nemulator-5554\tdevice\n17af8bc8\tdevice\n",
+            )
+        if cmd[1:] == ["-s", "17af8bc8", "reverse", "--list"]:
+            return SimpleNamespace(returncode=0, stdout="")
+        if cmd[1:] == ["-s", "17af8bc8", "reverse", "tcp:5000", "tcp:5000"]:
+            return SimpleNamespace(returncode=0, stdout="5000\n")
+        return SimpleNamespace(returncode=1, stdout="")
+
+    monkeypatch.setattr(usb_bridge.subprocess, "run", fake_run)
+    res = usb_bridge.sync_adb_reverse_for_port(5000, adb_path="adb")
+    assert res == {"17af8bc8": True}
+    assert ["adb", "-s", "17af8bc8", "reverse", "tcp:5000", "tcp:5000"] in commands

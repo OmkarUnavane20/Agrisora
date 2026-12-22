@@ -1,10 +1,12 @@
 import logging
+import os
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from config import BASE_DIR, Config, UPLOAD_DIR
 from database import db, init_db
 from services.email_service import get_email_delivery_mode
 from services.firebase_service import get_persistence_mode, init_firebase, is_mock_mode
+from services.usb_bridge import start_usb_adb_watcher
 
 # Import blueprint routes
 from routes.crop import crop_bp
@@ -89,6 +91,19 @@ def create_app(config_override=None):
     # Health check endpoint
     @app.route("/api/health", methods=["GET"])
     def health_check():
+        fast = str(request.args.get("fast", "")).strip().lower() in {"1", "true", "yes"}
+        if fast:
+            return jsonify({
+                "success": True,
+                "status": "healthy",
+                "app_name": "Agrisora API",
+                "version": "1.0.0",
+                "persistence_mode": get_persistence_mode(),
+                "firebase_connected": not is_mock_mode(),
+                "email_delivery_mode": get_email_delivery_mode(),
+                "error": None,
+            })
+
         from routes.crop import get_crop_model
         from routes.disease import load_classifier
         from routes.price import get_price_resources
@@ -141,5 +156,9 @@ def create_app(config_override=None):
 app = create_app()
 
 if __name__ == "__main__":
+    if (Config.FLASK_ENV or "").strip().lower() != "production":
+        # In Werkzeug debug mode, only run watcher in the active child reloader process
+        if not Config.DEBUG or os.getenv("WERKZEUG_RUN_MAIN") == "true":
+            start_usb_adb_watcher(port=Config.PORT)
     print(f"Starting Agrisora Backend on 0.0.0.0:{Config.PORT}...")
     app.run(host="0.0.0.0", port=Config.PORT, debug=Config.DEBUG)

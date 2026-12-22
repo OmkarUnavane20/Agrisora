@@ -63,8 +63,8 @@ class ServerProvider with ChangeNotifier {
     return true;
   }
 
-  Future<bool> _probeHealth(String rootUrl, {Duration timeout = const Duration(seconds: 12)}) async {
-    final uri = Uri.parse('$rootUrl/api/health');
+  Future<bool> _probeHealth(String rootUrl, {Duration timeout = const Duration(seconds: 8)}) async {
+    final uri = Uri.parse('$rootUrl/api/health?fast=1');
     final res = await http.get(uri).timeout(timeout);
     if (res.statusCode == 200) {
       final body = jsonDecode(utf8.decode(res.bodyBytes));
@@ -136,18 +136,17 @@ class ServerProvider with ChangeNotifier {
       addCandidate(AppConstants.defaultBaseUrl);
     }
 
-    for (final candidate in candidates) {
-      try {
-        final ok = await _probeHealth(candidate, timeout: const Duration(seconds: 5));
-        if (ok) {
-          await updateBaseUrl(candidate);
-          _lastCheckSuccess = true;
-          _lastErrorDetail = null;
-          _isConnecting = false;
-          notifyListeners();
-          return candidate;
-        }
-      } catch (_) {}
+    final winner = await ApiClient.probeFirstReachable(
+      candidates,
+      timeout: const Duration(seconds: 4),
+    );
+    if (winner != null) {
+      await updateBaseUrl(winner);
+      _lastCheckSuccess = true;
+      _lastErrorDetail = null;
+      _isConnecting = false;
+      notifyListeners();
+      return winner;
     }
 
     _lastCheckSuccess = false;

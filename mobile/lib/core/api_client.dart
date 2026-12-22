@@ -31,13 +31,57 @@ class ApiClient {
     }
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(AppConstants.keyBaseUrl);
-    return (saved != null && saved.trim().isNotEmpty)
-        ? saved.trim()
-        : AppConstants.defaultBaseUrl;
+    if (saved != null && saved.trim().isNotEmpty) {
+      return saved.trim();
+    }
+    // First-run discovery: probe 127.0.0.1 (USB adb reverse) and 10.0.2.2 (Emulator) in parallel
+    final discovered = await probeFirstReachable(
+      <String>{AppConstants.defaultBaseUrl, ...AppConstants.fallbackBaseUrls}.toList(),
+      timeout: const Duration(milliseconds: 2200),
+    );
+    if (discovered != null) {
+      _resolvedBaseUrl = discovered;
+      await prefs.setString(AppConstants.keyBaseUrl, discovered);
+      return discovered;
+    }
+    return AppConstants.defaultBaseUrl;
   }
 
   static void clearCachedBaseUrl() {
     _resolvedBaseUrl = null;
+  }
+
+  /// Probes all candidate backend URLs in parallel against `/api/health?fast=1`
+  /// and resolves as soon as the first reachable backend answers HTTP 200.
+  static Future<String?> probeFirstReachable(
+    List<String> candidates, {
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    final cleanCandidates = candidates.where((c) => c.trim().isNotEmpty).toSet().toList();
+    if (cleanCandidates.isEmpty) return null;
+
+    final completer = Completer<String?>();
+    var remaining = cleanCandidates.length;
+
+    for (final candidate in cleanCandidates) {
+      () async {
+        try {
+          final health = await http
+              .get(Uri.parse('$candidate/api/health?fast=1'))
+              .timeout(timeout);
+          if (health.statusCode == 200 && !completer.isCompleted) {
+            completer.complete(candidate);
+          }
+        } catch (_) {
+        } finally {
+          remaining--;
+          if (remaining == 0 && !completer.isCompleted) {
+            completer.complete(null);
+          }
+        }
+      }();
+    }
+    return completer.future;
   }
 
   static Future<String?> _autoResolveReachableBaseUrl(String failedUrl) async {
@@ -45,18 +89,12 @@ class ApiClient {
       if (AppConstants.defaultBaseUrl != failedUrl) AppConstants.defaultBaseUrl,
       ...AppConstants.fallbackBaseUrls.where((u) => u != failedUrl),
     ];
-    for (final candidate in candidates) {
-      try {
-        final health = await http
-            .get(Uri.parse('$candidate/api/health'))
-            .timeout(const Duration(seconds: 2));
-        if (health.statusCode == 200) {
-          _resolvedBaseUrl = candidate;
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(AppConstants.keyBaseUrl, candidate);
-          return candidate;
-        }
-      } catch (_) {}
+    final winner = await probeFirstReachable(candidates, timeout: const Duration(seconds: 3));
+    if (winner != null) {
+      _resolvedBaseUrl = winner;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.keyBaseUrl, winner);
+      return winner;
     }
     return null;
   }
@@ -83,7 +121,9 @@ class ApiClient {
   ) async {
     final baseUrl = await getBaseUrl();
     try {
-      return await sender(baseUrl).timeout(timeoutDuration);
+      final res = await sender(baseUrl).timeout(timeoutDuration);
+      _resolvedBaseUrl = baseUrl;
+      return res;
     } on TimeoutException {
       final fallback = await _autoResolveReachableBaseUrl(baseUrl);
       if (fallback != null) {
